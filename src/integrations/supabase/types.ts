@@ -206,6 +206,120 @@ export type Database = {
         }
         Relationships: []
       }
+      lan_clientes: {
+        Row: {
+          address: string | null
+          age: number | null
+          cpf: string | null
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          phone: string | null
+          saldo_minutos: number
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          age?: number | null
+          cpf?: string | null
+          created_at?: string
+          email?: string | null
+          id: string
+          name: string
+          phone?: string | null
+          saldo_minutos?: number
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          age?: number | null
+          cpf?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          phone?: string | null
+          saldo_minutos?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      lan_computers: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          status: string
+          tempo_comprado_minutos: number
+          tempo_usado_minutos: number
+          timestamp_ultimo_inicio: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          name: string
+          status?: string
+          tempo_comprado_minutos?: number
+          tempo_usado_minutos?: number
+          timestamp_ultimo_inicio?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          status?: string
+          tempo_comprado_minutos?: number
+          tempo_usado_minutos?: number
+          timestamp_ultimo_inicio?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      lan_time_transactions: {
+        Row: {
+          amount_paid: number
+          computer_id: string | null
+          created_at: string
+          id: string
+          minutes: number
+          note: string | null
+          operation: string | null
+          payment_method: string | null
+          seller_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_paid?: number
+          computer_id?: string | null
+          created_at?: string
+          id: string
+          minutes?: number
+          note?: string | null
+          operation?: string | null
+          payment_method?: string | null
+          seller_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_paid?: number
+          computer_id?: string | null
+          created_at?: string
+          id?: string
+          minutes?: number
+          note?: string | null
+          operation?: string | null
+          payment_method?: string | null
+          seller_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       material_progress: {
         Row: {
           completed_at: string
@@ -477,6 +591,150 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
+      lan_computer_add_time: {
+        Args: { _computer_id: string; _minutes: number }
+        Returns: {
+          created_at: string
+          id: string
+          name: string
+          status: string
+          tempo_comprado_minutos: number
+          tempo_usado_minutos: number
+          timestamp_ultimo_inicio: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "lan_computers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      lan_computer_assign: {
+        Args: {
+          _computer_id: string
+          _initial_minutes?: number
+          _user_id: string
+        }
+        Returns: {
+          created_at: string
+          id: string
+          name: string
+          status: string
+          tempo_comprado_minutos: number
+          tempo_usado_minutos: number
+          timestamp_ultimo_inicio: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "lan_computers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      lan_computer_disconnect_save_saldo: {
+        Args: { _computer_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          name: string
+          status: string
+          tempo_comprado_minutos: number
+          tempo_usado_minutos: number
+          timestamp_ultimo_inicio: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "lan_computers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      lan_computer_heartbeat: {
+        Args: { _computer_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          name: string
+          status: string
+          tempo_comprado_minutos: number
+          tempo_usado_minutos: number
+          timestamp_ultimo_inicio: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "lan_computers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      lan_computer_pause: {
+        Args: { _computer_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          name: string
+          status: string
+          tempo_comprado_minutos: number
+          tempo_usado_minutos: number
+          timestamp_ultimo_inicio: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "lan_computers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      lan_computer_remove_time: {
+        Args: { _computer_id: string; _minutes: number }
+        Returns: {
+          created_at: string
+          id: string
+          name: string
+          status: string
+          tempo_comprado_minutos: number
+          tempo_usado_minutos: number
+          timestamp_ultimo_inicio: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "lan_computers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      lan_computer_start: {
+        Args: { _computer_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          name: string
+          status: string
+          tempo_comprado_minutos: number
+          tempo_usado_minutos: number
+          timestamp_ultimo_inicio: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "lan_computers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       app_role: "admin" | "professor" | "aluno" | "vendedor" | "cliente"
