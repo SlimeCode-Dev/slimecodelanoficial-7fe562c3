@@ -1478,6 +1478,7 @@ export function LMSProvider({ children }: { children: ReactNode }) {
       addExpense,
       deleteExpense,
       importExpenses,
+      syncLanHouseToCloud,
     }}>
       {children}
     </LMSContext.Provider>
