@@ -108,12 +108,22 @@ export default function VendedorAtivos() {
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Timer className="h-6 w-6" />
           </span>
-          <div>
+          <div className="flex-1">
             <h2 className="text-lg font-semibold text-foreground">Sessões em tempo real</h2>
             <p className="text-sm text-muted-foreground">
               {active.length} sessão(ões) • ordenadas por quem termina primeiro
             </p>
           </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleSync}
+            disabled={syncing}
+            title="Enviar clientes e histórico de tempo para o banco de dados"
+          >
+            <RefreshCw className={cn('h-4 w-4', syncing && 'animate-spin')} />
+            {syncing ? 'Sincronizando…' : 'Sincronizar com o banco'}
+          </Button>
         </div>
 
         {active.length === 0 ? (
