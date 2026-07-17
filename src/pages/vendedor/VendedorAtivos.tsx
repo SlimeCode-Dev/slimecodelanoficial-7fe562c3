@@ -28,7 +28,17 @@ export default function VendedorAtivos() {
     pauseGameSession,
     addGameTime,
     removeGameTime,
+    syncLanHouseToCloud,
   } = useLMS();
+
+  const [syncing, setSyncing] = useState(false);
+  const handleSync = async () => {
+    setSyncing(true);
+    const res = await syncLanHouseToCloud();
+    setSyncing(false);
+    if (res.error) toast.error(`Erro ao sincronizar: ${res.error}`);
+    else toast.success(`Sincronizado: ${res.clientes} cliente(s) e ${res.transactions} transação(ões).`);
+  };
 
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
