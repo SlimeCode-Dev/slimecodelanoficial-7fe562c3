@@ -74,6 +74,7 @@ interface LMSContextType {
   addExpense: (expense: Omit<Expense, 'id' | 'createdBy'>) => void;
   deleteExpense: (id: string) => void;
   importExpenses: (expenses: Expense[]) => number;
+  syncLanHouseToCloud: () => Promise<{ clientes: number; transactions: number; error?: string }>;
 }
 
 const LMSContext = createContext<LMSContextType | undefined>(undefined);
@@ -1352,6 +1353,56 @@ export function LMSProvider({ children }: { children: ReactNode }) {
     return added;
   };
 
+  // Empurra clientes locais e transações de tempo para o Cloud (upsert em massa).
+  // Útil pra migrar o que está no localStorage do navegador para o banco.
+  const syncLanHouseToCloud = async () => {
+    try {
+      const clientes = (data.users || []).filter(u => u.role === 'cliente');
+      const clienteRows = clientes.map(c => ({
+        id: c.id,
+        name: c.name,
+        email: c.email || null,
+        cpf: c.cpf ?? null,
+        phone: c.phone ?? null,
+        address: c.address ?? null,
+        age: c.age ?? null,
+        created_at: c.createdAt,
+      }));
+      let clientesCount = 0;
+      if (clienteRows.length) {
+        const { error } = await supabase.from('lan_clientes').upsert(clienteRows, { onConflict: 'id' });
+        if (error) throw error;
+        clientesCount = clienteRows.length;
+      }
+
+      const txs = data.gameTimeTransactions || [];
+      const txRows = txs.map(t => ({
+        id: t.id,
+        user_id: t.userId,
+        seller_id: t.sellerId || null,
+        minutes: t.minutes,
+        amount_paid: t.amountPaid,
+        note: t.note ?? null,
+        computer_id: t.computerId ?? null,
+        payment_method: t.paymentMethod ?? null,
+        operation: t.operation ?? null,
+        created_at: t.createdAt,
+      }));
+      let txCount = 0;
+      // upsert em lotes de 500 pra evitar payload gigante
+      for (let i = 0; i < txRows.length; i += 500) {
+        const batch = txRows.slice(i, i + 500);
+        const { error } = await supabase.from('lan_time_transactions').upsert(batch, { onConflict: 'id' });
+        if (error) throw error;
+        txCount += batch.length;
+      }
+      return { clientes: clientesCount, transactions: txCount };
+    } catch (e: any) {
+      console.warn('[cloud sync] syncLanHouseToCloud failed:', e?.message || e);
+      return { clientes: 0, transactions: 0, error: e?.message || String(e) };
+    }
+  };
+
 
 
 
@@ -1427,6 +1478,7 @@ export function LMSProvider({ children }: { children: ReactNode }) {
       addExpense,
       deleteExpense,
       importExpenses,
+      syncLanHouseToCloud,
     }}>
       {children}
     </LMSContext.Provider>
