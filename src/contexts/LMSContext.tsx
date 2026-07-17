@@ -74,6 +74,7 @@ interface LMSContextType {
   addExpense: (expense: Omit<Expense, 'id' | 'createdBy'>) => void;
   deleteExpense: (id: string) => void;
   importExpenses: (expenses: Expense[]) => number;
+  syncLanHouseToCloud: () => Promise<{ clientes: number; transactions: number; error?: string }>;
 }
 
 const LMSContext = createContext<LMSContextType | undefined>(undefined);
