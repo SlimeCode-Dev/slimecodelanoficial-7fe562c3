@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { Monitor, UserPlus, X, Plus, Settings2, Trash2, Play, Pause } from 'lucide-react';
+import { Monitor, UserPlus, X, Plus, Settings2, Trash2, Play, Pause, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useLMS } from '@/contexts/LMSContext';
@@ -25,6 +25,7 @@ import { TimeBadge } from '@/components/vendedor/TimeBadge';
 import { ComputerDialog } from '@/components/vendedor/ComputerDialog';
 import { useLanHouseMetrics } from '@/hooks/useLanHouseMetrics';
 import { DatabaseExport } from '@/components/vendedor/DatabaseExport';
+import { ClientManagerDialog } from '@/components/vendedor/ClientManagerDialog';
 import { cn } from '@/lib/utils';
 
 export default function VendedorTempo() {
@@ -49,12 +50,14 @@ export default function VendedorTempo() {
   const [selectedComputer, setSelectedComputer] = useState<Computer | null>(null);
   const [newOpen, setNewOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
+  const [clientsOpen, setClientsOpen] = useState(false);
 
   // new customer
   const [newName, setNewName] = useState('');
   const [newCpf, setNewCpf] = useState('');
   const [newPhone, setNewPhone] = useState('');
   const [newAddress, setNewAddress] = useState('');
+  const [newAge, setNewAge] = useState('');
 
   // Threshold notifications (10 / 5 / 1 min)
   const notified = useRef<Record<string, Set<number>>>({});
@@ -88,6 +91,7 @@ export default function VendedorTempo() {
       return;
     }
     const email = `${newName.trim().toLowerCase().replace(/\s+/g, '.')}.${Date.now()}@cliente.local`;
+    const ageNum = newAge.trim() ? parseInt(newAge.trim(), 10) : undefined;
     addUser({
       name: newName.trim(),
       email,
@@ -95,6 +99,7 @@ export default function VendedorTempo() {
       cpf: newCpf.trim() || undefined,
       phone: newPhone.trim() || undefined,
       address: newAddress.trim() || undefined,
+      age: Number.isFinite(ageNum) ? ageNum : undefined,
       role: 'cliente',
     });
     toast.success('Cliente cadastrado');
@@ -102,15 +107,16 @@ export default function VendedorTempo() {
     setNewCpf('');
     setNewPhone('');
     setNewAddress('');
+    setNewAge('');
     setNewOpen(false);
   };
 
-  if (!currentUser) return null;
-
   const sortedComputers = useMemo(
-    () => [...computers].sort((a, b) => a.name.localeCompare(a.name === b.name ? a.name : b.name, 'pt-BR', { numeric: true })),
+    () => [...computers].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true })),
     [computers]
   );
+
+  if (!currentUser) return null;
 
   return (
     <MainLayout title="Lan House — Painel de Computadores">
@@ -124,6 +130,9 @@ export default function VendedorTempo() {
           <div className="flex gap-2 flex-wrap">
             <Button size="sm" variant="outline" onClick={() => setNewOpen(true)}>
               <UserPlus className="h-4 w-4" /> Novo cliente
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setClientsOpen(true)}>
+              <Users className="h-4 w-4" /> Gerenciar clientes
             </Button>
             <Button size="sm" variant="outline" onClick={() => setManageOpen(true)}>
               <Settings2 className="h-4 w-4" /> Gerenciar PCs
@@ -211,6 +220,10 @@ export default function VendedorTempo() {
               <Input value={newPhone} onChange={(e) => setNewPhone(e.target.value)} placeholder="(00) 00000-0000" />
             </div>
             <div className="space-y-1">
+              <Label>Idade (opcional)</Label>
+              <Input value={newAge} onChange={(e) => setNewAge(e.target.value.replace(/\D/g, ''))} placeholder="Ex: 15" inputMode="numeric" maxLength={3} />
+            </div>
+            <div className="space-y-1">
               <Label>Endereço (opcional)</Label>
               <Input value={newAddress} onChange={(e) => setNewAddress(e.target.value)} placeholder="Rua, número, bairro" />
             </div>
@@ -264,6 +277,8 @@ export default function VendedorTempo() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ClientManagerDialog open={clientsOpen} onOpenChange={setClientsOpen} />
     </MainLayout>
   );
 }

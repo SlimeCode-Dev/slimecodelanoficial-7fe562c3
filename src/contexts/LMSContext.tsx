@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { User, Turma, Material, StudentSubmission, Payment, LMSData, UserRole, Announcement, AttendanceRecord, MaterialProgress, GameTimeTransaction, GameSession, Expense, Computer, amountToMinutes, getSessionRemainingSeconds } from '@/types/lms';
+import { User, Turma, Material, StudentSubmission, Payment, LMSData, UserRole, Announcement, AttendanceRecord, MaterialProgress, GameTimeTransaction, GameSession, Expense, Computer, getSessionRemainingSeconds } from '@/types/lms';
+import { supabase } from '@/integrations/supabase/client';
 
 interface LMSContextType {
   currentUser: User | null;
@@ -26,8 +27,10 @@ interface LMSContextType {
   updateSubmission: (id: string, data: Partial<StudentSubmission>) => void;
   addPayment: (payment: Omit<Payment, 'id'>) => void;
   updatePayment: (id: string, data: Partial<Payment>) => void;
+  deletePayment: (id: string) => void;
   markPaymentAsPaid: (id: string) => void;
   markPaymentAsPending: (id: string) => void;
+  deleteGameTimeTransaction: (id: string) => Promise<void>;
   getStudentsByTurma: (turmaId: string) => User[];
   getMaterialsByTurma: (turmaId: string) => Material[];
   getSubmissionsByTurma: (turmaId: string) => StudentSubmission[];
@@ -248,6 +251,157 @@ const initialData: LMSData = {
   })),
 };
 
+type LanComputerStatus = 'livre' | 'ativo' | 'pausado';
+
+type LanComputerRow = {
+  id: string;
+  name: string;
+  status: string;
+  user_id: string | null;
+  tempo_comprado_minutos: number;
+  tempo_usado_minutos: number;
+  timestamp_ultimo_inicio: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type LanTimeTransactionRow = {
+  id: string;
+  user_id: string;
+  seller_id: string | null;
+  minutes: number;
+  amount_paid: number;
+  note: string | null;
+  computer_id: string | null;
+  payment_method: string | null;
+  operation: string | null;
+  created_at: string;
+};
+
+type LanClienteRow = {
+  id: string;
+  name: string;
+  email: string | null;
+  cpf: string | null;
+  phone: string | null;
+  address: string | null;
+  age: number | null;
+  created_at: string;
+};
+
+const toLanComputerStatus = (value: string | null | undefined): LanComputerStatus => {
+  if (value === 'ativo' || value === 'pausado' || value === 'livre') return value;
+  return 'livre';
+};
+
+const cloudComputerToComputer = (row: LanComputerRow): Computer => ({
+  id: row.id,
+  name: row.name,
+  createdAt: row.created_at,
+  status: toLanComputerStatus(row.status),
+  userId: row.user_id ?? undefined,
+  tempoCompradoMinutos: Number(row.tempo_comprado_minutos) || 0,
+  tempoUsadoMinutos: Number(row.tempo_usado_minutos) || 0,
+  timestampUltimoInicio: row.timestamp_ultimo_inicio ?? undefined,
+  updatedAt: row.updated_at,
+});
+
+const cloudComputerToSession = (row: LanComputerRow): GameSession | undefined => {
+  if (!row.user_id) return undefined;
+  const totalPurchasedMinutes = Number(row.tempo_comprado_minutos) || 0;
+  const usedMinutes = Number(row.tempo_usado_minutos) || 0;
+  const status = toLanComputerStatus(row.status) === 'ativo' ? 'running' : 'paused';
+  return {
+    userId: row.user_id,
+    status,
+    remainingSeconds: Math.max(0, (totalPurchasedMinutes - usedMinutes) * 60),
+    totalPurchasedMinutes,
+    usedMinutes,
+    lastStartedAt: row.timestamp_ultimo_inicio ?? undefined,
+    updatedAt: row.updated_at,
+    computerId: row.id,
+  };
+};
+
+const cloudTxToGameTx = (row: LanTimeTransactionRow): GameTimeTransaction => ({
+  id: row.id,
+  userId: row.user_id,
+  sellerId: row.seller_id || '',
+  minutes: Number(row.minutes) || 0,
+  amountPaid: Number(row.amount_paid) || 0,
+  note: row.note ?? undefined,
+  computerId: row.computer_id ?? undefined,
+  paymentMethod: row.payment_method ?? undefined,
+  operation: row.operation ?? undefined,
+  createdAt: row.created_at,
+});
+
+const cloudClienteToUser = (row: LanClienteRow): User => ({
+  id: row.id,
+  name: row.name,
+  email: row.email || '',
+  password: '',
+  cpf: row.cpf ?? undefined,
+  phone: row.phone ?? undefined,
+  address: row.address ?? undefined,
+  age: row.age ?? undefined,
+  role: 'cliente',
+  createdAt: row.created_at,
+});
+
+const readLocalLmsData = (): Partial<LMSData> | null => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const buildComputerSeedRows = (localData: Partial<LMSData> | null): LanComputerRow[] => {
+  const computers = localData?.computers?.length ? localData.computers : initialData.computers;
+  const sessions = localData?.gameSessions || [];
+  const now = new Date().toISOString();
+  return computers.map((computer) => {
+    const session = sessions.find((s) => s.computerId === computer.id);
+    const remainingMinutes = session ? Math.max(0, Math.ceil(getSessionRemainingSeconds(session) / 60)) : 0;
+    const running = !!session?.userId && session.status === 'running' && remainingMinutes > 0;
+    return {
+      id: computer.id,
+      name: computer.name,
+      status: session?.userId ? (running ? 'ativo' : 'pausado') : 'livre',
+      user_id: session?.userId ?? null,
+      tempo_comprado_minutos: remainingMinutes,
+      tempo_usado_minutos: 0,
+      timestamp_ultimo_inicio: running ? now : null,
+      created_at: computer.createdAt || now,
+      updated_at: now,
+    };
+  });
+};
+
+const mergeCloudComputerRows = (prev: LMSData, rows: LanComputerRow[]): LMSData => ({
+  ...prev,
+  computers: rows.map(cloudComputerToComputer).sort((a, b) =>
+    a.name.localeCompare(b.name, 'pt-BR', { numeric: true })
+  ),
+  gameSessions: rows.map(cloudComputerToSession).filter(Boolean) as GameSession[],
+});
+
+const replaceCloudComputerRow = (prev: LMSData, row: LanComputerRow): LMSData => {
+  const computer = cloudComputerToComputer(row);
+  const session = cloudComputerToSession(row);
+  const computers = [
+    ...(prev.computers || []).filter((c) => c.id !== row.id),
+    computer,
+  ].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true }));
+  const sessions = (prev.gameSessions || []).filter(
+    (s) => s.computerId !== row.id && (!row.user_id || s.userId !== row.user_id)
+  );
+  if (session) sessions.push(session);
+  return { ...prev, computers, gameSessions: sessions };
+};
+
 export function LMSProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [data, setData] = useState<LMSData>(initialData);
@@ -260,11 +414,33 @@ export function LMSProvider({ children }: { children: ReactNode }) {
     const version = storedVersion ? parseInt(storedVersion) : 0;
     
     if (version < CURRENT_DATA_VERSION) {
-      // Data structure changed, reset to initial data with passwords
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(initialData));
+      // Data structure changed: reset seed data BUT preserve lan house history
+      // (clients, time transactions, sessions and computers) so nothing is lost.
+      let preserved: Partial<LMSData> = {};
+      try {
+        const prev = localStorage.getItem(STORAGE_KEY);
+        if (prev) {
+          const parsed = JSON.parse(prev) as Partial<LMSData>;
+          const prevClientes = (parsed.users || []).filter((u: any) => u?.role === 'cliente');
+          const seedIds = new Set(initialData.users.map(u => u.id));
+          const mergedUsers = [
+            ...initialData.users,
+            ...prevClientes.filter((c: any) => !seedIds.has(c.id)),
+          ];
+          preserved = {
+            users: mergedUsers,
+            gameTimeTransactions: parsed.gameTimeTransactions || [],
+            gameSessions: parsed.gameSessions || [],
+            computers: parsed.computers && parsed.computers.length ? parsed.computers : initialData.computers,
+          };
+        }
+      } catch {
+        // ignore, fall back to initialData
+      }
+      const migrated: LMSData = { ...initialData, ...preserved } as LMSData;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
       localStorage.setItem(DATA_VERSION_KEY, CURRENT_DATA_VERSION.toString());
-      localStorage.removeItem(SESSION_KEY);
-      setData(initialData);
+      setData(migrated);
       setIsInitialized(true);
       return;
     }
@@ -300,6 +476,158 @@ export function LMSProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   }, [data]);
 
+  // Lan House cloud state is the source of truth for PCs/timers.
+  // localStorage remains only a local cache/backup for fast startup and offline recovery.
+  useEffect(() => {
+    let cancelled = false;
+    const loadLanCloudState = async () => {
+      try {
+        const [clientesRes, txsRes, computersRes] = await Promise.all([
+          supabase.from('lan_clientes').select('*').order('created_at', { ascending: true }),
+          supabase.from('lan_time_transactions').select('*').order('created_at', { ascending: false }).limit(2000),
+          supabase.from('lan_computers').select('*').order('name', { ascending: true }),
+        ]);
+        if (cancelled) return;
+        let computerRows = (computersRes.data || []) as LanComputerRow[];
+        if (computerRows.length === 0) {
+          const seedRows = buildComputerSeedRows(readLocalLmsData());
+          const seeded = await supabase.from('lan_computers').upsert(seedRows).select('*').order('name', { ascending: true });
+          if (!cancelled && !seeded.error) computerRows = (seeded.data || []) as LanComputerRow[];
+          if (seeded.error) console.warn('[cloud sync] lan_computers seed failed:', seeded.error.message);
+        }
+        const cloudClients = ((clientesRes.data || []) as LanClienteRow[]).map(cloudClienteToUser);
+        const cloudTxs = ((txsRes.data || []) as LanTimeTransactionRow[]).map(cloudTxToGameTx);
+        setData(prev => {
+          const userIds = new Set(prev.users.map(u => u.id));
+          const mergedUsers = [...prev.users, ...cloudClients.filter(c => !userIds.has(c.id))];
+          const txIds = new Set(prev.gameTimeTransactions.map(t => t.id));
+          const mergedTxs = [
+            ...cloudTxs.filter(t => !txIds.has(t.id)),
+            ...prev.gameTimeTransactions,
+          ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+          return mergeCloudComputerRows(
+            { ...prev, users: mergedUsers, gameTimeTransactions: mergedTxs },
+            computerRows
+          );
+        });
+      } catch (e) {
+        console.warn('[cloud sync] lan house load failed:', e);
+      }
+    };
+
+    loadLanCloudState();
+
+    const computersChannel = supabase
+      .channel('lan-computers-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'lan_computers' },
+        (payload) => {
+          if (cancelled) return;
+          if (payload.eventType === 'DELETE') {
+            const oldId = (payload.old as { id?: string })?.id;
+            if (!oldId) return;
+            setData(prev => ({
+              ...prev,
+              computers: (prev.computers || []).filter(c => c.id !== oldId),
+              gameSessions: (prev.gameSessions || []).filter(s => s.computerId !== oldId),
+            }));
+            return;
+          }
+          const row = payload.new as LanComputerRow;
+          if (row?.id) setData(prev => replaceCloudComputerRow(prev, row));
+        }
+      )
+      .subscribe();
+
+    const txChannel = supabase
+      .channel('lan-time-transactions-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'lan_time_transactions' },
+        (payload) => {
+          if (cancelled) return;
+          if (payload.eventType === 'DELETE') {
+            const oldId = (payload.old as { id?: string })?.id;
+            if (!oldId) return;
+            setData(prev => ({
+              ...prev,
+              gameTimeTransactions: prev.gameTimeTransactions.filter(t => t.id !== oldId),
+            }));
+            return;
+          }
+          const row = payload.new as LanTimeTransactionRow;
+          if (!row?.id) return;
+          const tx = cloudTxToGameTx(row);
+          setData(prev => {
+            const exists = prev.gameTimeTransactions.some(t => t.id === tx.id);
+            const txs = exists
+              ? prev.gameTimeTransactions.map(t => t.id === tx.id ? tx : t)
+              : [tx, ...prev.gameTimeTransactions];
+            return { ...prev, gameTimeTransactions: txs.sort((a, b) => b.createdAt.localeCompare(a.createdAt)) };
+          });
+        }
+      )
+      .subscribe();
+
+    const clientesChannel = supabase
+      .channel('lan-clientes-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'lan_clientes' },
+        (payload) => {
+          if (cancelled) return;
+          if (payload.eventType === 'DELETE') {
+            const oldId = (payload.old as { id?: string })?.id;
+            if (!oldId) return;
+            setData(prev => ({ ...prev, users: prev.users.filter(u => u.id !== oldId) }));
+            return;
+          }
+          const row = payload.new as LanClienteRow;
+          if (!row?.id) return;
+          const user = cloudClienteToUser(row);
+          setData(prev => {
+            const exists = prev.users.some(u => u.id === user.id);
+            const users = exists
+              ? prev.users.map(u => u.id === user.id ? { ...u, ...user } : u)
+              : [...prev.users, user];
+            return { ...prev, users };
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      cancelled = true;
+      supabase.removeChannel(computersChannel);
+      supabase.removeChannel(txChannel);
+      supabase.removeChannel(clientesChannel);
+    };
+  }, []);
+
+
+  // Heartbeat: every 60s persist elapsed time of ACTIVE PCs into the DB so
+  // nothing is lost if the browser/PC dies. Uses a ref-free snapshot via setData.
+  useEffect(() => {
+    const tick = async () => {
+      const snapshot = await new Promise<Computer[]>((resolve) => {
+        setData(prev => {
+          resolve(prev.computers || []);
+          return prev;
+        });
+      });
+      const active = snapshot.filter(c => c.status === 'ativo' && c.userId && c.timestampUltimoInicio);
+      for (const c of active) {
+        const { data: row, error } = await supabase.rpc('lan_computer_heartbeat', { _computer_id: c.id });
+        if (error) console.warn('[cloud sync] heartbeat failed:', error.message);
+        else if (row) setData(prev => replaceCloudComputerRow(prev, row as LanComputerRow));
+      }
+    };
+    const id = setInterval(tick, 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+
   const loginByCredentials = (email: string, password: string): { success: boolean; error?: string } => {
     const user = data.users.find(u => u.email.toLowerCase() === email.toLowerCase());
     
@@ -328,7 +656,7 @@ export function LMSProvider({ children }: { children: ReactNode }) {
       createdAt: new Date().toISOString(),
     };
     setData(prev => ({ ...prev, users: [...prev.users, newUser] }));
-    
+
     // Auto-create 2026 payments for new student
     if (userData.role === 'aluno') {
       const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
@@ -341,6 +669,22 @@ export function LMSProvider({ children }: { children: ReactNode }) {
       }));
       setData(prev => ({ ...prev, payments: [...prev.payments, ...newPayments] }));
     }
+
+    // Fire-and-forget cloud sync for lan house clients
+    if (userData.role === 'cliente') {
+      supabase.from('lan_clientes').upsert({
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        cpf: newUser.cpf ?? null,
+        phone: newUser.phone ?? null,
+        address: newUser.address ?? null,
+        age: newUser.age ?? null,
+        created_at: newUser.createdAt,
+      }).then(({ error }) => {
+        if (error) console.warn('[cloud sync] lan_clientes upsert failed:', error.message);
+      });
+    }
   };
 
   const updateUser = (id: string, userData: Partial<User>) => {
@@ -350,10 +694,25 @@ export function LMSProvider({ children }: { children: ReactNode }) {
         target?.role === 'professor' && userData.turmaIds !== undefined;
       const newTurmaIds = userData.turmaIds || [];
 
+      // Cloud sync for cliente edits
+      if (target?.role === 'cliente') {
+        supabase.from('lan_clientes').upsert({
+          id,
+          name: userData.name ?? target.name,
+          email: userData.email ?? target.email,
+          cpf: (userData.cpf ?? target.cpf) ?? null,
+          phone: (userData.phone ?? target.phone) ?? null,
+          address: (userData.address ?? target.address) ?? null,
+          age: (userData.age ?? target.age) ?? null,
+          updated_at: new Date().toISOString(),
+        }).then(({ error }) => {
+          if (error) console.warn('[cloud sync] lan_clientes update failed:', error.message);
+        });
+      }
+
       return {
         ...prev,
         users: prev.users.map(u => (u.id === id ? { ...u, ...userData } : u)),
-        // Keep turma.professorId in sync with a professor's assigned turmas
         turmas: syncTurmas
           ? prev.turmas.map(t => {
               if (newTurmaIds.includes(t.id)) return { ...t, professorId: id };
@@ -366,7 +725,6 @@ export function LMSProvider({ children }: { children: ReactNode }) {
       };
     });
 
-    // Update current user if it's the same user
     if (currentUser?.id === id) {
       setCurrentUser(prev => prev ? { ...prev, ...userData } : null);
     }
@@ -376,6 +734,13 @@ export function LMSProvider({ children }: { children: ReactNode }) {
     setData(prev => {
       const target = prev.users.find(u => u.id === id);
       const isProfessor = target?.role === 'professor';
+
+      if (target?.role === 'cliente') {
+        supabase.from('lan_clientes').delete().eq('id', id).then(({ error }) => {
+          if (error) console.warn('[cloud sync] lan_clientes delete failed:', error.message);
+        });
+      }
+
 
       return {
         ...prev,
@@ -533,6 +898,12 @@ export function LMSProvider({ children }: { children: ReactNode }) {
     }));
   };
 
+  const deletePayment = (id: string) => {
+    setData(prev => ({ ...prev, payments: prev.payments.filter(p => p.id !== id) }));
+  };
+
+
+
   const generate2026Payments = (studentId: string) => {
     const existingMonths = data.payments
       .filter(p => p.studentId === studentId && p.month.startsWith('2026'))
@@ -670,28 +1041,44 @@ export function LMSProvider({ children }: { children: ReactNode }) {
     return data.turmas.filter(t => professor.turmaIds?.includes(t.id));
   };
 
-  // Game time (lan house)
-  // Adjusts the live session for a user by a delta (in seconds), preserving running state
-  const adjustSession = (sessions: GameSession[], userId: string, deltaSeconds: number): GameSession[] => {
-    const now = new Date().toISOString();
-    const existing = sessions.find(s => s.userId === userId);
-    const settled = getSessionRemainingSeconds(existing, Date.now());
-    const nextRemaining = Math.max(0, settled + deltaSeconds);
-    const running = existing?.status === 'running' && nextRemaining > 0;
-    const updated: GameSession = {
-      userId,
-      status: running ? 'running' : 'paused',
-      remainingSeconds: nextRemaining,
-      lastStartedAt: running ? now : undefined,
-      updatedAt: now,
-      computerId: existing?.computerId,
-    };
-    const others = sessions.filter(s => s.userId !== userId);
-    return [...others, updated];
+  // Game time (lan house) — cloud-first. The database stores the current machine
+  // state and timestamps; the UI only derives the live countdown from that state.
+  const applyCloudComputer = (row: LanComputerRow | null | undefined) => {
+    if (!row?.id) return;
+    setData(prev => replaceCloudComputerRow(prev, row));
   };
 
-  const addGameTime = (userId: string, minutes: number, amountPaid: number, note?: string, opts?: { computerId?: string; paymentMethod?: string; operation?: string }) => {
+  const deleteGameTimeTransaction = async (id: string) => {
+    setData(prev => ({
+      ...prev,
+      gameTimeTransactions: prev.gameTimeTransactions.filter(t => t.id !== id),
+    }));
+    const { error } = await supabase.from('lan_time_transactions').delete().eq('id', id);
+    if (error) console.warn('[cloud sync] lan_time_transactions delete failed:', error.message);
+  };
+
+
+
+  const syncGameTx = async (tx: GameTimeTransaction) => {
+    const { error } = await supabase.from('lan_time_transactions').upsert({
+      id: tx.id,
+      user_id: tx.userId,
+      seller_id: tx.sellerId || null,
+      minutes: tx.minutes,
+      amount_paid: tx.amountPaid,
+      note: tx.note ?? null,
+      computer_id: tx.computerId ?? null,
+      payment_method: tx.paymentMethod ?? null,
+      operation: tx.operation ?? null,
+      created_at: tx.createdAt,
+    });
+    if (error) console.warn('[cloud sync] lan_time_transactions failed:', error.message);
+  };
+
+  const addGameTime = async (userId: string, minutes: number, amountPaid: number, note?: string, opts?: { computerId?: string; paymentMethod?: string; operation?: string }) => {
     if (minutes <= 0) return;
+    const session = getGameSession(userId);
+    const computerId = opts?.computerId || session?.computerId;
     const tx: GameTimeTransaction = {
       id: generateId(),
       userId,
@@ -700,19 +1087,28 @@ export function LMSProvider({ children }: { children: ReactNode }) {
       amountPaid,
       note,
       createdAt: new Date().toISOString(),
-      computerId: opts?.computerId,
+      computerId,
       paymentMethod: opts?.paymentMethod,
       operation: opts?.operation || 'Adição de tempo',
     };
     setData(prev => ({
       ...prev,
       gameTimeTransactions: [tx, ...prev.gameTimeTransactions],
-      gameSessions: adjustSession(prev.gameSessions || [], userId, minutes * 60),
     }));
+    await syncGameTx(tx);
+    if (computerId) {
+      const { data: row, error } = await supabase.rpc('lan_computer_add_time', {
+        _computer_id: computerId,
+        _minutes: minutes,
+      });
+      if (error) console.warn('[cloud sync] lan_computers add time failed:', error.message);
+      else applyCloudComputer(row as LanComputerRow);
+    }
   };
 
-  const removeGameTime = (userId: string, minutes: number, note?: string) => {
+  const removeGameTime = async (userId: string, minutes: number, note?: string) => {
     if (minutes <= 0) return;
+    const session = getGameSession(userId);
     const tx: GameTimeTransaction = {
       id: generateId(),
       userId,
@@ -721,18 +1117,31 @@ export function LMSProvider({ children }: { children: ReactNode }) {
       amountPaid: 0,
       note,
       createdAt: new Date().toISOString(),
+      computerId: session?.computerId,
+      operation: 'Retirada de tempo',
     };
     setData(prev => ({
       ...prev,
       gameTimeTransactions: [tx, ...prev.gameTimeTransactions],
-      gameSessions: adjustSession(prev.gameSessions || [], userId, -Math.abs(minutes) * 60),
     }));
+    await syncGameTx(tx);
+    if (session?.computerId) {
+      const { data: row, error } = await supabase.rpc('lan_computer_remove_time', {
+        _computer_id: session.computerId,
+        _minutes: Math.abs(minutes),
+      });
+      if (error) console.warn('[cloud sync] lan_computers remove time failed:', error.message);
+      else applyCloudComputer(row as LanComputerRow);
+    }
   };
 
-  const getUserTimeBalance = (userId: string) =>
-    data.gameTimeTransactions
+  const getUserTimeBalance = (userId: string) => {
+    const activeSession = getGameSession(userId);
+    if (activeSession) return Math.ceil(getSessionRemainingSeconds(activeSession) / 60);
+    return data.gameTimeTransactions
       .filter(t => t.userId === userId)
       .reduce((sum, t) => sum + t.minutes, 0);
+  };
 
   const getUserTimeTransactions = (userId: string) =>
     data.gameTimeTransactions
@@ -758,137 +1167,163 @@ export function LMSProvider({ children }: { children: ReactNode }) {
   const getGameSession = (userId: string) =>
     (data.gameSessions || []).find(s => s.userId === userId);
 
-  const startGameSession = (userId: string) => {
-    setData(prev => {
-      const sessions = prev.gameSessions || [];
-      const existing = sessions.find(s => s.userId === userId);
-      const settled = getSessionRemainingSeconds(existing, Date.now());
-      if (settled <= 0) return prev; // nothing to run
-      const now = new Date().toISOString();
-      const updated: GameSession = {
-        userId,
-        status: 'running',
-        remainingSeconds: settled,
-        lastStartedAt: now,
-        updatedAt: now,
-        computerId: existing?.computerId,
-      };
-      return { ...prev, gameSessions: [...sessions.filter(s => s.userId !== userId), updated] };
+  const startGameSession = async (userId: string) => {
+    const existing = getGameSession(userId);
+    if (!existing?.computerId || getSessionRemainingSeconds(existing) <= 0) return;
+    const { data: row, error } = await supabase.rpc('lan_computer_start', {
+      _computer_id: existing.computerId,
     });
+    if (error) console.warn('[cloud sync] lan_computers start failed:', error.message);
+    else applyCloudComputer(row as LanComputerRow);
   };
 
-  const pauseGameSession = (userId: string) => {
-    setData(prev => {
-      const sessions = prev.gameSessions || [];
-      const existing = sessions.find(s => s.userId === userId);
-      if (!existing) return prev;
-      const settled = getSessionRemainingSeconds(existing, Date.now());
-      const now = new Date().toISOString();
-      const updated: GameSession = {
-        userId,
-        status: 'paused',
-        remainingSeconds: settled,
-        lastStartedAt: undefined,
-        updatedAt: now,
-        computerId: existing?.computerId,
-      };
-      return { ...prev, gameSessions: [...sessions.filter(s => s.userId !== userId), updated] };
+  const pauseGameSession = async (userId: string) => {
+    const existing = getGameSession(userId);
+    if (!existing?.computerId) return;
+    const { data: row, error } = await supabase.rpc('lan_computer_pause', {
+      _computer_id: existing.computerId,
     });
+    if (error) console.warn('[cloud sync] lan_computers pause failed:', error.message);
+    else applyCloudComputer(row as LanComputerRow);
   };
 
-  // Finishes a session: settles remaining time to 0, records the finalization, frees the computer
-  const finishGameSession = (userId: string) => {
-    setData(prev => {
-      const sessions = prev.gameSessions || [];
-      const existing = sessions.find(s => s.userId === userId);
-      const settled = getSessionRemainingSeconds(existing, Date.now());
-      const now = new Date().toISOString();
-      let txs = prev.gameTimeTransactions;
-      if (settled > 0) {
-        const mins = Math.ceil(settled / 60);
-        txs = [{
-          id: generateId(),
-          userId,
-          sellerId: currentUser?.id || '',
-          minutes: -mins,
-          amountPaid: 0,
-          note: 'Sessão finalizada',
-          createdAt: now,
-          computerId: existing?.computerId,
-          operation: 'Finalização',
-        }, ...txs];
-      }
-      return {
-        ...prev,
-        gameTimeTransactions: txs,
-        gameSessions: sessions.filter(s => s.userId !== userId),
+  // Finishes a session: consumes remaining time, records the finalization, frees the computer.
+  const finishGameSession = async (userId: string) => {
+    const existing = getGameSession(userId);
+    if (!existing?.computerId) return;
+    const remainingMinutes = Math.ceil(getSessionRemainingSeconds(existing) / 60);
+    if (remainingMinutes > 0) {
+      const finalTx: GameTimeTransaction = {
+        id: generateId(),
+        userId,
+        sellerId: currentUser?.id || '',
+        minutes: -remainingMinutes,
+        amountPaid: 0,
+        note: 'Sessão finalizada',
+        createdAt: new Date().toISOString(),
+        computerId: existing.computerId,
+        operation: 'Finalização',
       };
+      setData(prev => ({ ...prev, gameTimeTransactions: [finalTx, ...prev.gameTimeTransactions] }));
+      await syncGameTx(finalTx);
+    }
+    const { data: pausedRow, error: pauseError } = await supabase.rpc('lan_computer_pause', {
+      _computer_id: existing.computerId,
     });
+    if (pauseError) {
+      console.warn('[cloud sync] lan_computers finish pause failed:', pauseError.message);
+      return;
+    }
+    const settled = pausedRow as LanComputerRow;
+    const { data: row, error } = await supabase
+      .from('lan_computers')
+      .update({
+        status: 'livre',
+        user_id: null,
+        tempo_usado_minutos: settled.tempo_comprado_minutos,
+        timestamp_ultimo_inicio: null,
+      })
+      .eq('id', existing.computerId)
+      .select('*')
+      .single();
+    if (error) console.warn('[cloud sync] lan_computers finish failed:', error.message);
+    else applyCloudComputer(row as LanComputerRow);
   };
 
   // ===== Computers =====
   const getSessionByComputer = (computerId: string) =>
     (data.gameSessions || []).find(s => s.computerId === computerId);
 
-  const addComputer = (name?: string) => {
-    setData(prev => {
-      const list = prev.computers || [];
-      const nextNum = list.length + 1;
-      const computer: Computer = {
-        id: generateId(),
-        name: name?.trim() || `PC${String(nextNum).padStart(2, '0')}`,
-        createdAt: new Date().toISOString(),
-      };
-      return { ...prev, computers: [...list, computer] };
-    });
+  const addComputer = async (name?: string) => {
+    const list = data.computers || [];
+    const nextNum = list.length + 1;
+    const now = new Date().toISOString();
+    const row = {
+      id: generateId(),
+      name: name?.trim() || `PC${String(nextNum).padStart(2, '0')}`,
+      status: 'livre',
+      user_id: null,
+      tempo_comprado_minutos: 0,
+      tempo_usado_minutos: 0,
+      timestamp_ultimo_inicio: null,
+      created_at: now,
+    };
+    const { data: inserted, error } = await supabase.from('lan_computers').insert(row).select('*').single();
+    if (error) console.warn('[cloud sync] lan_computers insert failed:', error.message);
+    else applyCloudComputer(inserted as LanComputerRow);
   };
 
-  const removeComputer = (id: string) => {
+  const removeComputer = async (id: string) => {
+    const { error } = await supabase.from('lan_computers').delete().eq('id', id);
+    if (error) {
+      console.warn('[cloud sync] lan_computers delete failed:', error.message);
+      return;
+    }
     setData(prev => ({
       ...prev,
       computers: (prev.computers || []).filter(c => c.id !== id),
-      gameSessions: (prev.gameSessions || []).map(s =>
-        s.computerId === id ? { ...s, computerId: undefined } : s
-      ),
+      gameSessions: (prev.gameSessions || []).filter(s => s.computerId !== id),
     }));
   };
 
-  const renameComputer = (id: string, name: string) => {
-    setData(prev => ({
-      ...prev,
-      computers: (prev.computers || []).map(c => (c.id === id ? { ...c, name: name.trim() || c.name } : c)),
-    }));
+  const renameComputer = async (id: string, name: string) => {
+    const cleanName = name.trim();
+    if (!cleanName) return;
+    const { data: row, error } = await supabase
+      .from('lan_computers')
+      .update({ name: cleanName })
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error) console.warn('[cloud sync] lan_computers rename failed:', error.message);
+    else applyCloudComputer(row as LanComputerRow);
   };
 
-  // Seats a player at a computer (or clears the seat with computerId=undefined)
-  const assignComputer = (userId: string, computerId: string | undefined) => {
-    setData(prev => {
-      const sessions = prev.gameSessions || [];
-      const existing = sessions.find(s => s.userId === userId);
-      // free the computer from any other player first
-      let cleared = sessions;
-      if (computerId) {
-        cleared = sessions.map(s =>
-          s.userId !== userId && s.computerId === computerId ? { ...s, computerId: undefined } : s
-        );
+  // Seats a player at a computer (or frees the player's current computer).
+  // Disconnect saves the client's remaining balance to lan_clientes.saldo_minutos.
+  // Assign restores that saldo so the client resumes with the same time on any PC.
+  const assignComputer = async (userId: string, computerId: string | undefined) => {
+    if (!computerId) {
+      const existing = getGameSession(userId);
+      if (!existing?.computerId) return;
+      // Atomic on the server: recomputes remaining on server clock, writes
+      // saldo_minutos to lan_clientes and frees the PC in a single tx.
+      const { data: row, error } = await supabase.rpc('lan_computer_disconnect_save_saldo', {
+        _computer_id: existing.computerId,
+      });
+      if (error) {
+        console.warn('[cloud sync] lan_computers disconnect_save_saldo failed:', error.message);
+        return;
       }
-      const now = new Date().toISOString();
-      if (existing) {
-        return {
-          ...prev,
-          gameSessions: cleared.map(s => (s.userId === userId ? { ...s, computerId } : s)),
-        };
-      }
-      // create a paused session shell so the seat is tracked even with no time yet
-      const shell: GameSession = {
-        userId,
-        status: 'paused',
-        remainingSeconds: 0,
-        updatedAt: now,
-        computerId,
-      };
-      return { ...prev, gameSessions: [...cleared, shell] };
-    });
+      applyCloudComputer(row as LanComputerRow);
+      return;
+    }
+
+
+    let initialMinutes = 0;
+    const { data: cliente, error: cliErr } = await supabase
+      .from('lan_clientes')
+      .select('saldo_minutos' as never)
+      .eq('id', userId)
+      .maybeSingle();
+    if (cliErr) console.warn('[cloud sync] lan_clientes saldo read failed:', cliErr.message);
+    else if (cliente) initialMinutes = Number((cliente as { saldo_minutos?: number }).saldo_minutos) || 0;
+
+    const { data: row, error } = await supabase.rpc('lan_computer_assign', {
+      _computer_id: computerId,
+      _user_id: userId,
+      _initial_minutes: initialMinutes,
+    } as { _computer_id: string; _user_id: string });
+    if (error) console.warn('[cloud sync] lan_computers assign failed:', error.message);
+    else applyCloudComputer(row as LanComputerRow);
+
+    if (initialMinutes > 0) {
+      const { error: zeroErr } = await supabase
+        .from('lan_clientes')
+        .update({ saldo_minutos: 0, updated_at: new Date().toISOString() } as never)
+        .eq('id', userId);
+      if (zeroErr) console.warn('[cloud sync] lan_clientes saldo reset failed:', zeroErr.message);
+    }
   };
 
   // ===== Expenses =====
@@ -949,8 +1384,12 @@ export function LMSProvider({ children }: { children: ReactNode }) {
       updateSubmission,
       addPayment,
       updatePayment,
+
+      deletePayment,
       markPaymentAsPaid,
       markPaymentAsPending,
+      deleteGameTimeTransaction,
+
       getStudentsByTurma,
       getMaterialsByTurma,
       getSubmissionsByTurma,
