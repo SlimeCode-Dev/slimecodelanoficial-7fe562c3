@@ -83,7 +83,51 @@ export default function VendedorAtivos() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameSessions, computers, now]);
 
+  const filtered = useMemo(() => {
+    if (filter === 'running') return active.filter((x) => x.session.status === 'running' && x.remaining > 0);
+    if (filter === 'paused') return active.filter((x) => !(x.session.status === 'running' && x.remaining > 0));
+    return active;
+  }, [active, filter]);
+
+  const freeComputers = useMemo(
+    () => computers.filter((c) => !getSessionByComputer(c.id)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [computers, gameSessions]
+  );
+
+  const handleMove = async (userId: string, computerId: string) => {
+    setMoving(userId);
+    await assignComputer(userId, undefined);
+    await assignComputer(userId, computerId);
+    setMoving(null);
+    toast.success('Cliente movido de computador');
+  };
+
+  const handleDownload = () => {
+    if (filtered.length === 0) {
+      toast.error('Nada para baixar');
+      return;
+    }
+    const rows = [
+      ['Cliente', 'Computador', 'Status', 'Tempo restante'],
+      ...filtered.map((x) => [
+        x.user!.name,
+        x.computer?.name || '-',
+        x.session.status === 'running' && x.remaining > 0 ? 'Em uso' : 'Pausado',
+        formatClock(x.remaining),
+      ]),
+    ];
+    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tempos-lanhouse-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   if (!currentUser) return null;
+
 
   const handleAdd = (userId: string, computerId?: string) => {
     const raw = quickAmount[userId];
