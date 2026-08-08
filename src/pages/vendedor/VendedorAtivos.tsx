@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Timer, Clock, Play, Pause, Plus, Minus, Monitor, RefreshCw, Download, ArrowLeftRight } from 'lucide-react';
+import { Timer, Clock, Play, Pause, Plus, Minus, Monitor, RefreshCw, Download, ArrowLeftRight, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useLMS } from '@/contexts/LMSContext';
@@ -63,6 +63,7 @@ export default function VendedorAtivos() {
   const [quickAmount, setQuickAmount] = useState<Record<string, string>>({});
   const [quickRemove, setQuickRemove] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState<SessionFilter>('all');
+  const [nameQuery, setNameQuery] = useState('');
   const [moving, setMoving] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
 
@@ -88,10 +89,13 @@ export default function VendedorAtivos() {
   }, [gameSessions, computers, now]);
 
   const filtered = useMemo(() => {
-    if (filter === 'running') return active.filter((x) => x.session.status === 'running' && x.remaining > 0);
-    if (filter === 'paused') return active.filter((x) => !(x.session.status === 'running' && x.remaining > 0));
-    return active;
-  }, [active, filter]);
+    const q = nameQuery.trim().toLowerCase();
+    let list = active;
+    if (filter === 'running') list = list.filter((x) => x.session.status === 'running' && x.remaining > 0);
+    else if (filter === 'paused') list = list.filter((x) => !(x.session.status === 'running' && x.remaining > 0));
+    if (q) list = list.filter((x) => x.user!.name.toLowerCase().includes(q));
+    return list;
+  }, [active, filter, nameQuery]);
 
   const freeComputers = useMemo(
     () => computers.filter((c) => !getSessionByComputer(c.id)),
@@ -229,7 +233,16 @@ export default function VendedorAtivos() {
           </Button>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={nameQuery}
+              onChange={(e) => setNameQuery(e.target.value)}
+              placeholder="Filtrar por nome"
+              className="h-9 w-56 pl-8"
+            />
+          </div>
           {([
             { key: 'running', label: 'Em uso', count: active.filter((x) => x.session.status === 'running' && x.remaining > 0).length },
             { key: 'paused', label: 'Pausados', count: active.filter((x) => !(x.session.status === 'running' && x.remaining > 0)).length },
