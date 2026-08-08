@@ -213,8 +213,9 @@ export default function VendedorAtivos() {
               {filtered.length} sessão(ões) • ordenadas por quem termina primeiro
             </p>
           </div>
-          <Button size="sm" variant="outline" onClick={handleDownload} title="Baixar nomes e tempo restante">
-            <Download className="h-4 w-4" /> Baixar lista
+          <Button size="sm" variant="outline" onClick={handleDownload} disabled={downloading} title="Baixar do banco: nome e tempo restante de todos os clientes">
+            <Download className={cn('h-4 w-4', downloading && 'animate-pulse')} /> {downloading ? 'Baixando…' : 'Baixar lista'}
+
           </Button>
           <Button
             size="sm"
