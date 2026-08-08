@@ -244,6 +244,32 @@ export default function VendedorAtivos() {
                     <TimeBadge session={session} now={now} className="text-3xl" />
                   </div>
 
+                  <div className="flex items-center gap-2 mb-3">
+                    <ArrowLeftRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <Select
+                      value=""
+                      disabled={moving === user!.id || freeComputers.length === 0}
+                      onValueChange={(v) => handleMove(user!.id, v)}
+                    >
+                      <SelectTrigger className="h-9">
+                        <SelectValue
+                          placeholder={
+                            freeComputers.length === 0 ? 'Sem PCs livres' : 'Mover para outro PC'
+                          }
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {freeComputers.map((fc) => (
+                          <SelectItem key={fc.id} value={fc.id}>
+                            {fc.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+
+
                   <div className="grid grid-cols-1 gap-2 mb-2">
                     {running ? (
                       <Button size="sm" variant="outline" onClick={() => pauseGameSession(user!.id)}>
