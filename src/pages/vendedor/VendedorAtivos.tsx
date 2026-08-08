@@ -63,6 +63,7 @@ export default function VendedorAtivos() {
   const [quickAmount, setQuickAmount] = useState<Record<string, string>>({});
   const [quickRemove, setQuickRemove] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState<SessionFilter>('all');
+  const [nameQuery, setNameQuery] = useState('');
   const [moving, setMoving] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
 
