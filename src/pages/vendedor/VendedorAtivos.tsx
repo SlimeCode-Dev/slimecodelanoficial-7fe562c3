@@ -89,10 +89,13 @@ export default function VendedorAtivos() {
   }, [gameSessions, computers, now]);
 
   const filtered = useMemo(() => {
-    if (filter === 'running') return active.filter((x) => x.session.status === 'running' && x.remaining > 0);
-    if (filter === 'paused') return active.filter((x) => !(x.session.status === 'running' && x.remaining > 0));
-    return active;
-  }, [active, filter]);
+    const q = nameQuery.trim().toLowerCase();
+    let list = active;
+    if (filter === 'running') list = list.filter((x) => x.session.status === 'running' && x.remaining > 0);
+    else if (filter === 'paused') list = list.filter((x) => !(x.session.status === 'running' && x.remaining > 0));
+    if (q) list = list.filter((x) => x.user!.name.toLowerCase().includes(q));
+    return list;
+  }, [active, filter, nameQuery]);
 
   const freeComputers = useMemo(
     () => computers.filter((c) => !getSessionByComputer(c.id)),
