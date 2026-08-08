@@ -233,7 +233,16 @@ export default function VendedorAtivos() {
           </Button>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={nameQuery}
+              onChange={(e) => setNameQuery(e.target.value)}
+              placeholder="Filtrar por nome"
+              className="h-9 w-56 pl-8"
+            />
+          </div>
           {([
             { key: 'running', label: 'Em uso', count: active.filter((x) => x.session.status === 'running' && x.remaining > 0).length },
             { key: 'paused', label: 'Pausados', count: active.filter((x) => !(x.session.status === 'running' && x.remaining > 0)).length },
