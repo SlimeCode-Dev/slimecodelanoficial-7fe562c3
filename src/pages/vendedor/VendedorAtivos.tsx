@@ -103,28 +103,65 @@ export default function VendedorAtivos() {
     toast.success('Cliente movido de computador');
   };
 
-  const handleDownload = () => {
-    if (filtered.length === 0) {
-      toast.error('Nada para baixar');
-      return;
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      const [{ data: clientes, error: cErr }, { data: pcs, error: pErr }] = await Promise.all([
+        supabase.from('lan_clientes').select('id, name, saldo_minutos').order('name'),
+        supabase.from('lan_computers').select('id, name, status, user_id, tempo_comprado_minutos, tempo_usado_minutos, timestamp_ultimo_inicio'),
+      ]);
+      if (cErr || pErr) throw new Error(cErr?.message || pErr?.message);
+
+      const nowMs = Date.now();
+      const byUser = new Map<string, { pc: string; status: string; seconds: number }>();
+      (pcs || []).forEach((pc) => {
+        if (!pc.user_id) return;
+        const elapsed =
+          pc.status === 'ativo' && pc.timestamp_ultimo_inicio
+            ? Math.max(0, Math.floor((nowMs - new Date(pc.timestamp_ultimo_inicio).getTime()) / 1000))
+            : 0;
+        const seconds = Math.max(
+          0,
+          pc.tempo_comprado_minutos * 60 - pc.tempo_usado_minutos * 60 - elapsed
+        );
+        byUser.set(pc.user_id, {
+          pc: pc.name,
+          status: pc.status === 'ativo' ? 'Em uso' : 'Pausado',
+          seconds,
+        });
+      });
+
+      const rows = [
+        ['Cliente', 'Computador', 'Status', 'Tempo restante'],
+        ...(clientes || []).map((c) => {
+          const s = byUser.get(c.id);
+          return [
+            c.name,
+            s?.pc || '-',
+            s?.status || 'Sem sessão',
+            formatClock(s ? s.seconds : (c.saldo_minutos || 0) * 60),
+          ];
+        }),
+      ];
+      if (rows.length === 1) {
+        toast.error('Nenhum cliente no banco de dados');
+        return;
+      }
+      const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
+      const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tempos-lanhouse-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success(`${rows.length - 1} cliente(s) exportado(s) do banco`);
+    } catch (e) {
+      toast.error(`Erro ao baixar: ${(e as Error).message}`);
+    } finally {
+      setDownloading(false);
     }
-    const rows = [
-      ['Cliente', 'Computador', 'Status', 'Tempo restante'],
-      ...filtered.map((x) => [
-        x.user!.name,
-        x.computer?.name || '-',
-        x.session.status === 'running' && x.remaining > 0 ? 'Em uso' : 'Pausado',
-        formatClock(x.remaining),
-      ]),
-    ];
-    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
-    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `tempos-lanhouse-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
   };
+
 
   if (!currentUser) return null;
 
