@@ -169,9 +169,12 @@ export default function VendedorAtivos() {
           <div className="flex-1">
             <h2 className="text-lg font-semibold text-foreground">Sessões em tempo real</h2>
             <p className="text-sm text-muted-foreground">
-              {active.length} sessão(ões) • ordenadas por quem termina primeiro
+              {filtered.length} sessão(ões) • ordenadas por quem termina primeiro
             </p>
           </div>
+          <Button size="sm" variant="outline" onClick={handleDownload} title="Baixar nomes e tempo restante">
+            <Download className="h-4 w-4" /> Baixar lista
+          </Button>
           <Button
             size="sm"
             variant="outline"
@@ -184,14 +187,33 @@ export default function VendedorAtivos() {
           </Button>
         </div>
 
-        {active.length === 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {([
+            { key: 'running', label: 'Em uso', count: active.filter((x) => x.session.status === 'running' && x.remaining > 0).length },
+            { key: 'paused', label: 'Pausados', count: active.filter((x) => !(x.session.status === 'running' && x.remaining > 0)).length },
+            { key: 'all', label: 'Todos', count: active.length },
+          ] as const).map((f) => (
+            <Button
+              key={f.key}
+              size="sm"
+              variant={filter === f.key ? 'default' : 'outline'}
+              onClick={() => setFilter(f.key)}
+            >
+              {f.key === 'running' ? <Play className="h-4 w-4" /> : f.key === 'paused' ? <Pause className="h-4 w-4" /> : <Timer className="h-4 w-4" />}
+              {f.label} ({f.count})
+            </Button>
+          ))}
+        </div>
+
+        {filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-12 text-center text-muted-foreground">
             <Clock className="h-10 w-10 mx-auto mb-3 opacity-50" />
-            Nenhuma sessão ativa no momento.
+            Nenhuma sessão nesse filtro.
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {active.map(({ session, user, remaining, computer }) => {
+            {filtered.map(({ session, user, remaining, computer }) => {
+
               const running = session.status === 'running' && remaining > 0;
               const status = getTimeStatus(remaining, true);
               const pulsing = running && remaining <= 120;
