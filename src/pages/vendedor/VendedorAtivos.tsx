@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Timer, Clock, Play, Pause, Plus, Minus, Monitor, RefreshCw } from 'lucide-react';
+import { Timer, Clock, Play, Pause, Plus, Minus, Monitor, RefreshCw, Download, ArrowLeftRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useLMS } from '@/contexts/LMSContext';
@@ -12,11 +12,20 @@ import {
 } from '@/types/lms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { DashboardStats } from '@/components/vendedor/DashboardStats';
 import { TimeBadge } from '@/components/vendedor/TimeBadge';
 import { useLanHouseMetrics } from '@/hooks/useLanHouseMetrics';
-import { formatCurrency } from '@/lib/lanhouse';
+import { formatCurrency, formatClock } from '@/lib/lanhouse';
 import { cn } from '@/lib/utils';
+
+type SessionFilter = 'all' | 'running' | 'paused';
 
 export default function VendedorAtivos() {
   const {
@@ -29,6 +38,8 @@ export default function VendedorAtivos() {
     addGameTime,
     removeGameTime,
     syncLanHouseToCloud,
+    getSessionByComputer,
+    assignComputer,
   } = useLMS();
 
   const [syncing, setSyncing] = useState(false);
@@ -49,6 +60,9 @@ export default function VendedorAtivos() {
   const metrics = useLanHouseMetrics(now);
   const [quickAmount, setQuickAmount] = useState<Record<string, string>>({});
   const [quickRemove, setQuickRemove] = useState<Record<string, string>>({});
+  const [filter, setFilter] = useState<SessionFilter>('all');
+  const [moving, setMoving] = useState<string | null>(null);
+
 
   const active = useMemo(() => {
     return (gameSessions || [])
