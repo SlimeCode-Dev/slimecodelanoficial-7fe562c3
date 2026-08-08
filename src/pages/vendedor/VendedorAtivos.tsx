@@ -24,6 +24,8 @@ import { TimeBadge } from '@/components/vendedor/TimeBadge';
 import { useLanHouseMetrics } from '@/hooks/useLanHouseMetrics';
 import { formatCurrency, formatClock } from '@/lib/lanhouse';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
+
 
 type SessionFilter = 'all' | 'running' | 'paused';
 
