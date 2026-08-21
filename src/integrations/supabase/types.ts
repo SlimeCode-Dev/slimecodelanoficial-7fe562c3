@@ -281,6 +281,48 @@ export type Database = {
         }
         Relationships: []
       }
+      lan_matriculas: {
+        Row: {
+          created_at: string
+          curso: string
+          dia_aula: string | null
+          email: string | null
+          horario: string | null
+          id: string
+          name: string
+          note: string | null
+          phone: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          curso?: string
+          dia_aula?: string | null
+          email?: string | null
+          horario?: string | null
+          id?: string
+          name: string
+          note?: string | null
+          phone?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          curso?: string
+          dia_aula?: string | null
+          email?: string | null
+          horario?: string | null
+          id?: string
+          name?: string
+          note?: string | null
+          phone?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lan_time_transactions: {
         Row: {
           amount_paid: number
