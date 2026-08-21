@@ -18,7 +18,8 @@ import {
   Palette,
   Gamepad2,
   Timer,
-  Wallet
+  Wallet,
+  CalendarPlus
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useLMS } from '@/contexts/LMSContext';
@@ -45,12 +46,14 @@ const adminNav: NavItem[] = [
   { title: 'Lan House (Tempo)', url: '/vendedor', icon: Gamepad2 },
   { title: 'Tempos em andamento', url: '/vendedor/ativos', icon: Timer },
   { title: 'Histórico financeiro', url: '/vendedor/financeiro', icon: Wallet },
+  { title: 'Agendamento e matrículas', url: '/vendedor/matriculas', icon: CalendarPlus },
 ];
 
 const vendedorNav: NavItem[] = [
   { title: 'Lan House (Tempo)', url: '/vendedor', icon: Gamepad2 },
   { title: 'Tempos em andamento', url: '/vendedor/ativos', icon: Timer },
   { title: 'Histórico financeiro', url: '/vendedor/financeiro', icon: Wallet },
+  { title: 'Agendamento e matrículas', url: '/vendedor/matriculas', icon: CalendarPlus },
 ];
 
 const professorNav: NavItem[] = [
