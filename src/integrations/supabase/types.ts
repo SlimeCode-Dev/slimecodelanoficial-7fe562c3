@@ -281,6 +281,39 @@ export type Database = {
         }
         Relationships: []
       }
+      lan_lista_espera: {
+        Row: {
+          created_at: string
+          id: string
+          minutos_desejados: number | null
+          name: string
+          note: string | null
+          phone: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          minutos_desejados?: number | null
+          name: string
+          note?: string | null
+          phone?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          minutos_desejados?: number | null
+          name?: string
+          note?: string | null
+          phone?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lan_matriculas: {
         Row: {
           created_at: string
