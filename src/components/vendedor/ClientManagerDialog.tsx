@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Search, Users, Plus, X } from 'lucide-react';
+import { Search, Users, Plus, X, ArrowRightLeft, Pencil } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { useLMS } from '@/contexts/LMSContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -23,12 +24,17 @@ interface Props {
 }
 
 export function ClientManagerDialog({ open, onOpenChange }: Props) {
-  const { users, gameSessions, computers } = useLMS();
+  const { users, gameSessions, computers, updateUser, currentUser } = useLMS();
   const [search, setSearch] = useState('');
   const [saldos, setSaldos] = useState<Record<string, number>>({});
   const [selected, setSelected] = useState<User | null>(null);
   const [addMinutes, setAddMinutes] = useState('');
+  const [editName, setEditName] = useState('');
   const [saving, setSaving] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [fromId, setFromId] = useState('');
+  const [toId, setToId] = useState('');
+  const [transferMinutes, setTransferMinutes] = useState('');
 
   const loadSaldos = async () => {
     const { data, error } = await supabase
@@ -76,6 +82,22 @@ export function ClientManagerDialog({ open, onOpenChange }: Props) {
     );
   }, [clientes, gameSessions, saldos, search, computers]);
 
+  const upsertCliente = async (u: User, saldo: number, name = u.name) => {
+    const { error } = await supabase.from('lan_clientes').upsert(
+      {
+        id: u.id,
+        name,
+        cpf: u.cpf ?? null,
+        phone: u.phone ?? null,
+        address: u.address ?? null,
+        age: u.age ?? null,
+        saldo_minutos: saldo,
+      } as any,
+      { onConflict: 'id' }
+    );
+    if (error) throw error;
+  };
+
   const handleAddSaldo = async () => {
     if (!selected) return;
     const mins = parseInt(addMinutes, 10);
@@ -85,25 +107,12 @@ export function ClientManagerDialog({ open, onOpenChange }: Props) {
     }
     setSaving(true);
     try {
-      const current = saldos[selected.id] ?? 0;
-      const next = current + mins;
-      const { error } = await supabase
-        .from('lan_clientes')
-        .upsert(
-          {
-            id: selected.id,
-            name: selected.name,
-            cpf: selected.cpf ?? null,
-            phone: selected.phone ?? null,
-            address: selected.address ?? null,
-            age: selected.age ?? null,
-            saldo_minutos: next,
-          } as any,
-          { onConflict: 'id' }
-        );
-      if (error) throw error;
+      const next = (saldos[selected.id] ?? 0) + mins;
+      const finalName = editName.trim() || selected.name;
+      await upsertCliente(selected, next, finalName);
+      if (finalName !== selected.name) updateUser(selected.id, { name: finalName });
       setSaldos((s) => ({ ...s, [selected.id]: next }));
-      toast.success(`+${formatMinutes(mins)} adicionados a ${selected.name}`);
+      toast.success(`+${formatMinutes(mins)} adicionados a ${finalName}`);
       setSelected(null);
       setAddMinutes('');
     } catch (e: any) {
@@ -112,6 +121,54 @@ export function ClientManagerDialog({ open, onOpenChange }: Props) {
       setSaving(false);
     }
   };
+
+  const handleRename = async () => {
+    if (!selected) return;
+    const finalName = editName.trim();
+    if (!finalName) return toast.error('Informe o nome');
+    setSaving(true);
+    try {
+      await upsertCliente(selected, saldos[selected.id] ?? 0, finalName);
+      updateUser(selected.id, { name: finalName });
+      toast.success('Nome atualizado');
+      setSelected(null);
+    } catch (e: any) {
+      toast.error('Falha ao salvar: ' + (e?.message || e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleTransfer = async () => {
+    const from = clientes.find((c) => c.id === fromId);
+    const to = clientes.find((c) => c.id === toId);
+    const mins = parseInt(transferMinutes, 10);
+    if (!from || !to) return toast.error('Selecione quem envia e quem recebe');
+    if (from.id === to.id) return toast.error('Escolha clientes diferentes');
+    if (!Number.isFinite(mins) || mins <= 0) return toast.error('Informe minutos válidos');
+    const fromSaldo = saldos[from.id] ?? 0;
+    if (mins > fromSaldo) return toast.error(`${from.name} só tem ${formatMinutes(fromSaldo)} de saldo`);
+    setSaving(true);
+    try {
+      const toSaldo = (saldos[to.id] ?? 0) + mins;
+      await upsertCliente(from, fromSaldo - mins);
+      await upsertCliente(to, toSaldo);
+      await supabase.from('lan_time_transactions').insert([
+        { id: crypto.randomUUID(), user_id: from.id, seller_id: currentUser?.id ?? null, minutes: -mins, amount_paid: 0, operation: 'Transferência enviada', note: `Para ${to.name}` },
+        { id: crypto.randomUUID(), user_id: to.id, seller_id: currentUser?.id ?? null, minutes: mins, amount_paid: 0, operation: 'Transferência recebida', note: `De ${from.name}` },
+      ] as any);
+      setSaldos((s) => ({ ...s, [from.id]: fromSaldo - mins, [to.id]: toSaldo }));
+      toast.success(`${formatMinutes(mins)} transferidos de ${from.name} para ${to.name}`);
+      setTransferOpen(false);
+      setFromId(''); setToId(''); setTransferMinutes('');
+    } catch (e: any) {
+      toast.error('Falha na transferência: ' + (e?.message || e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const sortedClientes = [...clientes].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 
   return (
     <>
@@ -149,6 +206,7 @@ export function ClientManagerDialog({ open, onOpenChange }: Props) {
                   onClick={() => {
                     setSelected(user);
                     setAddMinutes('');
+                    setEditName(user.name);
                   }}
                   className="w-full flex items-center justify-between px-3 py-2 gap-3 hover:bg-muted/50 transition-colors text-left"
                 >
@@ -175,21 +233,35 @@ export function ClientManagerDialog({ open, onOpenChange }: Props) {
             )}
           </div>
 
-          <p className="text-xs text-muted-foreground">
-            Total: {filtered.length} {filtered.length === 1 ? 'cliente' : 'clientes'} • Dados sincronizados na nuvem.
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
+              Total: {filtered.length} {filtered.length === 1 ? 'cliente' : 'clientes'} • Dados sincronizados na nuvem.
+            </p>
+            <Button size="sm" variant="outline" onClick={() => setTransferOpen(true)}>
+              <ArrowRightLeft className="h-4 w-4" /> Dividir tempo
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Adicionar saldo</DialogTitle>
+            <DialogTitle>Editar cliente</DialogTitle>
             <DialogDescription>
-              {selected?.name} • saldo atual: {formatMinutes(saldos[selected?.id ?? ''] ?? 0)}
+              Saldo atual: {formatMinutes(saldos[selected?.id ?? ''] ?? 0)}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
+            <div className="space-y-1">
+              <Label>Nome</Label>
+              <div className="flex gap-2">
+                <Input value={editName} onChange={(e) => setEditName(e.target.value)} />
+                <Button variant="outline" onClick={handleRename} disabled={saving}>
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
             <div className="space-y-1">
               <Label>Minutos a adicionar</Label>
               <Input
@@ -198,7 +270,6 @@ export function ClientManagerDialog({ open, onOpenChange }: Props) {
                 value={addMinutes}
                 onChange={(e) => setAddMinutes(e.target.value.replace(/\D/g, ''))}
                 placeholder="Ex: 60"
-                autoFocus
               />
             </div>
             <div className="flex flex-wrap gap-2">
@@ -215,6 +286,54 @@ export function ClientManagerDialog({ open, onOpenChange }: Props) {
             </Button>
             <Button onClick={handleAddSaldo} disabled={saving}>
               <Plus className="h-4 w-4" /> {saving ? 'Salvando…' : 'Adicionar'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={transferOpen} onOpenChange={setTransferOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Dividir tempo</DialogTitle>
+            <DialogDescription>Passe minutos do saldo de um cliente para outro.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label>Quem envia</Label>
+              <Select value={fromId} onValueChange={setFromId}>
+                <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                <SelectContent>
+                  {sortedClientes.filter((c) => (saldos[c.id] ?? 0) > 0).map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name} ({formatMinutes(saldos[c.id] ?? 0)})</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label>Quem recebe</Label>
+              <Select value={toId} onValueChange={setToId}>
+                <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                <SelectContent>
+                  {sortedClientes.filter((c) => c.id !== fromId).map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name} ({formatMinutes(saldos[c.id] ?? 0)})</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label>Minutos</Label>
+              <Input
+                inputMode="numeric"
+                value={transferMinutes}
+                onChange={(e) => setTransferMinutes(e.target.value.replace(/\D/g, ''))}
+                placeholder="Ex: 30"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setTransferOpen(false)}>Cancelar</Button>
+            <Button onClick={handleTransfer} disabled={saving}>
+              <ArrowRightLeft className="h-4 w-4" /> {saving ? 'Salvando…' : 'Transferir'}
             </Button>
           </DialogFooter>
         </DialogContent>
