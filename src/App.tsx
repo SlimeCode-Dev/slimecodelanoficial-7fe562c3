@@ -45,6 +45,7 @@ import VendedorTempo from "./pages/vendedor/VendedorTempo";
 import VendedorAtivos from "./pages/vendedor/VendedorAtivos";
 import VendedorFinanceiro from "./pages/vendedor/VendedorFinanceiro";
 import VendedorMatriculas from "./pages/vendedor/VendedorMatriculas";
+import VendedorEspera from "./pages/vendedor/VendedorEspera";
 
 const queryClient = new QueryClient();
 
@@ -122,6 +123,7 @@ function AppRoutes() {
       <Route path="/vendedor/ativos" element={<ProtectedRoute allowedRoles={['vendedor', 'admin']}><VendedorAtivos /></ProtectedRoute>} />
       <Route path="/vendedor/financeiro" element={<ProtectedRoute allowedRoles={['vendedor', 'admin']}><VendedorFinanceiro /></ProtectedRoute>} />
       <Route path="/vendedor/matriculas" element={<ProtectedRoute allowedRoles={['vendedor', 'admin']}><VendedorMatriculas /></ProtectedRoute>} />
+      <Route path="/vendedor/espera" element={<ProtectedRoute allowedRoles={['vendedor', 'admin']}><VendedorEspera /></ProtectedRoute>} />
 
       {/* 404 */}
       <Route path="*" element={<NotFound />} />

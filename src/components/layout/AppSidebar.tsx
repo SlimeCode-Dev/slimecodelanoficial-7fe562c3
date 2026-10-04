@@ -47,6 +47,7 @@ const adminNav: NavItem[] = [
   { title: 'Tempos em andamento', url: '/vendedor/ativos', icon: Timer },
   { title: 'Histórico financeiro', url: '/vendedor/financeiro', icon: Wallet },
   { title: 'Agendamento e matrículas', url: '/vendedor/matriculas', icon: CalendarPlus },
+  { title: 'Lista de espera', url: '/vendedor/espera', icon: CalendarCheck },
 ];
 
 const vendedorNav: NavItem[] = [
@@ -54,6 +55,7 @@ const vendedorNav: NavItem[] = [
   { title: 'Tempos em andamento', url: '/vendedor/ativos', icon: Timer },
   { title: 'Histórico financeiro', url: '/vendedor/financeiro', icon: Wallet },
   { title: 'Agendamento e matrículas', url: '/vendedor/matriculas', icon: CalendarPlus },
+  { title: 'Lista de espera', url: '/vendedor/espera', icon: CalendarCheck },
 ];
 
 const professorNav: NavItem[] = [
