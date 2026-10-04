@@ -62,6 +62,7 @@ export default function VendedorAtivos() {
   const metrics = useLanHouseMetrics(now);
   const [quickAmount, setQuickAmount] = useState<Record<string, string>>({});
   const [quickRemove, setQuickRemove] = useState<Record<string, string>>({});
+  const [payMethod, setPayMethod] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState<SessionFilter>('all');
   const [nameQuery, setNameQuery] = useState('');
   const [moving, setMoving] = useState<string | null>(null);
@@ -181,11 +182,13 @@ export default function VendedorAtivos() {
       toast.error('Informe o valor pago');
       return;
     }
+    const method = payMethod[userId] || 'Dinheiro';
     addGameTime(userId, amountToMinutes(value), value, undefined, {
       computerId,
       operation: 'Adição de tempo',
+      paymentMethod: method,
     });
-    toast.success(`+${formatCurrency(value)} adicionado`);
+    toast.success(`+${formatCurrency(value)} adicionado (${method})`);
     setQuickAmount((p) => ({ ...p, [userId]: '' }));
   };
 
@@ -346,6 +349,19 @@ export default function VendedorAtivos() {
                     )}
                   </div>
                   <div className="flex gap-2 mb-2">
+                    <Select
+                      value={payMethod[user!.id] || 'Dinheiro'}
+                      onValueChange={(v) => setPayMethod((p) => ({ ...p, [user!.id]: v }))}
+                    >
+                      <SelectTrigger className="h-9 w-[110px] shrink-0">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Dinheiro">Dinheiro</SelectItem>
+                        <SelectItem value="Pix">Pix</SelectItem>
+                        <SelectItem value="Crédito">Crédito</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <Input
                       value={quickAmount[user!.id] || ''}
                       onChange={(e) =>
