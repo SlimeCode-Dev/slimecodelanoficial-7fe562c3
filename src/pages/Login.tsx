@@ -82,55 +82,6 @@ export default function Login() {
     }
   };
 
-  const handleDemoLogin = async (credential: typeof demoCredentials[number]) => {
-    setEmail(credential.email);
-    setPassword(credential.password);
-    setError('');
-    setIsLoading(true);
-
-    try {
-      const result = await loginByCredentials(credential.email, credential.password) as {
-        success: boolean;
-        error?: string;
-        role?: string;
-      };
-
-      if (!result.success) {
-        setError(result.error || 'Não foi possível entrar com esta conta de demonstração.');
-        return;
-      }
-
-      // O contexto local de testes pode não retornar role; nesse caso,
-      // usamos o perfil definido para o botão clicado.
-      const demoRoleByLabel: Record<string, string> = {
-        'Admin Slime Code': 'admin',
-        Admin: 'admin',
-        Professor: 'professor',
-        Aluno: 'aluno',
-        Vendedor: 'vendedor',
-      };
-      const role = result.role || demoRoleByLabel[credential.role];
-      const routes: Record<string, string> = {
-        admin: '/admin',
-        professor: '/professor',
-        aluno: '/aluno',
-        vendedor: '/vendedor',
-      };
-      const destination = routes[role];
-
-      if (!destination) {
-        setError('Esta conta de demonstração não possui um perfil de acesso reconhecido.');
-        return;
-      }
-
-      navigate(destination, { replace: true });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível entrar com esta conta de demonstração.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const handleFirstAdminSetup = async (e: React.FormEvent) => {
     e.preventDefault();
     setSetupError('');
@@ -286,7 +237,11 @@ export default function Login() {
                   type="button"
                   variant="outline"
                   className="justify-between bg-background"
-                  onClick={() => handleDemoLogin(credential)}
+                  onClick={() => {
+                    setEmail(credential.email);
+                    setPassword(credential.password);
+                    setError('');
+                  }}
                   disabled={isLoading}
                 >
                   <span>{credential.role}</span>
