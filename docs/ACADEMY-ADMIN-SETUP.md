@@ -10,9 +10,10 @@ O `project_id` em `supabase/config.toml` foi alinhado ao projeto indicado por `V
 
 Crie uma chave aleatória forte com pelo menos 32 caracteres. Não use senha de administrador, chave publishable, anon, service-role ou credencial já existente.
 
-Pelo Supabase CLI, na raiz do repositório, aplique primeiro a migração de permissões acadêmicas e depois configure a função:
+Pelo Supabase CLI, na raiz do repositório, confirme o projeto ligado à pasta e aplique a migração de permissões acadêmicas:
 
 ```bash
+supabase link --project-ref <PROJECT_ID_DO_APP>
 supabase db push
 supabase secrets set ACADEMY_BOOTSTRAP_SECRET="COLOQUE_AQUI_UMA_CHAVE_ALEATORIA_FORTE"
 supabase functions deploy bootstrap-admin
