@@ -86,7 +86,7 @@ LANGUAGE SQL
 STABLE
 SECURITY DEFINER
 SET search_path = public
-AS $$
+AS $
   SELECT public.has_role(auth.uid(), 'professor'::public.app_role)
     AND EXISTS (
       SELECT 1
@@ -95,19 +95,41 @@ AS $$
       WHERE m.id = _material_id
         AND (m.professor_id = auth.uid() OR t.professor_id = auth.uid())
     );
-$$;
+$;
+
+CREATE OR REPLACE FUNCTION public.academic_is_student_of_material(_material_id UUID)
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $
+  SELECT public.has_role(auth.uid(), 'aluno'::public.app_role)
+    AND EXISTS (
+      SELECT 1
+      FROM public.materials m
+      JOIN public.profiles p ON p.id = auth.uid()
+      WHERE m.id = _material_id
+        AND (
+          m.turma_id = p.turma_id
+          OR m.turma_id = ANY(COALESCE(p.turma_ids, ARRAY[]::UUID[]))
+        )
+    );
+$;
 
 REVOKE ALL ON FUNCTION public.academic_is_teacher_of_turma(UUID) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.academic_is_student_in_turma(UUID) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.academic_profile_in_teacher_classes(UUID) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.academic_profile_is_my_teacher(UUID) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.academic_is_teacher_of_material(UUID) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.academic_is_student_of_material(UUID) FROM PUBLIC, anon;
 
 GRANT EXECUTE ON FUNCTION public.academic_is_teacher_of_turma(UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.academic_is_student_in_turma(UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.academic_profile_in_teacher_classes(UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.academic_profile_is_my_teacher(UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.academic_is_teacher_of_material(UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.academic_is_student_of_material(UUID) TO authenticated;
 
 -- Profiles: admins see all, professors see students in their classes,
 -- students see themselves and the teachers assigned to their classes.
@@ -128,11 +150,24 @@ USING (
 CREATE POLICY "academy profiles self or admin update"
 ON public.profiles FOR UPDATE TO authenticated
 USING (id = auth.uid() OR public.is_admin(auth.uid()))
-WITH CHECK (id = auth.uid() OR public.is_admin(auth.uid()));
+WITH CHECK (public.is_admin(auth.uid()));
 
 CREATE POLICY "academy profiles self or admin insert"
 ON public.profiles FOR INSERT TO authenticated
-WITH CHECK (id = auth.uid() OR public.is_admin(auth.uid()));
+WITH CHECK (
+  public.is_admin(auth.uid())
+  OR (
+    id = auth.uid()
+    AND turma_id IS NULL
+    AND COALESCE(cardinality(turma_ids), 0) = 0
+    AND cpf IS NULL
+    AND phone IS NULL
+    AND address IS NULL
+    AND enrollment_date IS NULL
+    AND course_start_date IS NULL
+    AND course_end_date IS NULL
+  )
+);
 
 CREATE POLICY "academy profiles admin delete"
 ON public.profiles FOR DELETE TO authenticated
@@ -239,11 +274,8 @@ USING (
   public.is_admin(auth.uid())
   OR (
     public.has_role(auth.uid(), 'professor'::public.app_role)
-    AND (
-      author_id = auth.uid()
-      OR turma_id IS NULL
-      OR public.academic_is_teacher_of_turma(turma_id)
-    )
+    AND author_id = auth.uid()
+    AND (turma_id IS NULL OR public.academic_is_teacher_of_turma(turma_id))
   )
 )
 WITH CHECK (
@@ -309,12 +341,18 @@ CREATE POLICY "academy progress own or class staff manage"
 ON public.material_progress FOR ALL TO authenticated
 USING (
   public.is_admin(auth.uid())
-  OR student_id = auth.uid()
+  OR (
+    student_id = auth.uid()
+    AND public.academic_is_student_of_material(material_id)
+  )
   OR public.academic_is_teacher_of_material(material_id)
 )
 WITH CHECK (
   public.is_admin(auth.uid())
-  OR student_id = auth.uid()
+  OR (
+    student_id = auth.uid()
+    AND public.academic_is_student_of_material(material_id)
+  )
   OR public.academic_is_teacher_of_material(material_id)
 );
 
