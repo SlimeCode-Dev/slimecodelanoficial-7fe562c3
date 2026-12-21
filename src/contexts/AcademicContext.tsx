@@ -84,7 +84,7 @@ export function AcademicProvider({ children }: { children: ReactNode }) {
     } as Pick<LMSData,'users'|'turmas'|'payments'|'materials'|'submissions'|'announcements'|'attendanceRecords'|'materialProgress'>;
   }});
   const demoAccessEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_ACADEMY_DEMO_ACCESS === 'true';
-  const demoUser = demoAccessEnabled && legacy.currentUser && isAcademicRole(legacy.currentUser.role)
+  const demoUser = demoAccessEnabled && !authUser && legacy.currentUser && isAcademicRole(legacy.currentUser.role)
     ? legacy.currentUser
     : null;
   const d = demoUser
@@ -131,6 +131,11 @@ export function AcademicProvider({ children }: { children: ReactNode }) {
           && u.password === password
       );
       if (demoAccount) {
+        // Do not leave a previous real Supabase session active while using a
+        // local demo identity.
+        await supabase.auth.signOut();
+        setAuthUser(null);
+        client.removeQueries({ queryKey: ['academic'] });
         const result = legacy.loginByCredentials(normalizedEmail, password);
         return { ...result, role: result.success ? demoAccount.role : undefined };
       }
