@@ -1,1 +1,4 @@
-project_id = "izvpwhevnmpgahduxlnn"
+project_id = "fsagvmzqlenmrnpbvusd"
+
+[functions.bootstrap-admin]
+verify_jwt = false
