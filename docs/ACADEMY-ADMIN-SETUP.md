@@ -10,9 +10,10 @@ O `project_id` em `supabase/config.toml` foi alinhado ao projeto indicado por `V
 
 Crie uma chave aleatória forte com pelo menos 32 caracteres. Não use senha de administrador, chave publishable, anon, service-role ou credencial já existente.
 
-Pelo Supabase CLI, na raiz do repositório:
+Pelo Supabase CLI, na raiz do repositório, aplique primeiro a migração de permissões acadêmicas e depois configure a função:
 
 ```bash
+supabase db push
 supabase secrets set ACADEMY_BOOTSTRAP_SECRET="COLOQUE_AQUI_UMA_CHAVE_ALEATORIA_FORTE"
 supabase functions deploy bootstrap-admin
 ```
@@ -37,4 +38,4 @@ Também remova o endpoint de bootstrap em uma alteração posterior ou mantenha-
 
 ## Importante sobre dados
 
-As correções desta branch são limitadas ao login e inicialização do Academy, ao procedimento do primeiro administrador e à configuração de destino do Supabase CLI. Não alteram as tabelas, funções, migrações ou dados da Game House/LAN House.
+As alterações desta branch atuam nas telas e funções do Academy e nas tabelas acadêmicas de perfis, papéis, turmas, materiais, comunicados, presença, progresso, entregas e pagamentos. A migração restringe a leitura de dados ao papel e às turmas do usuário. Não cria, remove nem altera tabelas, funções, migrações, políticas ou dados da Game House/LAN House.
