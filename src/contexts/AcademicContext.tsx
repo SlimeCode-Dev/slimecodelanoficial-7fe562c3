@@ -83,8 +83,14 @@ export function AcademicProvider({ children }: { children: ReactNode }) {
       materialProgress: progress.map(p => ({ id:p.id, studentId:p.student_id, materialId:p.material_id, completedAt:p.completed_at })),
     } as Pick<LMSData,'users'|'turmas'|'payments'|'materials'|'submissions'|'announcements'|'attendanceRecords'|'materialProgress'>;
   }});
-  const d = school.data || { users: [], turmas: [], payments: [], materials: [], submissions: [], announcements: [], attendanceRecords: [], materialProgress: [] };
-  const currentUser = d.users.find(u => u.id === authUser) || (legacy.currentUser?.role === 'vendedor' ? legacy.currentUser : null);
+  const demoAccessEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_ACADEMY_DEMO_ACCESS === 'true';
+  const demoUser = demoAccessEnabled && legacy.currentUser && isAcademicRole(legacy.currentUser.role)
+    ? legacy.currentUser
+    : null;
+  const d = demoUser
+    ? legacy
+    : school.data || { users: [], turmas: [], payments: [], materials: [], submissions: [], announcements: [], attendanceRecords: [], materialProgress: [] };
+  const currentUser = d.users.find(u => u.id === authUser) || demoUser || (legacy.currentUser?.role === 'vendedor' ? legacy.currentUser : null);
   const refresh = () => client.invalidateQueries({ queryKey: ['academic'] });
   const save = async (request: PromiseLike<any>) => {
     const { error } = await request;
@@ -114,6 +120,20 @@ export function AcademicProvider({ children }: { children: ReactNode }) {
     );
     if (seller) {
       return { ...legacy.loginByCredentials(normalizedEmail, password), role: 'vendedor' };
+    }
+
+    // The seeded local accounts are available only in Vite development mode
+    // when the explicit demo flag is enabled. Production always uses Supabase Auth.
+    if (demoAccessEnabled) {
+      const demoAccount = legacy.users.find(
+        u => isAcademicRole(u.role)
+          && u.email.toLowerCase() === normalizedEmail
+          && u.password === password
+      );
+      if (demoAccount) {
+        const result = legacy.loginByCredentials(normalizedEmail, password);
+        return { ...result, role: result.success ? demoAccount.role : undefined };
+      }
     }
 
     const { data, error } = await supabase.auth.signInWithPassword({
