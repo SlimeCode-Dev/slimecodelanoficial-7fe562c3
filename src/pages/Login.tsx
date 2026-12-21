@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { supabase } from '@/integrations/supabase/client';
 
-const demoAccessEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_ACADEMY_DEMO_ACCESS === 'true';
+const demoAccessEnabled = import.meta.env.VITE_ENABLE_ACADEMY_DEMO_ACCESS !== 'false';
 
 const demoCredentials = [
   { role: 'Admin Slime Code', email: 'admslimecode@gmail.com', password: 'slimecode@789' },
