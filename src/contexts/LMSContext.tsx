@@ -447,20 +447,39 @@ export function LMSProvider({ children }: { children: ReactNode }) {
     }
     
     const stored = localStorage.getItem(STORAGE_KEY);
+    let loadedData: LMSData = initialData;
     if (stored) {
       try {
-        setData(JSON.parse(stored));
+        const parsed = JSON.parse(stored) as Partial<LMSData>;
+        // Re-add only missing demo accounts. Keep every existing Academy record
+        // and every LAN House record exactly as stored; never replace user data.
+        const demoIds = new Set(['admin-1', 'admin-slime', 'vendedor-1', 'prof-1', 'prof-2', 'aluno-1', 'aluno-2', 'aluno-3']);
+        const demoUsers = initialData.users.filter((u) => demoIds.has(u.id));
+        const existingUsers = Array.isArray(parsed.users) ? parsed.users : [];
+        const existingIds = new Set(existingUsers.map((u: User) => u.id));
+        const missingDemoUsers = demoUsers.filter((u) => !existingIds.has(u.id));
+        loadedData = {
+          ...initialData,
+          ...parsed,
+          users: [...existingUsers, ...missingDemoUsers],
+        } as LMSData;
+        if (missingDemoUsers.length > 0) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(loadedData));
+        }
+        setData(loadedData);
       } catch {
+        loadedData = initialData;
         setData(initialData);
       }
+    } else {
+      setData(initialData);
     }
 
     const session = localStorage.getItem(SESSION_KEY);
     if (session) {
       try {
         const userId = JSON.parse(session);
-        const storedData = stored ? JSON.parse(stored) : initialData;
-        const user = storedData.users.find((u: User) => u.id === userId);
+        const user = loadedData.users.find((u: User) => u.id === userId);
         if (user) {
           setCurrentUser(user);
         }
