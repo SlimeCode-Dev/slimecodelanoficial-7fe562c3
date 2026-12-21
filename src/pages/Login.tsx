@@ -34,7 +34,7 @@ export default function Login() {
       return;
     }
 
-    const result = loginByCredentials(email, password);
+    const result = await loginByCredentials(email, password) as { success: boolean; error?: string; role?: string };
 
     if (!result.success) {
       setError(result.error || 'Erro ao fazer login');
@@ -52,7 +52,7 @@ export default function Login() {
       aluno: '/aluno',
       vendedor: '/vendedor',
     };
-    navigate(user ? routes[user.role] || '/' : '/');
+    navigate(routes[result.role || user?.role || ''] || '/');
 
     setIsLoading(false);
   };
@@ -177,7 +177,7 @@ export default function Login() {
         </div>
 
         <p className="text-center text-xs text-muted-foreground mt-6">
-          Os dados são salvos localmente no navegador.
+          Os dados da escola são salvos na Lovable Cloud.
         </p>
       </div>
     </div>

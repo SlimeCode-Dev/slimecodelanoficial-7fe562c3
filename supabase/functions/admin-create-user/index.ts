@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'npm:zod@3';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -19,14 +20,16 @@ Deno.serve(async (req) => {
     if (userErr || !userData.user) {
       return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
-    const body = await req.json();
+    const schema = z.object({ email:z.string().trim().email(), password:z.string().min(6), name:z.string().trim().min(1), role:z.enum(['admin','professor','aluno','vendedor','cliente']), cpf:z.string().optional(), phone:z.string().optional(), address:z.string().optional(), turmaId:z.union([z.string().uuid(),z.literal('')]).optional(), turmaIds:z.array(z.string().uuid()).optional(), enrollmentDate:z.string().optional(), courseStartDate:z.string().optional(), courseEndDate:z.string().optional() });
+    const parsed = schema.safeParse(await req.json());
+    if (!parsed.success) return new Response(JSON.stringify({error:'Verifique o e-mail, a senha (mínimo 6 caracteres) e os dados do cadastro.'}), {status:400,headers:{...corsHeaders,'Content-Type':'application/json'}});
+    const body = parsed.data;
     const { email, password, name, role, cpf, phone, address, turmaId, turmaIds, enrollmentDate, courseStartDate, courseEndDate } = body;
     if (!email || !password || !name || !role || !ROLES.includes(role)) {
       return new Response(JSON.stringify({ error: 'invalid input' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
-    const { data: callerRoles, error: rolesErr } = await admin
+    const { data: callerRoles, error: rolesErr } = await caller
       .from('user_roles')
       .select('role')
       .eq('user_id', userData.user.id)
@@ -34,25 +37,16 @@ Deno.serve(async (req) => {
     if (rolesErr) {
       return new Response(JSON.stringify({ error: rolesErr.message }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
-    const callerEmail = userData.user.email?.trim().toLowerCase();
     const callerRoleSet = new Set((callerRoles || []).map((r) => r.role));
     const isAdmin = callerRoleSet.has('admin');
-    let isVendedor = callerRoleSet.has('vendedor');
-
-    // Recupera instalações antigas em que o usuário seed de vendas existe no Auth,
-    // mas a linha correspondente em user_roles não foi criada pelo bootstrap.
-    if (!isAdmin && !isVendedor && role === 'cliente' && callerEmail === BOOTSTRAP_SELLER_EMAIL) {
-      isVendedor = true;
-      await admin
-        .from('user_roles')
-        .upsert({ user_id: userData.user.id, role: 'vendedor' }, { onConflict: 'user_id,role' });
-    }
+    const isVendedor = callerRoleSet.has('vendedor');
 
     // admins podem criar qualquer papel; vendedores só podem criar clientes
     if (!isAdmin && !(isVendedor && role === 'cliente')) {
       return new Response(JSON.stringify({ error: 'forbidden' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
+    const admin = createClient(SUPABASE_URL, SERVICE_ROLE, {auth:{persistSession:false,autoRefreshToken:false}});
     const { data: created, error: createErr } = await admin.auth.admin.createUser({
       email, password, email_confirm: true, user_metadata: { name },
     });
@@ -64,16 +58,18 @@ Deno.serve(async (req) => {
     const { error: profileErr } = await admin.from('profiles').upsert({
       id: userId, name, email,
       cpf: cpf ?? null, phone: phone ?? null, address: address ?? null,
-      turma_id: turmaId ?? null, turma_ids: turmaIds ?? [],
-      enrollment_date: enrollmentDate ?? null,
-      course_start_date: courseStartDate ?? null,
-      course_end_date: courseEndDate ?? null,
+      turma_id: turmaId || null, turma_ids: turmaIds ?? [],
+      enrollment_date: enrollmentDate || null,
+      course_start_date: courseStartDate || null,
+      course_end_date: courseEndDate || null,
     });
     if (profileErr) {
+      await admin.auth.admin.deleteUser(userId);
       return new Response(JSON.stringify({ error: profileErr.message }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
     const { error: roleErr } = await admin.from('user_roles').upsert({ user_id: userId, role }, { onConflict: 'user_id,role' });
     if (roleErr) {
+      await admin.auth.admin.deleteUser(userId);
       return new Response(JSON.stringify({ error: roleErr.message }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
@@ -81,7 +77,8 @@ Deno.serve(async (req) => {
     if (role === 'aluno') {
       const months = ['01','02','03','04','05','06','07','08','09','10','11','12'];
       const payments = months.map((m) => ({ student_id: userId, month: `2026-${m}`, amount: 299.9, status: 'pending' }));
-      await admin.from('payments').insert(payments);
+      const { error: paymentError } = await admin.from('payments').insert(payments);
+      if (paymentError) { await admin.auth.admin.deleteUser(userId); return new Response(JSON.stringify({error:paymentError.message}),{status:500,headers:{...corsHeaders,'Content-Type':'application/json'}}); }
     }
 
     return new Response(JSON.stringify({ ok: true, id: userId }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });

@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { toast } from 'sonner';
 import { 
   Plus, Search, Edit2, Trash2, Users, GraduationCap, Shield,
   Eye, EyeOff, Calendar
@@ -395,7 +396,7 @@ export default function AdminUsuarios() {
   // Filter users
   const filteredUsers = useMemo(() => {
     return users.filter(user => {
-      if (user.role === 'admin') return false;
+      if (user.role !== 'professor' && user.role !== 'aluno') return false;
       
       const matchesSearch = 
         user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -436,7 +437,7 @@ export default function AdminUsuarios() {
     setFormData({
       name: user.name,
       email: user.email,
-      password: user.password,
+      password: '',
       cpf: user.cpf || '',
       role: user.role,
       turmaId: user.turmaId || '',
@@ -452,10 +453,11 @@ export default function AdminUsuarios() {
     setFinancialModalOpen(true);
   };
 
-  const handleSubmitCreate = (e: React.FormEvent) => {
+  const handleSubmitCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    addUser({
+    try {
+    await addUser({
       name: formData.name,
       email: formData.email,
       password: formData.password,
@@ -470,13 +472,16 @@ export default function AdminUsuarios() {
     
     setCreateDialogOpen(false);
     resetForm();
+    toast.success("Usuário cadastrado na escola.");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível cadastrar."); }
   };
 
-  const handleSubmitEdit = (e: React.FormEvent) => {
+  const handleSubmitEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedUser) return;
     
-    updateUser(selectedUser.id, {
+    try {
+    await updateUser(selectedUser.id, {
       name: formData.name,
       email: formData.email,
       password: formData.password,
@@ -491,6 +496,8 @@ export default function AdminUsuarios() {
     setEditDialogOpen(false);
     setSelectedUser(null);
     resetForm();
+    toast.success("Usuário atualizado.");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível atualizar."); }
   };
 
   const getPendingPayments = (userId: string) => {

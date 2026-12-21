@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { User, Turma, Material, StudentSubmission, Payment, LMSData, UserRole, Announcement, AttendanceRecord, MaterialProgress, GameTimeTransaction, GameSession, Expense, Computer, getSessionRemainingSeconds } from '@/types/lms';
 import { supabase } from '@/integrations/supabase/client';
 
-interface LMSContextType {
+export interface LMSContextType {
   currentUser: User | null;
   isInitialized: boolean;
   users: User[];
@@ -13,7 +13,7 @@ interface LMSContextType {
   announcements: Announcement[];
   attendanceRecords: AttendanceRecord[];
   materialProgress: MaterialProgress[];
-  loginByCredentials: (email: string, password: string) => { success: boolean; error?: string };
+  loginByCredentials: (email: string, password: string) => { success: boolean; error?: string } | Promise<{ success: boolean; error?: string; role?: string }>;
   logout: () => void;
   addUser: (user: Omit<User, 'id' | 'createdAt'>) => void;
   updateUser: (id: string, data: Partial<User>) => void;
@@ -77,7 +77,7 @@ interface LMSContextType {
   syncLanHouseToCloud: () => Promise<{ clientes: number; transactions: number; error?: string }>;
 }
 
-const LMSContext = createContext<LMSContextType | undefined>(undefined);
+export const LMSContext = createContext<LMSContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'lms_data';
 const SESSION_KEY = 'lms_session';

@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Check, Clock, DollarSign, Calendar, X } from 'lucide-react';
 import { useLMS } from '@/contexts/LMSContext';
+import { summarizePayments } from '@/lib/academic';
 import { User } from '@/types/lms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -62,8 +63,9 @@ export function StudentFinancialModal({ open, onOpenChange, student }: StudentFi
     return studentPayments.find(p => p.month === month);
   };
 
-  const totalPaid = studentPayments.filter(p => p.status === 'paid').reduce((sum, p) => sum + p.amount, 0);
-  const totalPending = studentPayments.filter(p => p.status === 'pending').reduce((sum, p) => sum + p.amount, 0);
+  const summary = summarizePayments(studentPayments);
+  const totalPaid = summary.paid;
+  const totalPending = summary.owed;
   const turma = student.turmaId ? getTurmaById(student.turmaId) : null;
 
   return (
@@ -128,13 +130,13 @@ export function StudentFinancialModal({ open, onOpenChange, student }: StudentFi
           {/* Financial Summary */}
           <div className="grid grid-cols-2 gap-4">
             <div className="rounded-xl border border-border bg-success/5 p-4">
-              <p className="text-sm text-muted-foreground">Total Pago</p>
+              <p className="text-sm text-muted-foreground">Total Pago ({summary.paidCount} parcelas)</p>
               <p className="text-xl font-bold text-success">
                 R$ {totalPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
               </p>
             </div>
             <div className="rounded-xl border border-border bg-warning/5 p-4">
-              <p className="text-sm text-muted-foreground">Total Pendente</p>
+              <p className="text-sm text-muted-foreground">Total Pendente ({summary.pendingCount} parcelas)</p>
               <p className="text-xl font-bold text-warning">
                 R$ {totalPending.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
               </p>
