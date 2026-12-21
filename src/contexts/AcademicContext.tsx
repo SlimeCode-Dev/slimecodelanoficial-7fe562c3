@@ -40,13 +40,34 @@ export function AcademicProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      // Defer validation to avoid calling Auth inside its listener's lock.
-      queueMicrotask(() => { supabase.auth.getUser().then(({ data }) => {
-        if (alive) { setAuthUser(data.user?.id || null); setAuthReady(true); }
-      }); });
+      // The session is supplied by Auth; avoid making another Auth request while
+      // the listener lock is active.
+      queueMicrotask(() => {
+        if (alive) {
+          setAuthUser(session?.user?.id || null);
+          setAuthReady(true);
+        }
+      });
     });
-    supabase.auth.getUser().then(({ data }) => { if (alive) { setAuthUser(data.user?.id || null); setAuthReady(true); } });
-    return () => { alive = false; subscription.unsubscribe(); };
+
+    supabase.auth.getUser()
+      .then(({ data, error }) => {
+        if (!alive) return;
+        setAuthUser(error ? null : data.user?.id || null);
+        setAuthReady(true);
+      })
+      .catch(() => {
+        // A network hiccup must not leave the whole application on a spinner.
+        if (alive) {
+          setAuthUser(null);
+          setAuthReady(true);
+        }
+      });
+
+    return () => {
+      alive = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const school = useQuery({ queryKey: ['academic', authUser], enabled: !!authUser, queryFn: async () => {
@@ -86,16 +107,73 @@ export function AcademicProvider({ children }: { children: ReactNode }) {
   const addAnnouncement = action((a: Omit<Announcement,'id'|'createdAt'>) => save(supabase.from('announcements').insert({ title:a.title,content:a.content,author_id:authUser,turma_id:optional(a.turmaId) })));
   const addAttendanceRecord = action((a: Omit<AttendanceRecord,'id'|'createdAt'>) => { const existing = d.attendanceRecords.find(r=>r.turmaId===a.turmaId&&r.date===a.date); const record = { turma_id:a.turmaId,date:a.date,professor_id:authUser,records:a.records }; return save(existing ? supabase.from('attendance_records').update(record).eq('id',existing.id) : supabase.from('attendance_records').insert(record)); });
   const toggleMaterialProgress = action((studentId: string,materialId: string) => { const p=d.materialProgress.find(p=>p.studentId===studentId&&p.materialId===materialId); return save(p ? supabase.from('material_progress').delete().eq('id',p.id) : supabase.from('material_progress').insert({ student_id:authUser,material_id:materialId })); });
-  const loginByCredentials = async (email: string,password: string) => {
-    const seller = legacy.users.find(u=>u.role==='vendedor'&&u.email.toLowerCase()===email.trim().toLowerCase());
-    if (seller) return { ...legacy.loginByCredentials(email,password), role:'vendedor' };
-    const { data, error } = await supabase.auth.signInWithPassword({ email:email.trim(),password });
-    if (error) return { success:false,error:'E-mail ou senha inválidos. Use uma conta cadastrada na escola.' };
-    const { data: roles,error:roleError } = await supabase.from('user_roles').select('role').eq('user_id',data.user.id);
-    const role = roles?.find(r=>isAcademicRole(r.role))?.role;
-    if (!role || roleError) { await supabase.auth.signOut(); return {success:false,error:'Esta conta ainda não tem acesso à escola. Peça ao administrador para verificar seu cadastro.'}; }
-    setAuthUser(data.user.id); await refresh();
-    return {success:true,role};
+  const loginByCredentials = async (email: string, password: string) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const seller = legacy.users.find(
+      u => u.role === 'vendedor' && u.email.toLowerCase() === normalizedEmail
+    );
+    if (seller) {
+      return { ...legacy.loginByCredentials(normalizedEmail, password), role: 'vendedor' };
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: normalizedEmail,
+      password,
+    });
+    if (error || !data.user) {
+      return {
+        success: false,
+        error: 'E-mail ou senha inválidos. Use uma conta cadastrada no Academy.',
+      };
+    }
+
+    const userId = data.user.id;
+    const [{ data: roles, error: roleError }, { data: profile, error: profileError }] = await Promise.all([
+      supabase.from('user_roles').select('role').eq('user_id', userId),
+      supabase.from('profiles').select('id').eq('id', userId).maybeSingle(),
+    ]);
+
+    if (roleError || profileError) {
+      await supabase.auth.signOut();
+      return {
+        success: false,
+        error: 'Não foi possível validar seu cadastro escolar. Tente novamente ou contate o administrador.',
+      };
+    }
+
+    const role = roles?.find(r => isAcademicRole(r.role))?.role;
+    if (!role) {
+      await supabase.auth.signOut();
+      return {
+        success: false,
+        error: 'Esta conta não possui uma função no Academy. Peça ao administrador para verificar seu cadastro.',
+      };
+    }
+
+    // The Auth trigger normally creates this row. Repair older accounts that
+    // have a valid school role but are missing their profile, so the protected
+    // routes can resolve the logged-in user.
+    if (!profile) {
+      const profileName = typeof data.user.user_metadata?.name === 'string'
+        ? data.user.user_metadata.name
+        : normalizedEmail;
+      const { error: createProfileError } = await supabase.from('profiles').insert({
+        id: userId,
+        name: profileName,
+        email: data.user.email || normalizedEmail,
+      });
+      if (createProfileError) {
+        await supabase.auth.signOut();
+        return {
+          success: false,
+          error: 'Sua conta foi autenticada, mas o perfil escolar não pôde ser recuperado. Contate o administrador.',
+        };
+      }
+    }
+
+    setAuthUser(userId);
+    await refresh();
+    return { success: true, role };
   };
   const logout = () => { legacy.logout(); setAuthUser(null); client.removeQueries({queryKey:['academic']}); void supabase.auth.signOut(); };
   const shared = { currentUser, isInitialized:legacy.isInitialized&&authReady&&(!authUser||!school.isPending), loginByCredentials,logout };
