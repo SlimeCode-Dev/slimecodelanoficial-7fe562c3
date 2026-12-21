@@ -8,6 +8,16 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { supabase } from '@/integrations/supabase/client';
 
+const demoAccessEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_ACADEMY_DEMO_ACCESS === 'true';
+
+const demoCredentials = [
+  { role: 'Admin Slime Code', email: 'admslimecode@gmail.com', password: 'slimecode@789' },
+  { role: 'Admin', email: 'admin@codeschool.com', password: 'admin123' },
+  { role: 'Professor', email: 'maria@codeschool.com', password: 'prof123' },
+  { role: 'Aluno', email: 'ana@codeschool.com', password: 'aluno123' },
+  { role: 'Vendedor', email: 'vendas@code.com', password: 'vendas123' },
+];
+
 export default function Login() {
   const { loginByCredentials } = useLMS();
   const navigate = useNavigate();
@@ -213,6 +223,36 @@ export default function Login() {
             </Button>
           </form>
         </div>
+
+        {demoAccessEnabled && (
+          <div className="mt-5 rounded-xl border border-dashed border-border bg-muted/20 p-4">
+            <div className="mb-3">
+              <p className="text-sm font-semibold text-foreground">Acesso rápido para testes</p>
+              <p className="text-xs text-muted-foreground">Preenche os campos com uma das contas de demonstração já existentes.</p>
+            </div>
+            <div className="grid grid-cols-1 gap-2">
+              {demoCredentials.map((credential) => (
+                <Button
+                  key={credential.email}
+                  type="button"
+                  variant="outline"
+                  className="justify-between bg-background"
+                  onClick={() => {
+                    setEmail(credential.email);
+                    setPassword(credential.password);
+                    setError('');
+                  }}
+                >
+                  <span>{credential.role}</span>
+                  <span className="text-xs text-muted-foreground">{credential.email}</span>
+                </Button>
+              ))}
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Disponível somente no ambiente de desenvolvimento. Não aparece na versão publicada.
+            </p>
+          </div>
+        )}
 
         <div className="mt-6 rounded-xl border border-border bg-muted/30 p-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
