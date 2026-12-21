@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { supabase } from '@/integrations/supabase/client';
 
 export default function Login() {
   const { loginByCredentials } = useLMS();
@@ -15,6 +16,13 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showAdminSetup, setShowAdminSetup] = useState(false);
+  const [setupName, setSetupName] = useState('');
+  const [setupEmail, setSetupEmail] = useState('');
+  const [setupPassword, setSetupPassword] = useState('');
+  const [setupSecret, setSetupSecret] = useState('');
+  const [setupError, setSetupError] = useState('');
+  const [isSetupLoading, setIsSetupLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,6 +69,61 @@ export default function Login() {
       setError(err instanceof Error ? err.message : 'Não foi possível conectar ao sistema. Tente novamente.');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleFirstAdminSetup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSetupError('');
+
+    if (setupName.trim().length < 2) {
+      setSetupError('Informe o nome do administrador.');
+      return;
+    }
+    if (setupPassword.length < 12) {
+      setSetupError('A senha do administrador deve ter pelo menos 12 caracteres.');
+      return;
+    }
+    if (setupSecret.length < 32) {
+      setSetupError('A chave de configuração precisa ter pelo menos 32 caracteres.');
+      return;
+    }
+
+    setIsSetupLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('bootstrap-admin', {
+        body: {
+          name: setupName.trim(),
+          email: setupEmail.trim(),
+          password: setupPassword,
+          bootstrapSecret: setupSecret,
+        },
+      });
+
+      if (error) {
+        const detail = await (error as any).context?.json?.().catch(() => null);
+        throw new Error(detail?.error || 'Não foi possível criar o primeiro administrador. Verifique a configuração do servidor.');
+      }
+      if (data?.error) throw new Error(data.error);
+
+      const loginResult = await loginByCredentials(setupEmail.trim(), setupPassword) as {
+        success: boolean;
+        error?: string;
+        role?: string;
+      };
+      if (!loginResult.success || loginResult.role !== 'admin') {
+        setSetupError('Administrador criado. Volte ao login e entre com o e-mail e a senha cadastrados.');
+        setShowAdminSetup(false);
+        setEmail(setupEmail.trim());
+        setPassword('');
+        return;
+      }
+
+      navigate('/admin', { replace: true });
+    } catch (err) {
+      setSetupError(err instanceof Error ? err.message : 'Não foi possível concluir a configuração.');
+    } finally {
+      setIsSetupLoading(false);
     }
   };
 
@@ -152,12 +215,44 @@ export default function Login() {
         </div>
 
         <div className="mt-6 rounded-xl border border-border bg-muted/30 p-4">
-          <p className="text-sm font-medium text-foreground mb-1">
-            Acesso ao Academy
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Entre com o e-mail e a senha da sua conta escolar. Contas de demonstração antigas não dão acesso ao sistema. Caso ainda não tenha cadastro, solicite ao administrador da Slime Code.
-          </p>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <p className="text-sm font-medium text-foreground">Primeiro acesso administrativo</p>
+              <p className="text-sm text-muted-foreground">Use esta opção somente depois de configurar a chave secreta no servidor.</p>
+            </div>
+            <Button type="button" size="sm" variant="outline" onClick={() => { setShowAdminSetup(value => !value); setSetupError(''); }}>
+              {showAdminSetup ? 'Fechar' : 'Configurar admin'}
+            </Button>
+          </div>
+          {showAdminSetup && (
+            <form onSubmit={handleFirstAdminSetup} className="mt-4 space-y-3">
+              {setupError && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>{setupError}</AlertDescription>
+                </Alert>
+              )}
+              <div className="space-y-1">
+                <Label htmlFor="setup-name">Nome do administrador</Label>
+                <Input id="setup-name" value={setupName} onChange={e => setSetupName(e.target.value)} autoComplete="name" required />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="setup-email">E-mail administrativo</Label>
+                <Input id="setup-email" type="email" value={setupEmail} onChange={e => setSetupEmail(e.target.value)} autoComplete="email" required />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="setup-password">Senha (mínimo 12 caracteres)</Label>
+                <Input id="setup-password" type="password" value={setupPassword} onChange={e => setSetupPassword(e.target.value)} autoComplete="new-password" minLength={12} required />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="setup-secret">Chave secreta de configuração</Label>
+                <Input id="setup-secret" type="password" value={setupSecret} onChange={e => setSetupSecret(e.target.value)} autoComplete="off" minLength={32} required />
+              </div>
+              <Button type="submit" className="w-full" disabled={isSetupLoading}>
+                {isSetupLoading ? 'Configurando...' : 'Criar primeiro administrador'}
+              </Button>
+            </form>
+          )}
         </div>
 
         <p className="text-center text-xs text-muted-foreground mt-6">
