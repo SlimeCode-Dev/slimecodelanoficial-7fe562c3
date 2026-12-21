@@ -86,7 +86,7 @@ LANGUAGE SQL
 STABLE
 SECURITY DEFINER
 SET search_path = public
-AS $
+AS $fn$
   SELECT public.has_role(auth.uid(), 'professor'::public.app_role)
     AND EXISTS (
       SELECT 1
@@ -95,7 +95,7 @@ AS $
       WHERE m.id = _material_id
         AND (m.professor_id = auth.uid() OR t.professor_id = auth.uid())
     );
-$;
+$fn$;
 
 CREATE OR REPLACE FUNCTION public.academic_is_student_of_material(_material_id UUID)
 RETURNS BOOLEAN
@@ -103,7 +103,7 @@ LANGUAGE SQL
 STABLE
 SECURITY DEFINER
 SET search_path = public
-AS $
+AS $fn$
   SELECT public.has_role(auth.uid(), 'aluno'::public.app_role)
     AND EXISTS (
       SELECT 1
@@ -115,7 +115,7 @@ AS $
           OR m.turma_id = ANY(COALESCE(p.turma_ids, ARRAY[]::UUID[]))
         )
     );
-$;
+$fn$;
 
 REVOKE ALL ON FUNCTION public.academic_is_teacher_of_turma(UUID) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.academic_is_student_in_turma(UUID) FROM PUBLIC, anon;
@@ -147,7 +147,7 @@ USING (
   OR public.academic_profile_is_my_teacher(id)
 );
 
-CREATE POLICY "academy profiles self or admin update"
+CREATE POLICY "academy profiles admin update"
 ON public.profiles FOR UPDATE TO authenticated
 USING (public.is_admin(auth.uid()))
 WITH CHECK (public.is_admin(auth.uid()));
