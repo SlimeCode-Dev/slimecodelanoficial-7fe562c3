@@ -650,34 +650,39 @@ export function LMSProvider({ children }: { children: ReactNode }) {
 
   const loginByCredentials = (email: string, password: string): { success: boolean; error?: string; role?: string } => {
     const normalizedEmail = email.trim().toLowerCase();
-    const normalizedPassword = password;
+    const demoAccounts: User[] = [
+      { id: 'admin-slime', name: 'Slime Code Admin', email: 'admslimecode@gmail.com', password: 'slimecode@789', cpf: '000.000.000-01', role: 'admin', createdAt: '2026-01-01T00:00:00.000Z' },
+      { id: 'admin-1', name: 'Administrador', email: 'admin@codeschool.com', password: 'admin123', cpf: '000.000.000-00', role: 'admin', createdAt: '2026-01-01T00:00:00.000Z' },
+      { id: 'prof-1', name: 'Prof. Maria Silva', email: 'maria@codeschool.com', password: 'prof123', cpf: '111.111.111-11', role: 'professor', turmaIds: ['turma-1'], createdAt: '2026-01-01T00:00:00.000Z' },
+      { id: 'aluno-1', name: 'Ana Costa', email: 'ana@codeschool.com', password: 'aluno123', cpf: '333.333.333-33', role: 'aluno', turmaId: 'turma-1', createdAt: '2026-01-15T00:00:00.000Z', enrollmentDate: '2026-01-15T00:00:00.000Z', courseStartDate: '2026-02-01', courseEndDate: '2026-12-01' },
+      { id: 'vendedor-1', name: 'Vendedor', email: 'vendas@code.com', password: 'vendas123', cpf: '000.000.000-02', role: 'vendedor', createdAt: '2026-01-01T00:00:00.000Z' },
+    ];
 
-    // Test accounts are sourced from the local seed data. This fallback makes
-    // demo access resilient when an older localStorage snapshot is missing or
-    // contains stale versions of those seeded accounts.
-    const seededDemoUser = initialData.users.find(
-      (u) => u.email.toLowerCase() === normalizedEmail && u.password === normalizedPassword
+    const demoUser = demoAccounts.find(
+      (account) => account.email.toLowerCase() === normalizedEmail && account.password === password
     );
-    const storedUser = data.users.find((u) => u.email.toLowerCase() === normalizedEmail);
-    const user = storedUser?.password === normalizedPassword ? storedUser : seededDemoUser;
 
-    if (!user) {
-      return { success: false, error: 'E-mail ou senha inválidos. Use uma conta cadastrada no Academy.' };
+    if (demoUser) {
+      setData((prev) => {
+        const alreadyPresent = prev.users.some((u) => u.id === demoUser.id);
+        if (alreadyPresent) return prev;
+        return { ...prev, users: [...prev.users, demoUser] };
+      });
+      setCurrentUser(demoUser);
+      localStorage.setItem(SESSION_KEY, JSON.stringify(demoUser.id));
+      return { success: true, role: demoUser.role };
     }
 
-    if (seededDemoUser && user.id === seededDemoUser.id && storedUser?.password !== normalizedPassword) {
-      setData((prev) => ({
-        ...prev,
-        users: [
-          ...prev.users.filter((u) => u.id !== seededDemoUser.id && u.email.toLowerCase() !== normalizedEmail),
-          seededDemoUser,
-        ],
-      }));
+    const storedUser = data.users.find(
+      (u) => u.email.trim().toLowerCase() === normalizedEmail && u.password === password
+    );
+    if (!storedUser) {
+      return { success: false, error: 'E-mail ou senha inválidos. Confira os dados ou use um dos acessos rápidos de demonstração.' };
     }
 
-    setCurrentUser(user);
-    localStorage.setItem(SESSION_KEY, JSON.stringify(user.id));
-    return { success: true, role: user.role };
+    setCurrentUser(storedUser);
+    localStorage.setItem(SESSION_KEY, JSON.stringify(storedUser.id));
+    return { success: true, role: storedUser.role };
   };
 
   const logout = () => {
