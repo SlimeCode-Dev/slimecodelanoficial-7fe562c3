@@ -149,7 +149,7 @@ USING (
 
 CREATE POLICY "academy profiles self or admin update"
 ON public.profiles FOR UPDATE TO authenticated
-USING (id = auth.uid() OR public.is_admin(auth.uid()))
+USING (public.is_admin(auth.uid()))
 WITH CHECK (public.is_admin(auth.uid()));
 
 CREATE POLICY "academy profiles self or admin insert"
@@ -333,7 +333,10 @@ CREATE POLICY "academy progress scoped read"
 ON public.material_progress FOR SELECT TO authenticated
 USING (
   public.is_admin(auth.uid())
-  OR student_id = auth.uid()
+  OR (
+    student_id = auth.uid()
+    AND public.academic_is_student_of_material(material_id)
+  )
   OR public.academic_is_teacher_of_material(material_id)
 );
 
