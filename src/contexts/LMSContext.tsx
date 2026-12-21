@@ -648,20 +648,36 @@ export function LMSProvider({ children }: { children: ReactNode }) {
   }, []);
 
 
-  const loginByCredentials = (email: string, password: string): { success: boolean; error?: string } => {
-    const user = data.users.find(u => u.email.toLowerCase() === email.toLowerCase());
-    
+  const loginByCredentials = (email: string, password: string): { success: boolean; error?: string; role?: string } => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedPassword = password;
+
+    // Test accounts are sourced from the local seed data. This fallback makes
+    // demo access resilient when an older localStorage snapshot is missing or
+    // contains stale versions of those seeded accounts.
+    const seededDemoUser = initialData.users.find(
+      (u) => u.email.toLowerCase() === normalizedEmail && u.password === normalizedPassword
+    );
+    const storedUser = data.users.find((u) => u.email.toLowerCase() === normalizedEmail);
+    const user = storedUser?.password === normalizedPassword ? storedUser : seededDemoUser;
+
     if (!user) {
-      return { success: false, error: 'E-mail não encontrado' };
+      return { success: false, error: 'E-mail ou senha inválidos. Use uma conta cadastrada no Academy.' };
     }
-    
-    if (user.password !== password) {
-      return { success: false, error: 'Senha incorreta' };
+
+    if (seededDemoUser && user.id === seededDemoUser.id && storedUser?.password !== normalizedPassword) {
+      setData((prev) => ({
+        ...prev,
+        users: [
+          ...prev.users.filter((u) => u.id !== seededDemoUser.id && u.email.toLowerCase() !== normalizedEmail),
+          seededDemoUser,
+        ],
+      }));
     }
-    
+
     setCurrentUser(user);
     localStorage.setItem(SESSION_KEY, JSON.stringify(user.id));
-    return { success: true };
+    return { success: true, role: user.role };
   };
 
   const logout = () => {
