@@ -1,80 +1,1024 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useState, ReactNode } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Menu, X, Play, Gamepad2, Palette, Code2, Monitor, Users, Sparkles, Clock3, Instagram, MessageCircle, CheckCircle2 } from "lucide-react";
+import {
+  Search,
+  ShoppingBag,
+  ChevronDown,
+  Menu,
+  X,
+  Gamepad2,
+  Boxes,
+  Palette,
+  PenTool,
+  Image as ImageIcon,
+  Film,
+  Figma as FigmaIcon,
+  Layers,
+  Trophy,
+  Target,
+  Plus,
+  Minus,
+  Phone,
+  Mail,
+  Instagram,
+  Globe,
+  CheckCircle2,
+  Users,
+  Newspaper,
+  Lightbulb,
+  Trash2,
+  PlusCircle,
+} from "lucide-react";
+
 import { useLMS } from "@/contexts/LMSContext";
-import { useSiteContent } from "@/contexts/SiteContentContext";
-import { EditableVideo, EditableImage } from "@/components/landing/Editable";
+import { useSiteContent, getYoutubeId, type BlogCategory } from "@/contexts/SiteContentContext";
+import { EditableText, EditableImage, EditableVideo, T } from "@/components/landing/Editable";
 import mascotGames from "@/assets/mascot-games.jpg";
 import mascotDesign from "@/assets/mascot-design.jpg";
-import heroGraphic from "@/assets/hero-graphic.jpg";
 
-const rise = { hidden:{opacity:0,y:26}, visible:{opacity:1,y:0,transition:{duration:.6,ease:"easeOut"}} };
-function Reveal({children,delay=0,className=""}:{children:React.ReactNode;delay?:number;className?:string}) {
- return <motion.div className={className} initial="hidden" whileInView="visible" viewport={{once:true,amount:.14}} variants={rise} transition={{delay}}>{children}</motion.div>;
+/* ------------------------------ Helpers ------------------------------ */
+
+function Reveal({
+  children,
+  delay = 0,
+  className,
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.6, delay, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
+  );
 }
-export default function Landing01(){
- const [menu,setMenu]=useState(false);
- const {currentUser}=useLMS();
- const {content,updateContent}=useSiteContent();
- const canEdit=currentUser?.role==="admin";
- return <main className="sc01 min-h-screen overflow-hidden bg-[#f4f7f3] text-[#111a13]">
- <style>{`
- .sc01{--g:#35d36d;--deep:#082b18;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
- .sc01 .display{font-family:'Oswald','Arial Narrow',Impact,sans-serif;font-weight:800;letter-spacing:-.045em;line-height:.9}
- .sc01 .eyebrow{font-size:10px;font-weight:800;letter-spacing:.19em}
- .sc01 .body{font-family:Inter,Arial,sans-serif}
- .sc01 .dark{background:#0a1a10;color:white}
- .sc01 .card{border:1px solid #dce8dd;border-radius:24px;background:white}
- .sc01 .greenbtn{background:var(--g);color:#082b18;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.08em;padding:15px 23px;display:inline-flex;align-items:center;gap:12px;transition:.2s}
- .sc01 .greenbtn:hover{background:#082b18;color:white;transform:translateY(-2px)}
- .sc01 .photo{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b2c19,#1d7140)}
- .sc01 .photo:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.45),transparent 65%);pointer-events:none}
- .sc01 .ticker{animation:sc01ticker 28s linear infinite}
- @keyframes sc01ticker{to{transform:translateX(-50%)}}
- @media(prefers-reduced-motion:reduce){.sc01 *{animation:none!important;transition:none!important}}
- `}</style>
- <header className="sticky top-0 z-50 border-b border-[#dce8dd] bg-white/95 backdrop-blur-xl">
-  <div className="mx-auto flex h-[76px] max-w-[1320px] items-center justify-between px-5 md:px-9">
-   <a href="#inicio" className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-[#35d36d] text-xl font-black text-[#082b18]">S</span><span className="font-black tracking-[.1em]">SLIME <b className="text-[#27b95c]">CODE</b><small className="body mt-1 block text-[8px] tracking-[.22em] text-[#758078]">EDUCAÇÃO CRIATIVA</small></span></a>
-   <nav className="hidden items-center gap-8 text-[10px] font-black tracking-widest md:flex"><a href="#cursos">CURSOS</a><a href="#sobre">SOBRE</a><a href="#gamehouse">GAME HOUSE</a><a href="#contato">CONTATO</a></nav>
-   <div className="hidden items-center gap-4 md:flex"><Link to="/login" className="text-[10px] font-black tracking-widest">ÁREA DO ALUNO</Link><a href="#cursos" className="greenbtn">COMECE A CRIAR <ArrowUpRight size={15}/></a></div>
-   <button className="md:hidden" onClick={()=>setMenu(v=>!v)} aria-label="Abrir menu">{menu?<X/>:<Menu/>}</button>
-  </div>
-  {menu&&<nav className="body flex flex-col gap-4 border-t bg-white p-5 text-sm font-bold md:hidden"><a onClick={()=>setMenu(false)} href="#cursos">Cursos</a><a onClick={()=>setMenu(false)} href="#sobre">Sobre</a><a onClick={()=>setMenu(false)} href="#gamehouse">Game House</a><Link to="/login">Área do aluno</Link></nav>}
- </header>
 
- <section id="inicio" className="dark relative overflow-hidden">
-  <div className="pointer-events-none absolute inset-0 opacity-20" style={{backgroundImage:"linear-gradient(rgba(53,211,109,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(53,211,109,.16) 1px,transparent 1px)",backgroundSize:"46px 46px"}}/>
-  <div className="relative mx-auto grid max-w-[1320px] gap-8 px-5 py-16 md:min-h-[690px] md:grid-cols-[1.05fr_.95fr] md:items-center md:px-9 md:py-20">
-   <div><Reveal><p className="eyebrow mb-8 text-[#58e98a]">SLIME CODE · EDUCAÇÃO, TECNOLOGIA E CRIATIVIDADE</p><h1 className="display text-[clamp(4rem,8.5vw,7.7rem)]">IDEIAS<br/>GANHAM<br/><span className="text-[#35d36d]">VIDA.</span></h1><p className="body mt-8 max-w-xl text-base leading-8 text-white/65 md:text-lg">Descubra o universo da criação digital. Aprenda a desenvolver jogos, explorar o design e transformar sua criatividade em projetos reais.</p><div className="mt-9 flex flex-wrap gap-3"><a className="greenbtn" href="#cursos">EXPLORE OS CURSOS <ArrowUpRight size={16}/></a><a href="#apresentacao" className="inline-flex items-center gap-3 rounded-full border border-white/25 px-6 py-4 text-[10px] font-black tracking-widest"><Play size={14} className="text-[#55e985]"/> ASSISTA À APRESENTAÇÃO</a></div></Reveal></div>
-   <Reveal delay={.12} className="relative"><div className="absolute -inset-5 rounded-[34px] bg-[#35d36d]/20 blur-3xl"/><div className="relative overflow-hidden rounded-[30px] border border-[#35d36d]/30 bg-[#102719] p-2"><img src={heroGraphic} alt="Universo criativo Slime Code" className="h-[380px] w-full rounded-[23px] object-cover md:h-[500px]"/><div className="absolute bottom-6 left-6 right-6 flex items-end justify-between"><span className="eyebrow rounded-full bg-[#35d36d] px-4 py-2 text-[#082b18]">IMAGINE · APRENDA · CRIE</span><span className="grid h-11 w-11 place-items-center rounded-full bg-white text-[#082b18]"><ArrowUpRight/></span></div></div><div className="body absolute -left-4 top-9 rounded-xl border border-white/10 bg-[#0d2114]/90 px-4 py-3 text-xs shadow-xl"><b className="text-[#55e985]">01 /</b> CRIATIVIDADE EM AÇÃO</div></Reveal>
-  </div>
- </section>
- <div className="overflow-hidden bg-[#35d36d] py-4 text-[#082b18]"><div className="ticker flex w-max gap-8 whitespace-nowrap text-xs font-black tracking-[.16em]">{Array.from({length:4}).map((_,i)=><span key={i}>DESENVOLVIMENTO DE JOGOS ✳ DESIGN GRÁFICO ✳ PROGRAMAÇÃO ✳ MODELAGEM 3D ✳ CRIATIVIDADE ✳</span>)}</div></div>
+const navLinks = [
+  { label: "HOME", href: "#home" },
+  { label: "CURSOS", href: "#cursos", dropdown: true },
+  { label: "APP ALUNOS", href: "/login", isRoute: true },
+  { label: "LOJA", href: "/loja", isRoute: true },
+  { label: "BLOG", href: "#blog" },
+  { label: "GAME HOUSE", href: "#gamehouse" },
+  { label: "CONTATO", href: "#contato" },
+];
 
- <section id="sobre" className="mx-auto grid max-w-[1320px] gap-12 px-5 py-24 md:grid-cols-[.9fr_1.1fr] md:px-9 md:py-32">
-  <Reveal><span className="eyebrow text-[#22ae55]">01 — NOSSA ESSÊNCIA</span><h2 className="display mt-7 text-5xl md:text-7xl">NÃO É SÓ<br/>APRENDER.<br/><span className="text-[#27bd5d]">É CRIAR.</span></h2></Reveal>
-  <Reveal delay={.1} className="flex flex-col justify-end"><p className="body text-xl leading-9 text-[#5e6a61]">Na Slime Code, o aluno deixa de ser apenas espectador e passa a construir. Com orientação, prática e projetos, cada descoberta se transforma em uma nova habilidade.</p><div className="mt-9 grid grid-cols-3 gap-3">{[{n:"01",t:"EXPLORAR"},{n:"02",t:"PRATICAR"},{n:"03",t:"REALIZAR"}].map(x=><div key={x.n} className="rounded-2xl bg-[#e7f1e9] p-4"><b className="text-sm text-[#27bd5d]">{x.n}</b><p className="mt-2 text-[9px] font-black tracking-widest">{x.t}</p></div>)}</div></Reveal>
- </section>
+const courseMenu = [
+  { label: "Desenvolvimento de Jogos", to: "/cursos/desenvolvimento-de-jogos" },
+  { label: "Design Gráfico", to: "/cursos/design-grafico" },
+];
 
- <section id="apresentacao" className="bg-[#e8f1e9] py-20 md:py-28"><div className="mx-auto max-w-[1320px] px-5 md:px-9"><Reveal className="mb-10 text-center"><span className="eyebrow text-[#209e4c]">CONHEÇA A NOSSA PROPOSTA</span><h2 className="display mt-5 text-4xl md:text-6xl">VAMOS MOSTRAR O QUE É POSSÍVEL?</h2><p className="body mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#647168]">Assista à apresentação e conheça os cursos, nossa metodologia e as possibilidades que esperam por você.</p></Reveal><Reveal><div className="relative mx-auto max-w-[1000px] rounded-[28px] border-[7px] border-white bg-[#061a0d] shadow-2xl"><EditableVideo canEdit={canEdit} url={content.heroVideoUrl} onChange={v=>updateContent({heroVideoUrl:v})} className="relative"/></div></Reveal><p className="body mt-5 text-center text-xs text-[#758078]">Vídeo de apresentação · Slime Code</p></div></section>
+/* ------------------------------ Sections ------------------------------ */
 
- <section id="cursos" className="mx-auto max-w-[1320px] px-5 py-24 md:px-9 md:py-32"><Reveal className="mb-12"><span className="eyebrow text-[#209e4c]">02 — ENCONTRE SUA JORNADA</span><h2 className="display mt-6 text-5xl md:text-7xl">O QUE VOCÊ<br/><span className="text-[#27bd5d]">QUER CRIAR?</span></h2><p className="body mt-5 max-w-xl text-sm leading-7 text-[#657168]">Escolha uma área, descubra novas ferramentas e comece a transformar curiosidade em conhecimento.</p></Reveal>
-  <div className="grid gap-6 md:grid-cols-2">
-   <Reveal><article className="card overflow-hidden shadow-sm"><div className="relative h-[280px] bg-[#092b18]"><EditableImage canEdit={canEdit} src={mascotGames} alt="Mascote Slime Code gamer" onChange={()=>{}} className="h-full w-full object-cover"/></div><div className="p-7 md:p-9"><span className="eyebrow text-[#22ae55]">01 · DO CONCEITO AO PLAY</span><h3 className="display mt-4 text-4xl">DESENVOLVIMENTO<br/>DE JOGOS</h3><p className="body mt-4 text-sm leading-7 text-[#647168]">Crie personagens, construa mundos, aprenda lógica e programação e desenvolva seus próprios jogos.</p><ul className="body mt-5 space-y-2 text-sm">{["Game design e lógica de programação","Criação de jogos 2D e 3D","Modelagem, cenários e experiências interativas"].map(t=><li key={t} className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#27bd5d]"/>{t}</li>)}</ul><Link to="/cursos/desenvolvimento-de-jogos" className="greenbtn mt-7">CONHEÇA O CURSO <ArrowRight size={16}/></Link></div></article></Reveal>
-   <Reveal delay={.1}><article className="card overflow-hidden shadow-sm"><div className="relative h-[280px] bg-[#092b18]"><EditableImage canEdit={canEdit} src={mascotDesign} alt="Mascote Slime Code designer" onChange={()=>{}} className="h-full w-full object-cover"/></div><div className="p-7 md:p-9"><span className="eyebrow text-[#22ae55]">02 · IDEIAS QUE GANHAM FORMA</span><h3 className="display mt-4 text-4xl">DESIGN<br/>GRÁFICO</h3><p className="body mt-4 text-sm leading-7 text-[#647168]">Explore o universo visual, crie identidades, artes, interfaces e conteúdos com personalidade.</p><ul className="body mt-5 space-y-2 text-sm">{["Identidade visual e composição","UX/UI, interfaces e prototipagem","Pixel art, edição e criação digital"].map(t=><li key={t} className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#27bd5d]"/>{t}</li>)}</ul><Link to="/cursos/design-grafico" className="greenbtn mt-7">CONHEÇA O CURSO <ArrowRight size={16}/></Link></div></article></Reveal>
-  </div>
- </section>
+function Header() {
+  const [open, setOpen] = useState(false);
 
- <section className="dark py-20 md:py-28"><div className="mx-auto grid max-w-[1320px] gap-12 px-5 md:grid-cols-[.85fr_1.15fr] md:items-center md:px-9"><Reveal><span className="eyebrow text-[#55e985]">03 — APRENDER FAZENDO</span><h2 className="display mt-6 text-5xl md:text-7xl">FERRAMENTAS<br/>PARA IR<br/><span className="text-[#35d36d]">MAIS LONGE.</span></h2><p className="body mt-6 max-w-md text-sm leading-7 text-white/60">Conheça ferramentas do universo criativo e tecnológico, aplicadas em projetos e desafios práticos.</p></Reveal><Reveal delay={.1} className="grid grid-cols-2 gap-3">{[{icon:<Gamepad2/>,t:"GAME DESIGN"},{icon:<Code2/>,t:"PROGRAMAÇÃO"},{icon:<Palette/>,t:"DESIGN DIGITAL"},{icon:<Monitor/>,t:"TECNOLOGIA"}].map(x=><div key={x.t} className="rounded-2xl border border-white/15 bg-white/[.05] p-6"><span className="text-[#55e985]">{x.icon}</span><p className="mt-5 text-xs font-black tracking-widest">{x.t}</p></div>)}</Reveal></div></section>
+  return (
+    <header
+      id="home"
+      className="sc01-header sticky top-0 z-50 border-b border-[#2fbd60]/20 bg-black/80 backdrop-blur-md"
+    >
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-8">
+        {/* Logo */}
+        <a href="#home" className="flex items-center gap-2">
+          <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#2fbd60] font-extrabold text-black">
+            S
+          </span>
+          <span className="text-lg font-extrabold tracking-wide">
+            SLIME <span className="slime-neon">CODE</span>
+          </span>
+        </a>
 
- <section id="gamehouse" className="mx-auto max-w-[1320px] px-5 py-24 md:px-9 md:py-32"><Reveal className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end"><div><span className="eyebrow text-[#209e4c]">04 — DIVERSÃO E COMUNIDADE</span><h2 className="display mt-6 text-5xl md:text-7xl">GAME<br/><span className="text-[#27bd5d]">HOUSE.</span></h2></div><p className="body max-w-md text-sm leading-7 text-[#647168]">Além dos cursos, a Slime Code também tem um espaço para jogar, se divertir e compartilhar experiências. Conheça a Game House.</p></Reveal>
-  <div className="grid gap-4 md:grid-cols-[1.25fr_.75fr]"><Reveal><div className="photo min-h-[390px] rounded-[26px] p-7"><div className="absolute inset-0 flex items-center justify-center text-white/15"><Gamepad2 size={190}/></div><div className="absolute bottom-7 left-7 z-10"><span className="eyebrow text-[#68ee98]">UM ESPAÇO PARA JOGAR</span><h3 className="mt-3 text-3xl font-black text-white">ENCONTRE SUA<br/>PRÓXIMA FASE.</h3></div><span className="eyebrow absolute right-6 top-6 z-10 rounded-full border border-white/30 px-4 py-2 text-white">FOTO DA GAME HOUSE</span></div></Reveal><div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1"><Reveal delay={.08}><div className="photo min-h-[185px] rounded-[26px] p-6"><span className="eyebrow absolute bottom-6 left-6 z-10 text-white">AMBIENTE E EQUIPAMENTOS</span></div></Reveal><Reveal delay={.16}><div className="photo min-h-[185px] rounded-[26px] p-6"><span className="eyebrow absolute bottom-6 left-6 z-10 text-white">MOMENTOS DA COMUNIDADE</span></div></Reveal></div></div>
-  <div className="body mt-7 grid gap-3 sm:grid-cols-3"><div className="rounded-2xl bg-[#e9f2eb] p-5 flex items-center gap-3"><Gamepad2 className="text-[#27bd5d]"/> <b className="text-xs">Jogos e experiências</b></div><div className="rounded-2xl bg-[#e9f2eb] p-5 flex items-center gap-3"><Users className="text-[#27bd5d]"/> <b className="text-xs">Diversão com amigos</b></div><div className="rounded-2xl bg-[#e9f2eb] p-5 flex items-center gap-3"><Clock3 className="text-[#27bd5d]"/> <b className="text-xs">Acesso por hora</b></div></div>
- </section>
+        {/* Center nav */}
+        <nav className="hidden items-center gap-7 md:flex">
+          {navLinks.map((l) =>
+            l.dropdown ? (
+              <div key={l.label} className="group relative">
+                <a
+                  href={l.href}
+                  className="flex items-center gap-1 text-sm font-medium text-white/80 transition-colors hover:text-[#2fbd60] group-hover:text-[#2fbd60]"
+                >
+                  {l.label}
+                  <ChevronDown className="h-4 w-4 transition-transform group-hover:rotate-180" />
+                </a>
+                <div className="invisible absolute left-1/2 top-full z-50 w-60 -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100">
+                  <div className="overflow-hidden rounded-2xl border border-[#2fbd60]/30 bg-black/95 p-2 shadow-[0_0_30px_rgba(61,220,132,0.15)] backdrop-blur-md">
+                    {courseMenu.map((c) => (
+                      <Link
+                        key={c.to}
+                        to={c.to}
+                        className="block rounded-xl px-4 py-3 text-sm font-medium text-white/80 transition-colors hover:bg-[#2fbd60]/10 hover:text-[#2fbd60]"
+                      >
+                        {c.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : l.isRoute ? (
+              <Link
+                key={l.label}
+                to={l.href}
+                className="text-sm font-medium text-white/80 transition-colors hover:text-[#2fbd60]"
+              >
+                {l.label}
+              </Link>
+            ) : (
+              <a
+                key={l.label}
+                href={l.href}
+                className="flex items-center gap-1 text-sm font-medium text-white/80 transition-colors hover:text-[#2fbd60]"
+              >
+                {l.label}
+              </a>
+            )
+          )}
+        </nav>
 
- <section id="contato" className="bg-[#35d36d] text-[#082b18]"><div className="mx-auto flex max-w-[1320px] flex-col gap-8 px-5 py-16 md:flex-row md:items-center md:justify-between md:px-9 md:py-20"><div><p className="eyebrow">SUA PRÓXIMA CONQUISTA COMEÇA AGORA</p><h2 className="display mt-4 text-5xl md:text-7xl">VAMOS CRIAR<br/>ALGO INCRÍVEL?</h2></div><div className="max-w-sm"><p className="body mb-6 text-sm leading-7 text-[#082b18]/75">Fale com a equipe e descubra qual curso pode ser o primeiro passo da sua jornada criativa.</p><a href="https://wa.me/5571981971680" target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-full bg-[#082b18] px-7 py-4 text-xs font-black tracking-widest text-white">FALAR COM A EQUIPE <MessageCircle size={17}/></a></div></div></section>
- <footer className="dark px-5 py-12 md:px-9"><div className="mx-auto grid max-w-[1320px] gap-8 md:grid-cols-[1fr_auto_auto] md:items-center"><div><b className="text-xl tracking-widest">SLIME <span className="text-[#35d36d]">CODE</span></b><p className="body mt-3 max-w-sm text-xs leading-6 text-white/45">Educação criativa, tecnologia e experiências para transformar ideias em projetos.</p></div><div className="body flex flex-col gap-3 text-xs text-white/60"><a href="#cursos">Cursos</a><a href="#gamehouse">Game House</a><Link to="/login">Área do aluno</Link></div><a href="https://www.instagram.com/slimecodebr/" target="_blank" rel="noreferrer" className="body flex items-center gap-2 text-xs text-[#55e985]"><Instagram size={17}/> Instagram</a></div><div className="body mx-auto mt-10 max-w-[1320px] border-t border-white/10 pt-5 text-[10px] text-white/35">© {new Date().getFullYear()} Slime Code · Página experimental 01</div></footer>
- </main>;
+
+        {/* Right actions */}
+        <div className="flex items-center gap-4">
+          <button aria-label="Buscar" className="text-white/80 hover:text-[#2fbd60]">
+            <Search className="h-5 w-5" />
+          </button>
+          <Link to="/loja" aria-label="Loja" className="text-white/80 hover:text-[#2fbd60]">
+            <ShoppingBag className="h-5 w-5" />
+          </Link>
+          <Link
+            to="/login"
+            className="slime-glow-btn hidden rounded-xl bg-[#2fbd60] px-5 py-2.5 text-sm font-bold text-black sm:inline-flex"
+          >
+            LOGIN
+          </Link>
+          <button
+            className="text-[#2fbd60] md:hidden"
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Menu"
+          >
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div className="flex flex-col gap-4 border-t border-[#2fbd60]/20 bg-black/95 px-4 py-5 md:hidden">
+          {navLinks.map((l) =>
+            l.dropdown ? (
+              <div key={l.label} className="flex flex-col gap-2">
+                <span className="text-sm font-medium text-white/80">{l.label}</span>
+                <div className="ml-3 flex flex-col gap-2 border-l border-[#2fbd60]/20 pl-3">
+                  {courseMenu.map((c) => (
+                    <Link
+                      key={c.to}
+                      to={c.to}
+                      onClick={() => setOpen(false)}
+                      className="text-sm text-white/70 hover:text-[#2fbd60]"
+                    >
+                      {c.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : l.isRoute ? (
+              <Link
+                key={l.label}
+                to={l.href}
+                onClick={() => setOpen(false)}
+                className="text-sm font-medium text-white/80 hover:text-[#2fbd60]"
+              >
+                {l.label}
+              </Link>
+            ) : (
+              <a
+                key={l.label}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className="text-sm font-medium text-white/80 hover:text-[#2fbd60]"
+              >
+                {l.label}
+              </a>
+            )
+          )}
+          <Link
+            to="/login"
+            onClick={() => setOpen(false)}
+            className="rounded-xl bg-[#2fbd60] px-5 py-2.5 text-center text-sm font-bold text-black"
+          >
+            LOGIN
+          </Link>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function Hero() {
+  const { currentUser } = useLMS();
+  const { content, updateContent } = useSiteContent();
+  const canEdit = currentUser?.role === "admin";
+
+  return (
+    <section className="sc01-hero mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:px-8 md:py-24">
+      <Reveal>
+        <span className="inline-block rounded-full border border-[#2fbd60]/50 px-4 py-1.5 text-xs font-semibold tracking-wide slime-neon">
+          <T id="hero.badge">CURSO DE PROGRAMAÇÃO DE JOGOS E DESIGN GRÁFICO</T>
+        </span>
+        <h1 className="mt-6 text-4xl font-extrabold leading-tight md:text-6xl">
+          <EditableText
+            as="span"
+            canEdit={canEdit}
+            value={content.heroTitle}
+            onChange={(v) => updateContent({ heroTitle: v })}
+          />
+        </h1>
+        <p className="mt-5 max-w-md text-white/70">
+          <EditableText
+            as="span"
+            multiline
+            canEdit={canEdit}
+            value={content.heroDescription}
+            onChange={(v) => updateContent({ heroDescription: v })}
+          />
+        </p>
+        <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+          <a
+            href="#apresentacao"
+            className="slime-glow-btn inline-flex items-center justify-center rounded-xl bg-[#2fbd60] px-7 py-3.5 font-bold text-black"
+          >
+            <T id="hero.btnPrimary">SAIBA MAIS</T>
+          </a>
+          <a
+            href="#contato"
+            className="inline-flex items-center justify-center rounded-xl border border-[#2fbd60] px-7 py-3.5 font-semibold text-[#2fbd60] transition-colors hover:bg-[#2fbd60]/10"
+          >
+            <T id="hero.btnSecondary">ENTRE EM CONTATO</T>
+          </a>
+        </div>
+      </Reveal>
+
+      <Reveal delay={0.15}>
+        <EditableVideo
+          className="relative"
+          canEdit={canEdit}
+          url={content.heroVideoUrl}
+          onChange={(v) => updateContent({ heroVideoUrl: v })}
+        />
+      </Reveal>
+    </section>
+  );
+}
+
+
+function Marquee() {
+  const items = [
+    "CURSO DE DESIGN GRÁFICO",
+    "CURSO DE DESENVOLVIMENTO DE JOGOS",
+    "CURSO DE TECNOLOGIA DA INFORMAÇÃO",
+  ];
+  const sequence = [...items, ...items, ...items, ...items];
+
+  return (
+    <div className="sc01-marquee overflow-hidden border-y border-[#2fbd60]/20 bg-black/60 py-6">
+      <div className="slime-marquee-track flex w-max items-center gap-8 whitespace-nowrap">
+        {sequence.map((text, i) => (
+          <span key={i} className="flex items-center gap-8">
+            <span className="slime-outline-text text-2xl font-extrabold md:text-4xl">
+              {text}
+            </span>
+            <span className="slime-neon text-2xl md:text-4xl">⊛</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CourseFeature({
+  reverse,
+  courseKey,
+  alt,
+  badge,
+  age,
+  icon,
+  learn,
+  to,
+}: {
+  reverse?: boolean;
+  courseKey: "games" | "design";
+  alt: string;
+  badge: string;
+  age: string;
+  icon: ReactNode;
+  learn: string[];
+  to: string;
+}) {
+  const { currentUser } = useLMS();
+  const { content, updateCourse } = useSiteContent();
+  const canEdit = currentUser?.role === "admin";
+  const course = content[courseKey];
+
+  return (
+    <div className="grid items-center gap-8 md:grid-cols-2">
+      <Reveal className={reverse ? "md:order-2" : ""}>
+        <div className="relative">
+          <div className="absolute -inset-3 rounded-3xl bg-[#2fbd60]/10 blur-2xl" />
+          <EditableImage
+            canEdit={canEdit}
+            src={course.image}
+            alt={alt}
+            onChange={(img) => updateCourse(courseKey, { image: img })}
+          >
+            <img
+              src={course.image}
+              alt={alt}
+              loading="lazy"
+              className="relative w-full rounded-3xl border border-[#2fbd60]/40 object-cover"
+            />
+          </EditableImage>
+        </div>
+      </Reveal>
+
+      <Reveal delay={0.1} className={reverse ? "md:order-1" : ""}>
+        <div className="sc01-course-card slime-card relative rounded-3xl p-6 md:p-8">\n          <div className="sc01-course-mascot absolute right-4 top-4 z-10 grid h-20 w-20 place-items-center overflow-hidden rounded-full border-[5px] border-[#2fbd60] bg-[#0b321b] shadow-lg md:h-24 md:w-24"><img src={courseKey === "games" ? mascotGames : mascotDesign} alt="" className="h-full w-full object-cover" /></div>
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#2fbd60]/50 px-3 py-1 text-xs font-semibold slime-neon">
+              {icon} <T id={`${courseKey}.badge`}>{badge}</T>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2fbd60] px-3 py-1 text-xs font-bold text-black">
+              <Users className="h-3.5 w-3.5" /> <T id={`${courseKey}.age`}>{age}</T>
+            </span>
+          </div>
+
+          <h3 className="text-2xl font-extrabold md:text-3xl">
+            <EditableText
+              canEdit={canEdit}
+              value={course.title}
+              onChange={(v) => updateCourse(courseKey, { title: v })}
+            />
+          </h3>
+          <p className="mt-1 font-semibold slime-neon">
+            <EditableText
+              canEdit={canEdit}
+              value={course.subtitle}
+              onChange={(v) => updateCourse(courseKey, { subtitle: v })}
+            />
+          </p>
+          <p className="mt-4 text-white/70">
+            <EditableText
+              canEdit={canEdit}
+              multiline
+              value={course.description}
+              onChange={(v) => updateCourse(courseKey, { description: v })}
+            />
+          </p>
+
+          <ul className="mt-6 space-y-3">
+            {learn.map((item, i) => (
+              <li key={item} className="flex items-start gap-3 text-white/85">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 slime-neon" />
+                <T id={`${courseKey}.learn.${i}`}>{item}</T>
+              </li>
+            ))}
+          </ul>
+
+          <Link
+            to={to}
+            className="slime-glow-btn mt-7 inline-flex items-center justify-center rounded-xl bg-[#2fbd60] px-7 py-3.5 font-bold text-black"
+          >
+            <T id={`${courseKey}.cta`}>Saiba mais</T>
+          </Link>
+        </div>
+      </Reveal>
+    </div>
+  );
+}
+
+
+function Apresentacao() {
+  return (
+    <section id="apresentacao" className="sc01-light mx-auto max-w-7xl px-4 py-20 md:px-8">
+      <Reveal className="mx-auto mb-14 max-w-2xl text-center">
+        <h2 className="text-3xl font-extrabold md:text-4xl">
+          <T id="apres.title1">SUA JORNADA COMEÇA AQUI! </T>
+          <span className="slime-neon"><T id="apres.title2">CRIE SEUS JOGOS</T></span>
+        </h2>
+        <p className="mt-4 text-white/70">
+          <T id="apres.subtitle" multiline>APRENDA PROGRAMAÇÃO ENQUANTO SE DIVERTE CRIANDO SEUS PRÓPRIOS JOGOS.</T>
+        </p>
+      </Reveal>
+
+      <div className="space-y-16">
+        <CourseFeature
+          to="/cursos/desenvolvimento-de-jogos"
+          courseKey="games"
+          alt="Aluno criando jogos com a Slime Code"
+          badge="DESENVOLVIMENTO DE JOGOS"
+          age="A partir de 10 anos"
+          icon={<Gamepad2 className="h-4 w-4" />}
+          learn={[
+            "Lógica de programação e pensamento computacional",
+            "Criação de jogos 2D com Construct 3",
+            "Programação e jogos 3D na Unity (C#)",
+            "Modelagem e animação 3D com Blender",
+            "Publicação do seu próprio jogo",
+          ]}
+        />
+
+        <CourseFeature
+          to="/cursos/design-grafico"
+          reverse
+          courseKey="design"
+          alt="Aluno criando design gráfico com a Slime Code"
+          badge="DESIGN GRÁFICO"
+          age="A partir de 14 anos"
+          icon={<Palette className="h-4 w-4" />}
+          learn={[
+            "Edição e tratamento de imagem no Photoshop",
+            "Criação vetorial e logotipos no Illustrator",
+            "Edição de vídeo e motion com Premiere & After Effects",
+            "UX/UI e prototipagem no Figma",
+            "Criação de conteúdo para social media",
+          ]}
+        />
+      </div>
+    </section>
+  );
+}
+
+
+
+function Ferramentas() {
+  const tools = [
+    { name: "UNITY", icon: <Gamepad2 className="h-6 w-6" />, desc: "Criação de sistemas, programação, física, iluminação. Desenvolvimento 2D e 3D." },
+    { name: "CONSTRUCT 3", icon: <Boxes className="h-6 w-6" />, desc: "Plataforma de criação de jogos baseada em HTML5. Lógica visual." },
+    { name: "BLENDER", icon: <Layers className="h-6 w-6" />, desc: "Software de criação 3D para modelagem, texturização e animação." },
+    { name: "UX / UI", icon: <Target className="h-6 w-6" />, desc: "Design de experiência e interface do usuário com navegação clara." },
+    { name: "PHOTOSHOP", icon: <ImageIcon className="h-6 w-6" />, desc: "Edição de imagem, criação de texturas e artes digitais." },
+    { name: "ILLUSTRATOR", icon: <PenTool className="h-6 w-6" />, desc: "Ferramenta de criação vetorial para logotipos e identidades visuais." },
+    { name: "PREMIERE & AFTER EFFECTS", icon: <Film className="h-6 w-6" />, desc: "Edição de vídeos, efeitos visuais e motion design." },
+    { name: "FIGMA", icon: <FigmaIcon className="h-6 w-6" />, desc: "Ferramenta de design colaborativo focada em UI/UX." },
+  ];
+
+  return (
+    <section className="sc01-light mx-auto max-w-7xl px-4 py-20 md:px-8">
+      <Reveal className="mb-12 text-center">
+        <h2 className="text-3xl font-extrabold md:text-4xl">
+          <T id="tools.title1">FERRAMENTAS </T><span className="slime-neon"><T id="tools.title2">UTILIZADAS</T></span>
+        </h2>
+      </Reveal>
+
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {tools.map((t, i) => (
+          <Reveal key={t.name} delay={(i % 4) * 0.08}>
+            <div className="slime-card h-full rounded-2xl p-6">
+              <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#2fbd60]/40 slime-neon">
+                {t.icon}
+              </span>
+              <h3 className="text-lg font-bold slime-neon"><T id={`tool.${i}.name`}>{t.name}</T></h3>
+              <p className="mt-2 text-sm text-white/70"><T id={`tool.${i}.desc`} multiline>{t.desc}</T></p>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Modulos() {
+  const modules = [
+    { title: "CONSTRUCT V3", sub: "Lógica Visual e Jogos 2D" },
+    { title: "UNITY V3", sub: "Programação Aplicada e Jogos 3D" },
+    { title: "BLENDER V2", sub: "Modelagem 3D, Cenários e Animações" },
+    { title: "UX/UI", sub: "Experiência de Foco no Usuário" },
+    { title: "PHOTOSHOP V3", sub: "Artes, Texturas e Criação de Elementos" },
+  ];
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+
+  return (
+    <section className="sc01-light mx-auto max-w-4xl px-4 py-20 md:px-8">
+      <Reveal className="mb-12 text-center">
+        <h2 className="text-2xl font-extrabold md:text-3xl">
+          <T id="mod.title1">A IMPORTÂNCIA DE UM CURSO DE DESENVOLVIMENTO DE JOGOS NA </T>
+          <span className="slime-neon"><T id="mod.title2">SLIME CODE</T></span>
+        </h2>
+      </Reveal>
+
+      <div className="space-y-3">
+        {modules.map((m, i) => {
+          const isOpen = openIdx === i;
+          return (
+            <Reveal key={m.title} delay={i * 0.05}>
+              <div className="slime-card overflow-hidden rounded-2xl">
+                <button
+                  onClick={() => setOpenIdx(isOpen ? null : i)}
+                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
+                >
+                  <span className="text-lg font-bold">
+                    <T id={`mod.${i}.title`}>{m.title}</T>{" "}
+                    <span className="font-normal text-white/50">| <T id={`mod.${i}.sub`}>{m.sub}</T></span>
+                  </span>
+                  <span className="slime-neon">
+                    {isOpen ? <Minus className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
+                  </span>
+                </button>
+                {isOpen && (
+                  <div className="px-6 pb-5 text-white/70">
+                    <T id={`mod.${i}.desc`} multiline>
+                      Trilha completa com aulas práticas, projetos guiados e desafios para fixar o aprendizado.
+                    </T>
+                  </div>
+                )}
+              </div>
+            </Reveal>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function Beneficios() {
+  return (
+    <section className="sc01-benefits mx-auto max-w-7xl px-4 py-20 md:px-8">
+      <Reveal className="mb-12 text-center">
+        <h2 className="text-3xl font-extrabold md:text-4xl">
+          <T id="benef.title1">SOBRE O </T><span className="slime-neon"><T id="benef.title2">CURSO</T></span>
+        </h2>
+      </Reveal>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Reveal>
+          <div className="slime-card h-full rounded-3xl p-8">
+            <span className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-[#2fbd60]/40 slime-neon">
+              <Trophy className="h-7 w-7" />
+            </span>
+            <h3 className="text-xl font-bold slime-neon"><T id="benef.card1.title">APRENDIZADO PROGRESSIVO</T></h3>
+            <p className="mt-2 text-white/70"><T id="benef.card1.desc" multiline>Do básico ao avançado.</T></p>
+          </div>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <div className="slime-card h-full rounded-3xl p-8">
+            <span className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-[#2fbd60]/40 slime-neon">
+              <Target className="h-7 w-7" />
+            </span>
+            <h3 className="text-xl font-bold slime-neon"><T id="benef.card2.title">AULAS PRÁTICAS E OBJETIVAS</T></h3>
+            <p className="mt-2 text-white/70"><T id="benef.card2.desc" multiline>Aprenda fazendo, com foco no que importa.</T></p>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+
+function GameHouse() {
+  const tiles = [
+    { label: "NOSSA ESTRUTURA", sub: "Espaço, equipamentos e conforto" },
+    { label: "HORA DE JOGAR", sub: "Jogos e experiências para compartilhar" },
+    { label: "MOMENTOS DA COMUNIDADE", sub: "Diversão entre amigos" },
+  ];
+  return (
+    <section id="gamehouse" className="sc01-gamehouse bg-[#082b18] py-20 text-white md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-8">
+        <Reveal className="mb-12 grid gap-7 md:grid-cols-[1fr_.8fr] md:items-end">
+          <div>
+            <span className="inline-flex rounded-full bg-[#2fbd60] px-4 py-2 text-[10px] font-black tracking-widest text-[#082b18]">UM ESPAÇO PARA SE DIVERTIR</span>
+            <h2 className="mt-6 text-4xl font-extrabold leading-[.95] md:text-6xl">CONHEÇA A <span className="text-[#56df83]">GAME HOUSE.</span></h2>
+          </div>
+          <p className="max-w-xl text-sm leading-7 text-white/65">
+            A Game House é o espaço de diversão da Slime Code: um lugar para jogar, reunir os amigos e viver experiências fora da sala de aula. Um complemento ao nosso universo de tecnologia e criatividade.
+          </p>
+        </Reveal>
+        <div className="grid gap-4 md:grid-cols-[1.2fr_.8fr]">
+          <Reveal>
+            <div className="sc01-gamehouse-main relative flex min-h-[330px] items-end overflow-hidden rounded-3xl border border-[#2fbd60]/40 p-7 md:min-h-[430px]">
+              <div className="absolute inset-0 opacity-80" style={{background:"radial-gradient(circle at 75% 25%,rgba(47,189,96,.42),transparent 38%),linear-gradient(135deg,#102d1c,#050b07)"}} />
+              <div className="absolute inset-0 opacity-20" style={{backgroundImage:"linear-gradient(rgba(47,189,96,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(47,189,96,.28) 1px,transparent 1px)",backgroundSize:"34px 34px"}} />
+              <div className="relative z-10">
+                <p className="text-[10px] font-bold tracking-[.2em] text-[#56df83]">GAME HOUSE · SLIME CODE</p>
+                <h3 className="mt-3 text-3xl font-extrabold md:text-5xl">JOGUE. CONECTE.<br/>VIVA A EXPERIÊNCIA.</h3>
+                <p className="mt-3 max-w-md text-sm text-white/60">As fotografias reais da nossa estrutura entram aqui.</p>
+              </div>
+              <span className="absolute right-6 top-6 rounded-full border border-white/20 bg-black/25 px-3 py-2 text-[9px] font-bold tracking-widest text-white/70">FOTO PRINCIPAL</span>
+            </div>
+          </Reveal>
+          <div className="grid gap-4 sm:grid-cols-3 md:grid-cols-1">
+            {tiles.map((tile, i) => (
+              <Reveal key={tile.label} delay={i * .08}>
+                <div className="flex min-h-[125px] items-center gap-5 rounded-3xl border border-white/10 bg-white/[.05] p-5">
+                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#2fbd60] text-[#082b18]">
+                    {i === 0 ? <Monitor className="h-7 w-7" /> : i === 1 ? <Gamepad2 className="h-7 w-7" /> : <Users className="h-7 w-7" />}
+                  </div>
+                  <div><h3 className="text-lg font-bold">{tile.label}</h3><p className="mt-1 text-xs text-white/55">{tile.sub}</p></div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contato() {
+  const [sent, setSent] = useState(false);
+
+  return (
+    <section id="contato" className="sc01-contact mx-auto max-w-3xl px-4 py-20 md:px-8">
+      <Reveal className="mb-10 text-center">
+        <h2 className="text-3xl font-extrabold md:text-4xl">
+          <T id="contato.title1">FALE </T><span className="slime-neon"><T id="contato.title2">CONOSCO</T></span>
+        </h2>
+        <p className="mt-3 text-white/70">
+          <T id="contato.subtitle" multiline>Entre em contato para tirar dúvidas ou saber mais sobre o curso.</T>
+        </p>
+      </Reveal>
+
+      <Reveal delay={0.1}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setSent(true);
+          }}
+          className="slime-card space-y-4 rounded-3xl p-6 md:p-8"
+        >
+          <input
+            required
+            type="text"
+            placeholder="Seu Nome"
+            className="slime-input w-full rounded-xl px-4 py-3 text-white placeholder:text-white/40"
+          />
+          <input
+            required
+            type="email"
+            placeholder="Seu Email"
+            className="slime-input w-full rounded-xl px-4 py-3 text-white placeholder:text-white/40"
+          />
+          <textarea
+            required
+            rows={5}
+            placeholder="Digite sua mensagem"
+            className="slime-input w-full rounded-xl px-4 py-3 text-white placeholder:text-white/40"
+          />
+          <button
+            type="submit"
+            className="slime-glow-btn w-full rounded-xl bg-[#2fbd60] px-6 py-3.5 font-bold text-black"
+          >
+            <T id="contato.btn">ENVIAR MENSAGEM</T>
+          </button>
+          {sent && (
+            <p className="text-center text-sm slime-neon">
+              Mensagem enviada! Em breve entraremos em contato.
+            </p>
+          )}
+        </form>
+      </Reveal>
+    </section>
+  );
+}
+
+function Blog() {
+  const { currentUser } = useLMS();
+  const { content, addBlogItem, updateBlogItem, removeBlogItem } = useSiteContent();
+  const canEdit = currentUser?.role === "admin";
+
+  const [filter, setFilter] = useState<"all" | BlogCategory>("all");
+
+  const categories: { key: "all" | BlogCategory; label: string; icon: ReactNode }[] = [
+    { key: "all", label: "Tudo", icon: <Layers className="h-4 w-4" /> },
+    { key: "portfolio", label: "Portfólio dos Alunos", icon: <Trophy className="h-4 w-4" /> },
+    { key: "curiosidade", label: "Curiosidades", icon: <Lightbulb className="h-4 w-4" /> },
+    { key: "video", label: "Vídeos da Turma", icon: <Film className="h-4 w-4" /> },
+  ];
+
+  const items =
+    filter === "all" ? content.blog : content.blog.filter((b) => b.category === filter);
+
+  const handleAdd = (category: BlogCategory) => {
+    const title = window.prompt("Título:");
+    if (!title || !title.trim()) return;
+    const description = window.prompt("Descrição:") || "";
+    if (category === "video") {
+      const videoUrl = window.prompt("Cole o link do vídeo do YouTube:") || "";
+      if (!getYoutubeId(videoUrl)) {
+        window.alert("Link do YouTube inválido.");
+        return;
+      }
+      addBlogItem({ category, title: title.trim(), description, videoUrl: videoUrl.trim() });
+    } else {
+      addBlogItem({ category, title: title.trim(), description });
+    }
+  };
+
+  const catLabel: Record<BlogCategory, string> = {
+    portfolio: "Portfólio",
+    curiosidade: "Curiosidade",
+    video: "Vídeo",
+  };
+
+  return (
+    <section id="blog" className="sc01-light mx-auto max-w-7xl px-4 py-20 md:px-8">
+      <Reveal className="mb-10 text-center">
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#2fbd60]/50 px-4 py-1.5 text-xs font-semibold slime-neon">
+          <Newspaper className="h-4 w-4" /> <T id="blog.badge">BLOG SLIME CODE</T>
+        </span>
+        <h2 className="mt-5 text-3xl font-extrabold md:text-4xl">
+          <T id="blog.title1">NOVIDADES E </T>
+          <span className="slime-neon"><T id="blog.title2">PORTFÓLIO</T></span>
+        </h2>
+        <p className="mx-auto mt-4 max-w-2xl text-white/70">
+          <T id="blog.subtitle" multiline>
+            Trabalhos dos alunos, curiosidades de design e jogos, e momentos da turma em aula.
+          </T>
+        </p>
+      </Reveal>
+
+      {/* Filters */}
+      <div className="mb-8 flex flex-wrap items-center justify-center gap-3">
+        {categories.map((c) => (
+          <button
+            key={c.key}
+            onClick={() => setFilter(c.key)}
+            className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors ${
+              filter === c.key
+                ? "border-[#2fbd60] bg-[#2fbd60] text-black"
+                : "border-[#2fbd60]/40 text-white/80 hover:bg-[#2fbd60]/10 hover:text-[#2fbd60]"
+            }`}
+          >
+            {c.icon} {c.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Admin add buttons */}
+      {canEdit && (
+        <div className="mb-8 flex flex-wrap items-center justify-center gap-3">
+          {(["portfolio", "curiosidade", "video"] as BlogCategory[]).map((cat) => (
+            <button
+              key={cat}
+              onClick={() => handleAdd(cat)}
+              className="inline-flex items-center gap-2 rounded-xl border border-dashed border-[#2fbd60]/60 px-4 py-2 text-sm font-semibold text-[#2fbd60] hover:bg-[#2fbd60]/10"
+            >
+              <PlusCircle className="h-4 w-4" /> Adicionar {catLabel[cat]}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {items.length === 0 ? (
+        <p className="text-center text-white/50">Nenhum item nesta categoria ainda.</p>
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((item, i) => (
+            <Reveal key={item.id} delay={(i % 3) * 0.08}>
+              <article className="slime-card group relative flex h-full flex-col overflow-hidden rounded-3xl">
+                {item.category === "video" ? (
+                  <EditableVideo
+                    className="relative"
+                    canEdit={canEdit}
+                    url={item.videoUrl || ""}
+                    onChange={(v) => updateBlogItem(item.id, { videoUrl: v })}
+                  />
+                ) : (
+                  <EditableImage
+                    canEdit={canEdit}
+                    src={item.image || ""}
+                    alt={item.title}
+                    onChange={(img) => updateBlogItem(item.id, { image: img })}
+                  >
+                    {item.category === "portfolio" && !canEdit ? (
+                      <Link to="/galeria-jogos" className="group/link block">
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          loading="lazy"
+                          className="h-48 w-full object-cover transition-transform group-hover/link:scale-105"
+                        />
+                        <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#2fbd60] px-3 py-1 text-[11px] font-bold text-black opacity-0 transition-opacity group-hover/link:opacity-100">
+                          Ver galeria
+                        </span>
+                      </Link>
+                    ) : (
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        loading="lazy"
+                        className="h-48 w-full object-cover"
+                      />
+                    )}
+                  </EditableImage>
+                )}
+
+                <div className="flex flex-1 flex-col p-6">
+                  <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-[#2fbd60]/50 px-3 py-1 text-[11px] font-bold uppercase tracking-wide slime-neon">
+                    {catLabel[item.category]}
+                  </span>
+                  <h3 className="text-lg font-bold text-white">
+                    <EditableText
+                      canEdit={canEdit}
+                      value={item.title}
+                      onChange={(v) => updateBlogItem(item.id, { title: v })}
+                    />
+                  </h3>
+                  <p className="mt-2 text-sm text-white/70">
+                    <EditableText
+                      canEdit={canEdit}
+                      multiline
+                      value={item.description}
+                      onChange={(v) => updateBlogItem(item.id, { description: v })}
+                    />
+                  </p>
+                </div>
+
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (window.confirm("Remover este item do blog?")) removeBlogItem(item.id);
+                    }}
+                    aria-label="Remover item"
+                    className="absolute bottom-3 right-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-500/50 bg-black/80 text-red-400 hover:bg-red-500/10"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="sc01-footer border-t border-[#2fbd60]/20 bg-black/80">
+
+      {/* Newsletter */}
+      <div className="border-b border-[#2fbd60]/20">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 py-12 text-center md:flex-row md:justify-between md:px-8 md:text-left">
+          <h3 className="max-w-md text-2xl font-extrabold">
+            <T id="footer.news1">SIGN UP TODAY TO GET THE LATEST </T>
+            <span className="slime-neon"><T id="footer.news2">INSPIRATION</T></span>
+          </h3>
+          <form
+            onSubmit={(e) => e.preventDefault()}
+            className="flex w-full max-w-md gap-3"
+          >
+            <input
+              type="email"
+              placeholder="Email"
+              className="slime-input w-full rounded-xl px-4 py-3 text-white placeholder:text-white/40"
+            />
+            <button className="slime-glow-btn whitespace-nowrap rounded-xl bg-[#2fbd60] px-5 py-3 font-bold text-black">
+              <T id="footer.subscribe">SUBSCRIBE NOW</T>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {/* Columns */}
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-4 md:px-8">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#2fbd60] font-extrabold text-black">
+              S
+            </span>
+            <span className="font-extrabold">
+              SLIME <span className="slime-neon">CODE</span>
+            </span>
+          </div>
+          <p className="mt-4 text-sm text-white/60">
+            <T id="footer.about" multiline>Cursos de tecnologia, jogos e design que preparam para o amanhã.</T>
+          </p>
+        </div>
+
+        <div>
+          <h4 className="mb-4 font-bold slime-neon"><T id="footer.col1.title">SOBRE O CURSO</T></h4>
+          <ul className="space-y-2 text-sm text-white/70">
+            <li><a href="#cursos" className="hover:text-[#2fbd60]"><T id="footer.col1.l1">Cursos</T></a></li>
+            <li><a href="#apresentacao" className="hover:text-[#2fbd60]"><T id="footer.col1.l2">Metodologia</T></a></li>
+            <li><a href="#contato" className="hover:text-[#2fbd60]"><T id="footer.col1.l3">Contato</T></a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="mb-4 font-bold slime-neon"><T id="footer.col2.title">PÁGINAS ÚTEIS</T></h4>
+          <ul className="space-y-2 text-sm text-white/70">
+            <li><a href="#" className="hover:text-[#2fbd60]"><T id="footer.col2.l1">Termos de Uso</T></a></li>
+            <li><a href="#" className="hover:text-[#2fbd60]"><T id="footer.col2.l2">Política de Privacidade</T></a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="mb-4 font-bold slime-neon">BAIXE O APP</h4>
+          <div className="space-y-3">
+            <a href="#" className="flex items-center gap-3 rounded-xl border border-[#2fbd60]/40 px-4 py-2.5">
+              <Globe className="h-6 w-6 slime-neon" />
+              <span className="text-sm">
+                <span className="block text-[10px] text-white/50">GET IT ON</span>
+                Google Play
+              </span>
+            </a>
+            <a href="#" className="flex items-center gap-3 rounded-xl border border-[#2fbd60]/40 px-4 py-2.5">
+              <ShoppingBag className="h-6 w-6 slime-neon" />
+              <span className="text-sm">
+                <span className="block text-[10px] text-white/50">DOWNLOAD ON THE</span>
+                App Store
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom contact */}
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-6 text-sm text-white/50 md:flex-row md:justify-between md:px-8">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <a href="tel:+5571981971680" className="flex items-center gap-1.5 hover:text-[#2fbd60]">
+              <Phone className="h-4 w-4" /> 71 98197-1680
+            </a>
+            <a href="mailto:contato@slimecode.com.br" className="flex items-center gap-1.5 hover:text-[#2fbd60]">
+              <Mail className="h-4 w-4" /> contato@slimecode.com.br
+            </a>
+            <a href="https://instagram.com/slimecode" className="flex items-center gap-1.5 hover:text-[#2fbd60]">
+              <Instagram className="h-4 w-4" /> @slimecode
+            </a>
+          </div>
+          <span>© {new Date().getFullYear()} Slime Code · slimecode.com.br</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ------------------------------ Page ------------------------------ */
+
+export default function Landing() {
+  return (
+    <div className="sc01 slime-scanlines slime-font min-h-screen text-white">
+
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@400;500;600;700&display=swap');
+        .sc01 { --sc-green:#2fbd60; --sc-deep:#082b18; background:#f5f8f4; color:#101810; font-family:'Inter',sans-serif; }
+        .sc01 h1,.sc01 h2,.sc01 h3,.sc01 h4,.sc01 .eyebrow { font-family:'Oswald','Arial Narrow',sans-serif; letter-spacing:-.025em; }
+        .sc01 .slime-neon { color:#188c45 !important; }
+        .sc01-header { background:rgba(7,18,11,.96) !important; border-color:rgba(47,189,96,.3) !important; color:#fff; }
+        .sc01-header a,.sc01-header button { transition:color .2s; }
+        .sc01-header .slime-neon { color:#45d77a !important; }
+        .sc01-header .bg-\\[\\#2fbd60\\] { background:#2fbd60 !important; }
+        .sc01-hero { background:#0b1710; color:white; }
+        .sc01-hero h1 { font-family:'Oswald','Arial Narrow',sans-serif; font-weight:700; letter-spacing:-.04em; line-height:.94; }
+        .sc01-hero .slime-neon { color:#45d77a !important; }
+        .sc01-marquee { background:#2fbd60 !important; border-color:#2fbd60 !important; padding-top:18px; padding-bottom:18px; }
+        .sc01-marquee .slime-outline-text { color:#082b18 !important; -webkit-text-stroke:0; }
+        .sc01-light { background:#f7faf6; color:#101810; }
+        .sc01-light .text-white { color:#101810 !important; }
+        .sc01-light .text-white\\/85,.sc01-light .text-white\\/80 { color:#26382b !important; }
+        .sc01-light .text-white\\/70,.sc01-light .text-white\\/60 { color:#59675d !important; }
+        .sc01-light .text-white\\/50,.sc01-light .text-white\\/40 { color:#718077 !important; }
+        .sc01-light .slime-card { background:#edf5ef !important; color:#101810 !important; border:1px solid #dce9de !important; box-shadow:0 12px 30px rgba(7,53,30,.06); }
+        .sc01-light .slime-card .text-white { color:#101810 !important; }
+        .sc01-light .slime-card .text-white\\/70,.sc01-light .slime-card .text-white\\/60 { color:#59675d !important; }
+        .sc01-light .slime-card .slime-neon { color:#168b43 !important; }
+        .sc01-light .rounded-3xl { border-radius:22px; }
+        .sc01-course-card { padding-top:34px !important; }
+        .sc01-course-mascot { background:#0b321b; box-shadow:0 8px 25px rgba(4,40,18,.2); }
+        .sc01-course-card h3 { padding-right:76px; }
+        .sc01-benefits { background:#e9f2eb; color:#111a13; }
+        .sc01-benefits .slime-card { background:#fff !important; border:1px solid #d8e7dc !important; color:#111a13 !important; box-shadow:0 12px 30px rgba(7,53,30,.07); }
+        .sc01-benefits .text-white\\/70 { color:#59675d !important; }
+        .sc01-light .slime-input,.sc01-contact .slime-input { background:#fff !important; color:#132018 !important; border:1px solid #c9ddcf !important; }
+        .sc01-light input::placeholder,.sc01-contact input::placeholder,.sc01-contact textarea::placeholder { color:#7b887e !important; }
+        .sc01-contact { color:white; }
+        .sc01-contact .slime-card { background:#edf5ef !important; border:1px solid #dce9de !important; }
+        .sc01-contact .text-white\\/70 { color:#59675d !important; }
+        .sc01-contact h2 { color:#fff; }
+        .sc01-footer { background:#07140c !important; border-color:rgba(47,189,96,.24) !important; }
+        .sc01-gamehouse { background:#082b18; }
+        .sc01-gamehouse h2,.sc01-gamehouse h3 { font-family:'Oswald','Arial Narrow',sans-serif; }
+        .sc01-gamehouse-main { background:#0b1c11; }
+        @media (max-width:640px) { .sc01-course-mascot { width:68px;height:68px; } .sc01-course-card h3 { padding-right:60px; } }
+      `}</style>
+      <Header />
+      <Hero />
+      <Marquee />
+      <Apresentacao />
+      <Ferramentas />
+      <Modulos />
+      <Beneficios />
+      <Blog />
+      <GameHouse />
+      <Contato />
+      <Footer />
+    </div>
+  );
 }
