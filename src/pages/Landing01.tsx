@@ -36,6 +36,7 @@ import { useSiteContent, getYoutubeId, type BlogCategory } from "@/contexts/Site
 import { EditableText, EditableImage, EditableVideo, T } from "@/components/landing/Editable";
 import mascotGames from "@/assets/mascot-games.jpg";
 import mascotDesign from "@/assets/mascot-design.jpg";
+import mascotAvatar from "@/assets/slimecode-avatar-gamer.webp";
 
 /* ------------------------------ Helpers ------------------------------ */
 
@@ -84,7 +85,7 @@ function Header() {
   return (
     <header
       id="home"
-      className="sc01-header sticky top-0 z-50 border-b border-[#2fbd60]/20 bg-black/80 backdrop-blur-md"
+      className="sc01-header sticky top-0 z-50 border-b border-[#2fbd60]/20 bg-black"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-8">
         {/* Logo */}
@@ -265,12 +266,23 @@ function Hero() {
       </Reveal>
 
       <Reveal delay={0.15}>
-        <EditableVideo
-          className="relative"
-          canEdit={canEdit}
-          url={content.heroVideoUrl}
-          onChange={(v) => updateContent({ heroVideoUrl: v })}
-        />
+        <div className="sc01-video-wrap relative">
+          <EditableVideo
+            className="relative"
+            canEdit={canEdit}
+            url={content.heroVideoUrl}
+            onChange={(v) => updateContent({ heroVideoUrl: v })}
+          />
+          <figure className="sc01-avatar-stamp">
+            <div className="sc01-avatar-frame">
+              <img src={mascotAvatar} alt="Mascote Slime Code com controle de videogame" />
+            </div>
+            <figcaption>
+              <strong>SEU GUIA CRIATIVO</strong>
+              <span>JOGAR · APRENDER · CRIAR</span>
+            </figcaption>
+          </figure>
+        </div>
       </Reveal>
     </section>
   );
@@ -286,7 +298,7 @@ function Marquee() {
   const sequence = [...items, ...items, ...items, ...items];
 
   return (
-    <div className="sc01-marquee overflow-hidden border-y border-[#2fbd60]/20 bg-black/60 py-6">
+    <div className="sc01-marquee overflow-hidden border-y border-[#2fbd60]/20 bg-black py-5">
       <div className="slime-marquee-track flex w-max items-center gap-8 whitespace-nowrap">
         {sequence.map((text, i) => (
           <span key={i} className="flex items-center gap-8">
@@ -347,7 +359,10 @@ function CourseFeature({
       </Reveal>
 
       <Reveal delay={0.1} className={reverse ? "md:order-1" : ""}>
-        <div className="sc01-course-card slime-card relative rounded-3xl p-6 md:p-8">\n          <div className="sc01-course-mascot absolute right-4 top-4 z-10 grid h-20 w-20 place-items-center overflow-hidden rounded-full border-[5px] border-[#2fbd60] bg-[#0b321b] shadow-lg md:h-24 md:w-24"><img src={courseKey === "games" ? mascotGames : mascotDesign} alt="" className="h-full w-full object-cover" /></div>
+        <div className="sc01-course-card slime-card relative rounded-3xl p-6 md:p-8">
+          <div className="sc01-course-mascot">
+            <img src={courseKey === "games" ? mascotGames : mascotDesign} alt="" />
+          </div>
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#2fbd60]/50 px-3 py-1 text-xs font-semibold slime-neon">
               {icon} <T id={`${courseKey}.badge`}>{badge}</T>
@@ -404,7 +419,7 @@ function CourseFeature({
 
 function Apresentacao() {
   return (
-    <section id="apresentacao" className="sc01-light mx-auto max-w-7xl px-4 py-20 md:px-8">
+    <section id="apresentacao" className="sc01-section sc01-apresentacao mx-auto max-w-7xl px-4 py-20 md:px-8">
       <Reveal className="mx-auto mb-14 max-w-2xl text-center">
         <h2 className="text-3xl font-extrabold md:text-4xl">
           <T id="apres.title1">SUA JORNADA COMEÇA AQUI! </T>
@@ -468,7 +483,7 @@ function Ferramentas() {
   ];
 
   return (
-    <section className="sc01-light mx-auto max-w-7xl px-4 py-20 md:px-8">
+    <section className="sc01-section sc01-tools mx-auto max-w-7xl px-4 py-20 md:px-8">
       <Reveal className="mb-12 text-center">
         <h2 className="text-3xl font-extrabold md:text-4xl">
           <T id="tools.title1">FERRAMENTAS </T><span className="slime-neon"><T id="tools.title2">UTILIZADAS</T></span>
@@ -503,7 +518,7 @@ function Modulos() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
-    <section className="sc01-light mx-auto max-w-4xl px-4 py-20 md:px-8">
+    <section className="sc01-section sc01-modulos mx-auto max-w-4xl px-4 py-20 md:px-8">
       <Reveal className="mb-12 text-center">
         <h2 className="text-2xl font-extrabold md:text-3xl">
           <T id="mod.title1">A IMPORTÂNCIA DE UM CURSO DE DESENVOLVIMENTO DE JOGOS NA </T>
@@ -547,7 +562,7 @@ function Modulos() {
 
 function Beneficios() {
   return (
-    <section className="sc01-benefits mx-auto max-w-7xl px-4 py-20 md:px-8">
+    <section className="sc01-section sc01-beneficios mx-auto max-w-7xl px-4 py-20 md:px-8">
       <Reveal className="mb-12 text-center">
         <h2 className="text-3xl font-extrabold md:text-4xl">
           <T id="benef.title1">SOBRE O </T><span className="slime-neon"><T id="benef.title2">CURSO</T></span>
@@ -579,48 +594,48 @@ function Beneficios() {
 
 
 function GameHouse() {
-  const tiles = [
-    { label: "NOSSA ESTRUTURA", sub: "Espaço, equipamentos e conforto" },
-    { label: "HORA DE JOGAR", sub: "Jogos e experiências para compartilhar" },
-    { label: "MOMENTOS DA COMUNIDADE", sub: "Diversão entre amigos" },
+  const photos = [
+    { title: "ESTRUTURA", note: "Nosso espaço e equipamentos" },
+    { title: "JOGOS", note: "Diversão para todos os estilos" },
+    { title: "COMUNIDADE", note: "Momentos compartilhados" },
   ];
   return (
-    <section id="gamehouse" className="sc01-gamehouse bg-[#082b18] py-20 text-white md:py-28">
+    <section id="gamehouse" className="sc01-gamehouse py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
-        <Reveal className="mb-12 grid gap-7 md:grid-cols-[1fr_.8fr] md:items-end">
+        <Reveal className="mb-10 grid gap-6 md:grid-cols-[1fr_.8fr] md:items-end">
           <div>
-            <span className="inline-flex rounded-full bg-[#2fbd60] px-4 py-2 text-[10px] font-black tracking-widest text-[#082b18]">UM ESPAÇO PARA SE DIVERTIR</span>
-            <h2 className="mt-6 text-4xl font-extrabold leading-[.95] md:text-6xl">CONHEÇA A <span className="text-[#56df83]">GAME HOUSE.</span></h2>
+            <span className="sc01-section-tag">ALÉM DA SALA DE AULA</span>
+            <h2 className="mt-5 text-4xl font-bold md:text-6xl">GAME <span>HOUSE</span></h2>
           </div>
           <p className="max-w-xl text-sm leading-7 text-white/65">
-            A Game House é o espaço de diversão da Slime Code: um lugar para jogar, reunir os amigos e viver experiências fora da sala de aula. Um complemento ao nosso universo de tecnologia e criatividade.
+            A Game House é o espaço de diversão da Slime Code: um lugar para jogar, encontrar amigos e compartilhar experiências. Uma extensão do nosso universo, com foco em jogar e se divertir.
           </p>
         </Reveal>
-        <div className="grid gap-4 md:grid-cols-[1.2fr_.8fr]">
+        <div className="grid gap-4 md:grid-cols-[1.3fr_.7fr]">
           <Reveal>
-            <div className="sc01-gamehouse-main relative flex min-h-[330px] items-end overflow-hidden rounded-3xl border border-[#2fbd60]/40 p-7 md:min-h-[430px]">
-              <div className="absolute inset-0 opacity-80" style={{background:"radial-gradient(circle at 75% 25%,rgba(47,189,96,.42),transparent 38%),linear-gradient(135deg,#102d1c,#050b07)"}} />
-              <div className="absolute inset-0 opacity-20" style={{backgroundImage:"linear-gradient(rgba(47,189,96,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(47,189,96,.28) 1px,transparent 1px)",backgroundSize:"34px 34px"}} />
-              <div className="relative z-10">
-                <p className="text-[10px] font-bold tracking-[.2em] text-[#56df83]">GAME HOUSE · SLIME CODE</p>
-                <h3 className="mt-3 text-3xl font-extrabold md:text-5xl">JOGUE. CONECTE.<br/>VIVA A EXPERIÊNCIA.</h3>
-                <p className="mt-3 max-w-md text-sm text-white/60">As fotografias reais da nossa estrutura entram aqui.</p>
+            <div className="sc01-gamehouse-feature">
+              <div>
+                <span className="sc01-photo-label">FOTO PRINCIPAL</span>
+                <h3>UM ESPAÇO<br/>PARA JOGAR.</h3>
+                <p>Fotografia da estrutura principal da Game House</p>
               </div>
-              <span className="absolute right-6 top-6 rounded-full border border-white/20 bg-black/25 px-3 py-2 text-[9px] font-bold tracking-widest text-white/70">FOTO PRINCIPAL</span>
             </div>
           </Reveal>
           <div className="grid gap-4 sm:grid-cols-3 md:grid-cols-1">
-            {tiles.map((tile, i) => (
-              <Reveal key={tile.label} delay={i * .08}>
-                <div className="flex min-h-[125px] items-center gap-5 rounded-3xl border border-white/10 bg-white/[.05] p-5">
-                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#2fbd60] text-[#082b18]">
-                    {i === 0 ? <Monitor className="h-7 w-7" /> : i === 1 ? <Gamepad2 className="h-7 w-7" /> : <Users className="h-7 w-7" />}
-                  </div>
-                  <div><h3 className="text-lg font-bold">{tile.label}</h3><p className="mt-1 text-xs text-white/55">{tile.sub}</p></div>
+            {photos.map((photo, i) => (
+              <Reveal key={photo.title} delay={i * .06}>
+                <div className="sc01-gamehouse-small">
+                  <span className="sc01-photo-label">FOTO 0{i + 1}</span>
+                  <div><strong>{photo.title}</strong><small>{photo.note}</small></div>
                 </div>
               </Reveal>
             ))}
           </div>
+        </div>
+        <div className="mt-7 flex flex-wrap gap-x-8 gap-y-3 text-xs font-semibold text-white/60">
+          <span><Gamepad2 className="mr-2 inline h-4 w-4 text-[#48d47a]"/> JOGOS E EXPERIÊNCIAS</span>
+          <span><Users className="mr-2 inline h-4 w-4 text-[#48d47a]"/> DIVERSÃO COM AMIGOS</span>
+          <span><ShoppingBag className="mr-2 inline h-4 w-4 text-[#48d47a]"/> ACESSO POR HORA</span>
         </div>
       </div>
     </section>
@@ -631,7 +646,7 @@ function Contato() {
   const [sent, setSent] = useState(false);
 
   return (
-    <section id="contato" className="sc01-contact mx-auto max-w-3xl px-4 py-20 md:px-8">
+    <section id="contato" className="sc01-section sc01-contato mx-auto max-w-3xl px-4 py-20 md:px-8">
       <Reveal className="mb-10 text-center">
         <h2 className="text-3xl font-extrabold md:text-4xl">
           <T id="contato.title1">FALE </T><span className="slime-neon"><T id="contato.title2">CONOSCO</T></span>
@@ -724,7 +739,7 @@ function Blog() {
   };
 
   return (
-    <section id="blog" className="sc01-light mx-auto max-w-7xl px-4 py-20 md:px-8">
+    <section id="blog" className="sc01-section sc01-blog mx-auto max-w-7xl px-4 py-20 md:px-8">
       <Reveal className="mb-10 text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-[#2fbd60]/50 px-4 py-1.5 text-xs font-semibold slime-neon">
           <Newspaper className="h-4 w-4" /> <T id="blog.badge">BLOG SLIME CODE</T>
@@ -860,7 +875,7 @@ function Blog() {
 
 function Footer() {
   return (
-    <footer className="sc01-footer border-t border-[#2fbd60]/20 bg-black/80">
+    <footer className="sc01-footer border-t border-[#2fbd60]/20 bg-black">
 
       {/* Newsletter */}
       <div className="border-b border-[#2fbd60]/20">
@@ -964,49 +979,81 @@ function Footer() {
 
 export default function Landing() {
   return (
-    <div className="sc01 slime-scanlines slime-font min-h-screen text-white">
-
+    <div className="sc01 slime-font min-h-screen text-white">
+      
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@400;500;600;700&display=swap');
-        .sc01 { --sc-green:#2fbd60; --sc-deep:#082b18; background:#f5f8f4; color:#101810; font-family:'Inter',sans-serif; }
-        .sc01 h1,.sc01 h2,.sc01 h3,.sc01 h4,.sc01 .eyebrow { font-family:'Oswald','Arial Narrow',sans-serif; letter-spacing:-.025em; }
-        .sc01 .slime-neon { color:#188c45 !important; }
-        .sc01-header { background:rgba(7,18,11,.96) !important; border-color:rgba(47,189,96,.3) !important; color:#fff; }
-        .sc01-header a,.sc01-header button { transition:color .2s; }
-        .sc01-header .slime-neon { color:#45d77a !important; }
-        .sc01-header .bg-\\[\\#2fbd60\\] { background:#2fbd60 !important; }
-        .sc01-hero { background:#0b1710; color:white; }
-        .sc01-hero h1 { font-family:'Oswald','Arial Narrow',sans-serif; font-weight:700; letter-spacing:-.04em; line-height:.94; }
-        .sc01-hero .slime-neon { color:#45d77a !important; }
-        .sc01-marquee { background:#2fbd60 !important; border-color:#2fbd60 !important; padding-top:18px; padding-bottom:18px; }
-        .sc01-marquee .slime-outline-text { color:#082b18 !important; -webkit-text-stroke:0; }
-        .sc01-light { background:#f7faf6; color:#101810; }
-        .sc01-light .text-white { color:#101810 !important; }
-        .sc01-light .text-white\\/85,.sc01-light .text-white\\/80 { color:#26382b !important; }
-        .sc01-light .text-white\\/70,.sc01-light .text-white\\/60 { color:#59675d !important; }
-        .sc01-light .text-white\\/50,.sc01-light .text-white\\/40 { color:#718077 !important; }
-        .sc01-light .slime-card { background:#edf5ef !important; color:#101810 !important; border:1px solid #dce9de !important; box-shadow:0 12px 30px rgba(7,53,30,.06); }
-        .sc01-light .slime-card .text-white { color:#101810 !important; }
-        .sc01-light .slime-card .text-white\\/70,.sc01-light .slime-card .text-white\\/60 { color:#59675d !important; }
-        .sc01-light .slime-card .slime-neon { color:#168b43 !important; }
-        .sc01-light .rounded-3xl { border-radius:22px; }
-        .sc01-course-card { padding-top:34px !important; }
-        .sc01-course-mascot { background:#0b321b; box-shadow:0 8px 25px rgba(4,40,18,.2); }
-        .sc01-course-card h3 { padding-right:76px; }
-        .sc01-benefits { background:#e9f2eb; color:#111a13; }
-        .sc01-benefits .slime-card { background:#fff !important; border:1px solid #d8e7dc !important; color:#111a13 !important; box-shadow:0 12px 30px rgba(7,53,30,.07); }
-        .sc01-benefits .text-white\\/70 { color:#59675d !important; }
-        .sc01-light .slime-input,.sc01-contact .slime-input { background:#fff !important; color:#132018 !important; border:1px solid #c9ddcf !important; }
-        .sc01-light input::placeholder,.sc01-contact input::placeholder,.sc01-contact textarea::placeholder { color:#7b887e !important; }
-        .sc01-contact { background:#082b18; color:white; }
-        .sc01-contact .slime-card { background:#edf5ef !important; border:1px solid #dce9de !important; }
-        .sc01-contact .text-white\\/70 { color:#59675d !important; }
-        .sc01-contact h2 { color:#fff; }
-        .sc01-footer { background:#07140c !important; border-color:rgba(47,189,96,.24) !important; }
-        .sc01-gamehouse { background:#082b18; }
-        .sc01-gamehouse h2,.sc01-gamehouse h3 { font-family:'Oswald','Arial Narrow',sans-serif; }
-        .sc01-gamehouse-main { background:#0b1c11; }
-        @media (max-width:640px) { .sc01-course-mascot { width:68px;height:68px; } .sc01-course-card h3 { padding-right:60px; } }
+        .sc01 { background:#050705; color:#f4f6f4; font-family:'Inter',Arial,sans-serif; }
+        .sc01 h1,.sc01 h2,.sc01 h3,.sc01 h4 { font-family:'Oswald','Arial Narrow',Impact,sans-serif; font-weight:600; letter-spacing:-.025em; }
+        .sc01 .slime-neon { color:#45d879 !important; }
+        .sc01-header { background:#050705 !important; border-color:#244b30 !important; color:#fff; }
+        .sc01-header .slime-neon { color:#45d879 !important; }
+        .sc01-header a,.sc01-header button { transition:color .18s ease; }
+        .sc01-header a:hover { color:#45d879 !important; }
+        .sc01 .slime-glow-btn { box-shadow:none !important; border-radius:7px !important; transition:background .18s,color .18s,transform .18s; }
+        .sc01 .slime-glow-btn:hover { box-shadow:none !important; transform:translateY(-2px); }
+        .sc01-hero { background:#050705; color:#f4f6f4; }
+        .sc01-hero h1 { font-size:clamp(3.1rem,6.2vw,5.8rem); line-height:.98; }
+        .sc01-hero .slime-neon { color:#45d879 !important; }
+        .sc01 .sc01-video-wrap { padding-bottom:46px; }
+        .sc01 .sc01-video-wrap > div > .absolute { display:none !important; }
+        .sc01 .sc01-video-wrap > div > div.relative { border:1px solid #367448 !important; border-radius:9px !important; }
+        .sc01 .sc01-video-wrap img { border-radius:0 !important; }
+        .sc01-avatar-stamp { position:absolute; right:18px; bottom:0; z-index:12; display:flex; align-items:center; gap:11px; padding:8px 15px 8px 8px; background:#0b130d; border:1px solid #367448; border-radius:8px; }
+        .sc01-avatar-frame { width:86px; height:102px; overflow:hidden; border:3px solid #2fbd60; border-radius:50% / 44%; background:#123a20; flex:none; }
+        .sc01-avatar-frame img { display:block; width:100%; height:100%; object-fit:cover; object-position:center top; }
+        .sc01-avatar-stamp figcaption { display:flex; flex-direction:column; gap:5px; }
+        .sc01-avatar-stamp strong { color:#f4f6f4; font:700 10px 'Oswald',sans-serif; letter-spacing:.12em; }
+        .sc01-avatar-stamp span { color:#58d985; font:700 8px 'Inter',sans-serif; letter-spacing:.1em; white-space:nowrap; }
+        .sc01-marquee { background:#2fbd60 !important; color:#06160b; border-color:#2fbd60 !important; }
+        .sc01-marquee .slime-outline-text { color:#06160b !important; -webkit-text-stroke:0 !important; }
+        .sc01-section { background:#080b08; color:#f4f6f4; }
+        .sc01-section > div > .mb-12 h2,.sc01-section > .mb-12 h2 { color:#f4f6f4; }
+        .sc01-section .text-white\/70 { color:#b8c1ba !important; }
+        .sc01-section .text-white\/60 { color:#aab5ac !important; }
+        .sc01-section .text-white\/50 { color:#87948a !important; }
+        .sc01 .slime-card { background:#0d140f !important; border:1px solid #284b31 !important; border-radius:10px !important; color:#f4f6f4; box-shadow:none !important; }
+        .sc01 .slime-card:hover { border-color:#45d879 !important; box-shadow:none !important; transform:translateY(-2px); }
+        .sc01 .slime-card .text-white\/70 { color:#b8c1ba !important; }
+        .sc01 .slime-card .text-white\/60 { color:#aab5ac !important; }
+        .sc01 .slime-card .text-white\/50 { color:#87948a !important; }
+        .sc01 .slime-card h3 { color:#fff; }
+        .sc01-course-card { padding-top:34px !important; min-height:100%; }
+        .sc01-course-mascot { position:absolute; right:22px; top:18px; width:100px; height:100px; overflow:hidden; border:4px solid #2fbd60; border-radius:50%; background:#0c2715; }
+        .sc01-course-mascot img { width:100%; height:100%; object-fit:cover; }
+        .sc01-course-card h3 { padding-right:92px; }
+        .sc01-beneficios { background:#0b2414; }
+        .sc01-beneficios .slime-card { background:#07100a !important; border-color:#367448 !important; }
+        .sc01-modulos .slime-card { background:#0d140f !important; }
+        .sc01-contact { background:#050705; }
+        .sc01-contact .slime-card { background:#0d140f !important; border-color:#367448 !important; }
+        .sc01-contact .slime-input { background:#080d09 !important; color:#fff !important; border:1px solid #365b40 !important; border-radius:6px !important; }
+        .sc01-contact input::placeholder,.sc01-contact textarea::placeholder { color:#7e8b81 !important; }
+        .sc01-contact .slime-input:focus { border-color:#45d879 !important; box-shadow:none !important; }
+        .sc01-blog .slime-card { background:#0d140f !important; }
+        .sc01-blog .slime-card h3 { color:#fff !important; }
+        .sc01-blog .slime-card img { border-bottom:1px solid #284b31; }
+        .sc01-footer { background:#050705 !important; border-color:#244b30 !important; }
+        .sc01-footer input { background:#0d140f !important; border:1px solid #365b40 !important; color:#fff !important; }
+        .sc01-gamehouse { background:#0b2414; color:#fff; }
+        .sc01-gamehouse h2 span { color:#45d879; }
+        .sc01-section-tag { display:inline-block; padding:7px 13px; background:#2fbd60; color:#07170b; border-radius:4px; font:800 9px 'Inter',sans-serif; letter-spacing:.13em; }
+        .sc01-gamehouse-feature,.sc01-gamehouse-small { position:relative; display:flex; min-height:180px; align-items:flex-end; border:1px solid #376347; background:#0a120c; padding:24px; }
+        .sc01-gamehouse-feature { min-height:360px; }
+        .sc01-gamehouse-feature h3 { margin-top:12px; font-size:clamp(2.2rem,4.5vw,4rem); line-height:.95; }
+        .sc01-gamehouse-feature p { margin-top:10px; font-size:11px; color:#9caaa0; }
+        .sc01-photo-label { position:absolute; top:14px; left:16px; padding:5px 8px; border:1px solid #447451; color:#63d98a; font:700 8px 'Inter',sans-serif; letter-spacing:.1em; }
+        .sc01-gamehouse-small { min-height:105px; align-items:center; }
+        .sc01-gamehouse-small div { display:flex; flex-direction:column; gap:5px; }
+        .sc01-gamehouse-small strong { font:600 18px 'Oswald',sans-serif; }
+        .sc01-gamehouse-small small { color:#99a99d; font-size:10px; }
+        @media(max-width:640px) {
+          .sc01-avatar-stamp { right:8px; }
+          .sc01-avatar-frame { width:68px; height:82px; }
+          .sc01-course-mascot { width:72px; height:72px; right:14px; }
+          .sc01-course-card h3 { padding-right:64px; }
+          .sc01-gamehouse-feature { min-height:270px; }
+        }
       `}</style>
       <Header />
       <Hero />
