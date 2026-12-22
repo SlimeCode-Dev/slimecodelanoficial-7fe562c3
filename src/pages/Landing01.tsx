@@ -998,7 +998,7 @@ export default function Landing() {
         .sc01-benefits .text-white\\/70 { color:#59675d !important; }
         .sc01-light .slime-input,.sc01-contact .slime-input { background:#fff !important; color:#132018 !important; border:1px solid #c9ddcf !important; }
         .sc01-light input::placeholder,.sc01-contact input::placeholder,.sc01-contact textarea::placeholder { color:#7b887e !important; }
-        .sc01-contact { color:white; }
+        .sc01-contact { background:#082b18; color:white; }
         .sc01-contact .slime-card { background:#edf5ef !important; border:1px solid #dce9de !important; }
         .sc01-contact .text-white\\/70 { color:#59675d !important; }
         .sc01-contact h2 { color:#fff; }
