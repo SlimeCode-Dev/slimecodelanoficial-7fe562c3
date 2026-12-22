@@ -24,7 +24,7 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [showAdminSetup, setShowAdminSetup] = useState(false);
   const [setupName, setSetupName] = useState('');
-  const [setupEmail, setSetupEmail] = useState('admslimecode@gmail.com');
+  const [setupEmail, setSetupEmail] = useState('admslimecode@proton.me');
   const [setupPassword, setSetupPassword] = useState('');
   const [setupSecret, setSetupSecret] = useState('');
   const [setupError, setSetupError] = useState('');

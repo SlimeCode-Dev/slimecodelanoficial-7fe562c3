@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
-import { isSchoolAdminEmail } from '../_shared/school-admin-email.ts';
+import { isSchoolAdminEmail, schoolSetupValidationMessage } from '../_shared/school-admin-email.ts';
 import { schoolCredentialProvided, SCHOOL_EMAIL_CONFIRMED } from '../_shared/school-credentials.ts';
 
 const json = (data: Record<string, unknown>, status = 200) =>
@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
 
     const parsed = schema.safeParse(await req.json());
     if (!parsed.success) {
-      return json({ error: 'Informe nome, e-mail, senha e a chave de configuração.' }, 400);
+      return json({ error: schoolSetupValidationMessage(parsed.error.issues) }, 400);
     }
     if (!constantTimeEqual(parsed.data.bootstrapSecret, configuredSecret)) {
       return json({ error: 'Chave de configuração inválida.' }, 401);
