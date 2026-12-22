@@ -12,6 +12,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 // Pages
 import Login from "./pages/Login";
 import Landing from "./pages/Landing";
+import PaginaTeste from "./pages/PaginaTeste";
 import Loja from "./pages/Loja";
 import CursoDesenvolvimentoJogos from "./pages/CursoDesenvolvimentoJogos";
 import CursoDesignGrafico from "./pages/CursoDesignGrafico";
@@ -80,6 +81,7 @@ function AppRoutes() {
     <Routes>
       {/* Landing Page */}
       <Route path="/" element={<Landing />} />
+      <Route path="/pagina-teste" element={<PaginaTeste />} />
 
       {/* Store */}
       <Route path="/loja" element={<Loja />} />
