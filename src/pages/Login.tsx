@@ -11,10 +11,6 @@ import { supabase } from '@/integrations/supabase/client';
 const demoAccessEnabled = import.meta.env.VITE_ENABLE_ACADEMY_DEMO_ACCESS !== 'false';
 
 const demoCredentials = [
-  { role: 'Admin Slime Code', email: 'admslimecode@gmail.com', password: 'slimecode@789' },
-  { role: 'Admin', email: 'admin@codeschool.com', password: 'admin123' },
-  { role: 'Professor', email: 'maria@codeschool.com', password: 'prof123' },
-  { role: 'Aluno', email: 'ana@codeschool.com', password: 'aluno123' },
   { role: 'Vendedor', email: 'vendas@code.com', password: 'vendas123' },
 ];
 
@@ -220,7 +216,7 @@ export default function Login() {
           <div className="mt-5 rounded-xl border border-dashed border-border bg-muted/20 p-4">
             <div className="mb-3">
               <p className="text-sm font-semibold text-foreground">Acesso rápido para testes</p>
-              <p className="text-xs text-muted-foreground">Preenche os campos com uma das contas de demonstração já existentes.</p>
+              <p className="text-xs text-muted-foreground">O acesso do vendedor permanece igual. A escola exige uma conta real cadastrada.</p>
             </div>
             <div className="grid grid-cols-1 gap-2">
               {demoCredentials.map((credential) => (
@@ -242,7 +238,7 @@ export default function Login() {
               ))}
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Disponível somente no ambiente de desenvolvimento. Não aparece na versão publicada.
+              Para entrar na escola, use suas credenciais reais ou configure o primeiro administrador abaixo.
             </p>
           </div>
         )}

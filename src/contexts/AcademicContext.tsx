@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { LMSContext, useLMS, LMSContextType } from './LMSContext';
 import { User, UserRole, LMSData, Payment, Turma, Material, StudentSubmission, Announcement, AttendanceRecord, MaterialProgress } from '@/types/lms';
 import { isAcademicRole } from '@/lib/academic';
+import { invokeAcademicFunction as invoke, resolveAcademicUser } from '@/lib/academic-session';
 
 const optional = (value: string | undefined) => value || null;
 const userFromRow = (p: any, role: UserRole): User => ({ id: p.id, name: p.name, email: p.email || '', password: '', role, cpf: p.cpf || undefined, phone: p.phone || undefined, address: p.address || undefined, turmaId: p.turma_id || undefined, turmaIds: p.turma_ids || [], createdAt: p.created_at, enrollmentDate: p.enrollment_date || undefined, courseStartDate: p.course_start_date || undefined, courseEndDate: p.course_end_date || undefined });
@@ -20,16 +21,6 @@ async function rows(table: any) {
     result.push(...data); offset += data.length;
   }
 }
-async function invoke(name: string, body: object) {
-  const { data, error } = await supabase.functions.invoke(name, { body });
-  if (error) {
-    const detail = await (error as any).context?.json?.().catch(() => null);
-    throw new Error(detail?.error || 'Não foi possível salvar. Verifique seu acesso e tente novamente.');
-  }
-  if (data?.error) throw new Error(data.error);
-  return data;
-}
-
 export function AcademicProvider({ children }: { children: ReactNode }) {
   const legacy = useLMS();
   const location = useLocation();
@@ -83,14 +74,8 @@ export function AcademicProvider({ children }: { children: ReactNode }) {
       materialProgress: progress.map(p => ({ id:p.id, studentId:p.student_id, materialId:p.material_id, completedAt:p.completed_at })),
     } as Pick<LMSData,'users'|'turmas'|'payments'|'materials'|'submissions'|'announcements'|'attendanceRecords'|'materialProgress'>;
   }});
-  const demoAccessEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_ACADEMY_DEMO_ACCESS === 'true';
-  const demoUser = demoAccessEnabled && !authUser && legacy.currentUser && isAcademicRole(legacy.currentUser.role)
-    ? legacy.currentUser
-    : null;
-  const d = demoUser
-    ? legacy
-    : school.data || { users: [], turmas: [], payments: [], materials: [], submissions: [], announcements: [], attendanceRecords: [], materialProgress: [] };
-  const currentUser = d.users.find(u => u.id === authUser) || demoUser || (legacy.currentUser?.role === 'vendedor' ? legacy.currentUser : null);
+  const d = school.data || { users: [], turmas: [], payments: [], materials: [], submissions: [], announcements: [], attendanceRecords: [], materialProgress: [] };
+  const currentUser = resolveAcademicUser(d.users, authUser, legacy.currentUser);
   const refresh = () => client.invalidateQueries({ queryKey: ['academic'] });
   const save = async (request: PromiseLike<any>) => {
     const { error } = await request;
@@ -122,25 +107,6 @@ export function AcademicProvider({ children }: { children: ReactNode }) {
       return { ...await legacy.loginByCredentials(normalizedEmail, password), role: 'vendedor' };
     }
 
-    // The seeded local accounts are available only in Vite development mode
-    // when the explicit demo flag is enabled. Production always uses Supabase Auth.
-    if (demoAccessEnabled) {
-      const demoAccount = legacy.users.find(
-        u => isAcademicRole(u.role)
-          && u.email.toLowerCase() === normalizedEmail
-          && u.password === password
-      );
-      if (demoAccount) {
-        // Do not leave a previous real Supabase session active while using a
-        // local demo identity.
-        await supabase.auth.signOut();
-        setAuthUser(null);
-        client.removeQueries({ queryKey: ['academic'] });
-        const result = await legacy.loginByCredentials(normalizedEmail, password);
-        return { ...result, role: result.success ? demoAccount.role : undefined };
-      }
-    }
-
     const { data, error } = await supabase.auth.signInWithPassword({
       email: normalizedEmail,
       password,
@@ -148,7 +114,7 @@ export function AcademicProvider({ children }: { children: ReactNode }) {
     if (error || !data.user) {
       return {
         success: false,
-        error: 'E-mail ou senha inválidos. Use uma conta cadastrada no Academy.',
+        error: 'Não foi possível entrar. Verifique o e-mail, a senha e a confirmação do e-mail. Use uma conta real da escola; para o primeiro administrador, clique em “Configurar admin”.',
       };
     }
 
