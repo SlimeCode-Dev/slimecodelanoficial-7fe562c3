@@ -86,12 +86,12 @@ export default function Login() {
       setSetupError('Informe o nome do administrador.');
       return;
     }
-    if (setupPassword.length < 12) {
-      setSetupError('A senha do administrador deve ter pelo menos 12 caracteres.');
+    if (!setupPassword) {
+      setSetupError('Informe a senha do administrador.');
       return;
     }
-    if (setupSecret.length < 32) {
-      setSetupError('A chave de configuração precisa ter pelo menos 32 caracteres.');
+    if (!setupSecret) {
+      setSetupError('Informe a chave de configuração salva.');
       return;
     }
 
@@ -112,7 +112,7 @@ export default function Login() {
       }
       if (data?.error) throw new Error(data.error);
 
-      setError(data.message || 'Administrador criado. Confirme o e-mail antes de entrar.');
+      setError(data.message || 'Administrador criado. Entre com seu e-mail e senha.');
       setShowAdminSetup(false);
       setEmail(setupEmail.trim());
       setPassword('');
@@ -247,7 +247,7 @@ export default function Login() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <p className="text-sm font-medium text-foreground">Primeiro acesso administrativo</p>
-              <p className="text-sm text-muted-foreground">Use esta opção somente depois de configurar a chave secreta no servidor.</p>
+              <p className="text-sm text-muted-foreground">Use a chave que você salvou. Não é necessário confirmar o e-mail.</p>
             </div>
             <Button type="button" size="sm" variant="outline" onClick={() => { setShowAdminSetup(value => !value); setSetupError(''); }}>
               {showAdminSetup ? 'Fechar' : 'Configurar admin'}
@@ -270,12 +270,12 @@ export default function Login() {
                 <Input id="setup-email" type="email" value={setupEmail} onChange={e => setSetupEmail(e.target.value)} autoComplete="email" required />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="setup-password">Senha (mínimo 12 caracteres)</Label>
-                <Input id="setup-password" type="password" value={setupPassword} onChange={e => setSetupPassword(e.target.value)} autoComplete="new-password" minLength={12} required />
+                <Label htmlFor="setup-password">Senha</Label>
+                <Input id="setup-password" type="password" value={setupPassword} onChange={e => setSetupPassword(e.target.value)} autoComplete="new-password" required />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="setup-secret">Chave secreta de configuração</Label>
-                <Input id="setup-secret" type="password" value={setupSecret} onChange={e => setSetupSecret(e.target.value)} autoComplete="off" minLength={32} required />
+                <Input id="setup-secret" type="password" value={setupSecret} onChange={e => setSetupSecret(e.target.value)} autoComplete="off" required />
               </div>
               <Button type="submit" className="w-full" disabled={isSetupLoading}>
                 {isSetupLoading ? 'Configurando...' : 'Criar primeiro administrador'}

@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
-const schema=z.object({userId:z.string().uuid(),name:z.string().trim().min(1).optional(),email:z.string().email().optional(),password:z.union([z.string().min(6),z.literal('')]).optional(),role:z.enum(['admin','professor','aluno']).optional(),cpf:z.string().optional(),turmaId:z.union([z.string().uuid(),z.literal('')]).optional(),turmaIds:z.array(z.string().uuid()).optional(),courseStartDate:z.string().optional(),courseEndDate:z.string().optional()});
+const schema=z.object({userId:z.string().uuid(),name:z.string().trim().min(1).optional(),email:z.string().email().optional(),password:z.string().optional(),role:z.enum(['admin','professor','aluno']).optional(),cpf:z.string().optional(),turmaId:z.union([z.string().uuid(),z.literal('')]).optional(),turmaIds:z.array(z.string().uuid()).optional(),courseStartDate:z.string().optional(),courseEndDate:z.string().optional()});
 const json=(data:object,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
 Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});
@@ -10,7 +10,7 @@ Deno.serve(async req=>{
   const caller=createClient(url,Deno.env.get('SUPABASE_PUBLISHABLE_KEY')??Deno.env.get('SUPABASE_ANON_KEY')!,{global:{headers:{Authorization:req.headers.get('Authorization')||''}}});
   const {data,error}=await caller.auth.getUser();if(error||!data.user)return json({error:'Faça login novamente.'},401);
   const {data:adminRole}=await caller.rpc('is_admin',{_user_id:data.user.id});if(!adminRole)return json({error:'Somente administradores podem alterar usuários.'},403);
-  const parsed=schema.safeParse(await req.json());if(!parsed.success)return json({error:'Verifique os dados. A senha deve ter pelo menos 6 caracteres.'},400);
+  const parsed=schema.safeParse(await req.json());if(!parsed.success)return json({error:'Verifique os dados do cadastro.'},400);
   const u=parsed.data;
   const admin=createClient(url,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}});
   const {data:targetRoles}=await admin.from('user_roles').select('role').eq('user_id',u.userId);

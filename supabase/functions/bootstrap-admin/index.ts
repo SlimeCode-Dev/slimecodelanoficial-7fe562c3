@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 import { isSchoolAdminEmail } from '../_shared/school-admin-email.ts';
+import { schoolCredentialProvided, SCHOOL_EMAIL_CONFIRMED } from '../_shared/school-credentials.ts';
 
 const json = (data: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -21,8 +22,8 @@ function constantTimeEqual(left: string, right: string): boolean {
 const schema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(254).refine(isSchoolAdminEmail, 'Use o e-mail confirmado do administrador.'),
-  password: z.string().min(12).max(128),
-  bootstrapSecret: z.string().min(32).max(256),
+  password: z.string().refine(schoolCredentialProvided),
+  bootstrapSecret: z.string().refine(schoolCredentialProvided),
 }).strict();
 
 Deno.serve(async (req) => {
@@ -31,13 +32,13 @@ Deno.serve(async (req) => {
 
   try {
     const configuredSecret = Deno.env.get('ACADEMY_BOOTSTRAP_SECRET') ?? '';
-    if (configuredSecret.length < 32) {
+    if (!schoolCredentialProvided(configuredSecret)) {
       return json({ error: 'A configuração inicial do administrador ainda não foi habilitada pelo responsável técnico.' }, 503);
     }
 
     const parsed = schema.safeParse(await req.json());
     if (!parsed.success) {
-      return json({ error: 'Informe nome, e-mail, senha com no mínimo 12 caracteres e a chave de configuração.' }, 400);
+      return json({ error: 'Informe nome, e-mail, senha e a chave de configuração.' }, 400);
     }
     if (!constantTimeEqual(parsed.data.bootstrapSecret, configuredSecret)) {
       return json({ error: 'Chave de configuração inválida.' }, 401);
@@ -68,7 +69,7 @@ Deno.serve(async (req) => {
     const { data: created, error: createError } = await admin.auth.admin.createUser({
       email,
       password: parsed.data.password,
-      email_confirm: false,
+      email_confirm: SCHOOL_EMAIL_CONFIRMED,
       user_metadata: { name: parsed.data.name },
     });
 
@@ -98,10 +99,7 @@ Deno.serve(async (req) => {
       return json({ error: 'A conta não pôde receber o papel de administrador. Nenhuma conta parcial foi mantida.' }, 500);
     }
 
-    const { error: confirmationError } = await admin.auth.resend({ type: 'signup', email });
-    return json({ ok: true, message: confirmationError
-      ? 'Administrador criado, mas o envio da confirmação falhou. Confirme o e-mail na gestão de usuários antes de entrar.'
-      : 'Administrador criado. Abra a mensagem de confirmação enviada ao seu e-mail antes de entrar no Academy.' });
+    return json({ ok: true, message: 'Administrador criado. Entre com seu e-mail e senha.' });
   } catch {
     return json({ error: 'Não foi possível concluir a configuração inicial.' }, 500);
   }

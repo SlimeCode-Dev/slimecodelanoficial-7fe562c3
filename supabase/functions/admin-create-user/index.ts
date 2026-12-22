@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
+import { creationPasswordAllowed, SCHOOL_EMAIL_CONFIRMED } from '../_shared/school-credentials.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -20,9 +21,9 @@ Deno.serve(async (req) => {
     if (userErr || !userData.user) {
       return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
-    const schema = z.object({ email:z.string().trim().email(), password:z.string().min(6), name:z.string().trim().min(1), role:z.enum(['admin','professor','aluno','vendedor','cliente']), cpf:z.string().optional(), phone:z.string().optional(), address:z.string().optional(), turmaId:z.union([z.string().uuid(),z.literal('')]).optional(), turmaIds:z.array(z.string().uuid()).optional(), enrollmentDate:z.string().optional(), courseStartDate:z.string().optional(), courseEndDate:z.string().optional() });
+    const schema = z.object({ email:z.string().trim().email(), password:z.string(), name:z.string().trim().min(1), role:z.enum(['admin','professor','aluno','vendedor','cliente']), cpf:z.string().optional(), phone:z.string().optional(), address:z.string().optional(), turmaId:z.union([z.string().uuid(),z.literal('')]).optional(), turmaIds:z.array(z.string().uuid()).optional(), enrollmentDate:z.string().optional(), courseStartDate:z.string().optional(), courseEndDate:z.string().optional() }).refine(body => creationPasswordAllowed(body.password, body.role));
     const parsed = schema.safeParse(await req.json());
-    if (!parsed.success) return new Response(JSON.stringify({error:'Verifique o e-mail, a senha (mínimo 6 caracteres) e os dados do cadastro.'}), {status:400,headers:{...corsHeaders,'Content-Type':'application/json'}});
+    if (!parsed.success) return new Response(JSON.stringify({error:'Verifique o e-mail, a senha e os dados do cadastro.'}), {status:400,headers:{...corsHeaders,'Content-Type':'application/json'}});
     const body = parsed.data;
     const { email, password, name, role, cpf, phone, address, turmaId, turmaIds, enrollmentDate, courseStartDate, courseEndDate } = body;
     if (!email || !password || !name || !role || !ROLES.includes(role)) {
@@ -48,7 +49,7 @@ Deno.serve(async (req) => {
 
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE, {auth:{persistSession:false,autoRefreshToken:false}});
     const { data: created, error: createErr } = await admin.auth.admin.createUser({
-      email, password, email_confirm: true, user_metadata: { name },
+      email, password, email_confirm: SCHOOL_EMAIL_CONFIRMED, user_metadata: { name },
     });
     if (createErr) {
       return new Response(JSON.stringify({ error: createErr.message }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
