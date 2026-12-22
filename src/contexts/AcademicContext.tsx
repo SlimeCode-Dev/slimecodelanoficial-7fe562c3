@@ -119,7 +119,7 @@ export function AcademicProvider({ children }: { children: ReactNode }) {
       u => u.role === 'vendedor' && u.email.toLowerCase() === normalizedEmail
     );
     if (seller) {
-      return { ...legacy.loginByCredentials(normalizedEmail, password), role: 'vendedor' };
+      return { ...await legacy.loginByCredentials(normalizedEmail, password), role: 'vendedor' };
     }
 
     // The seeded local accounts are available only in Vite development mode
@@ -136,7 +136,7 @@ export function AcademicProvider({ children }: { children: ReactNode }) {
         await supabase.auth.signOut();
         setAuthUser(null);
         client.removeQueries({ queryKey: ['academic'] });
-        const result = legacy.loginByCredentials(normalizedEmail, password);
+        const result = await legacy.loginByCredentials(normalizedEmail, password);
         return { ...result, role: result.success ? demoAccount.role : undefined };
       }
     }

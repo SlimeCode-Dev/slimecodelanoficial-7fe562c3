@@ -28,7 +28,7 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [showAdminSetup, setShowAdminSetup] = useState(false);
   const [setupName, setSetupName] = useState('');
-  const [setupEmail, setSetupEmail] = useState('');
+  const [setupEmail, setSetupEmail] = useState('admslimecode@gmail.com');
   const [setupPassword, setSetupPassword] = useState('');
   const [setupSecret, setSetupSecret] = useState('');
   const [setupError, setSetupError] = useState('');
@@ -116,20 +116,12 @@ export default function Login() {
       }
       if (data?.error) throw new Error(data.error);
 
-      const loginResult = await loginByCredentials(setupEmail.trim(), setupPassword) as {
-        success: boolean;
-        error?: string;
-        role?: string;
-      };
-      if (!loginResult.success || loginResult.role !== 'admin') {
-        setSetupError('Administrador criado. Volte ao login e entre com o e-mail e a senha cadastrados.');
-        setShowAdminSetup(false);
-        setEmail(setupEmail.trim());
-        setPassword('');
-        return;
-      }
-
-      navigate('/admin', { replace: true });
+      setError(data.message || 'Administrador criado. Confirme o e-mail antes de entrar.');
+      setShowAdminSetup(false);
+      setEmail(setupEmail.trim());
+      setPassword('');
+      setSetupPassword('');
+      setSetupSecret('');
     } catch (err) {
       setSetupError(err instanceof Error ? err.message : 'Não foi possível concluir a configuração.');
     } finally {

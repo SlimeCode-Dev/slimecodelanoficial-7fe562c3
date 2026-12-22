@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
+import { isSchoolAdminEmail } from '../_shared/school-admin-email.ts';
 
 const json = (data: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -19,7 +20,7 @@ function constantTimeEqual(left: string, right: string): boolean {
 
 const schema = z.object({
   name: z.string().trim().min(2).max(120),
-  email: z.string().trim().email().max(254),
+  email: z.string().trim().email().max(254).refine(isSchoolAdminEmail, 'Use o e-mail confirmado do administrador.'),
   password: z.string().min(12).max(128),
   bootstrapSecret: z.string().min(32).max(256),
 }).strict();
@@ -67,7 +68,7 @@ Deno.serve(async (req) => {
     const { data: created, error: createError } = await admin.auth.admin.createUser({
       email,
       password: parsed.data.password,
-      email_confirm: true,
+      email_confirm: false,
       user_metadata: { name: parsed.data.name },
     });
 
@@ -97,7 +98,10 @@ Deno.serve(async (req) => {
       return json({ error: 'A conta não pôde receber o papel de administrador. Nenhuma conta parcial foi mantida.' }, 500);
     }
 
-    return json({ ok: true, message: 'Administrador criado. Você já pode entrar no Academy.' });
+    const { error: confirmationError } = await admin.auth.resend({ type: 'signup', email });
+    return json({ ok: true, message: confirmationError
+      ? 'Administrador criado, mas o envio da confirmação falhou. Confirme o e-mail na gestão de usuários antes de entrar.'
+      : 'Administrador criado. Abra a mensagem de confirmação enviada ao seu e-mail antes de entrar no Academy.' });
   } catch {
     return json({ error: 'Não foi possível concluir a configuração inicial.' }, 500);
   }
