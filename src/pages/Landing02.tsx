@@ -35,7 +35,7 @@ import {
 import { useLMS } from "@/contexts/LMSContext";
 import { useSiteContent, getYoutubeId, type BlogCategory } from "@/contexts/SiteContentContext";
 import { EditableText, EditableImage, EditableVideo, T } from "@/components/landing/Editable";
-import heroCharacter from "@/assets/mascot-design.jpg";
+import heroCharacter from "@/assets/hero-character-reference.webp";
 
 /* ------------------------------ Helpers ------------------------------ */
 
