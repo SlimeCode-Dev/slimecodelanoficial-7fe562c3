@@ -6,11 +6,12 @@ import {
   Sparkles, Trophy, Users, X, Zap, Instagram, Phone,
 } from "lucide-react";
 
-import heroCharacter from "@/assets/hero-character-reference.webp";
-import courseGames from "@/assets/course-games.jpg";
-import courseDesign from "@/assets/course-design.jpg";
-import heroGraphic from "@/assets/hero-graphic.jpg";
-import mascotDesign from "@/assets/mascot-design.jpg";
+import page04Mascot from "@/assets/page04-mascot.webp";
+import page04English from "@/assets/page04-english.webp";
+import page04Design from "@/assets/page04-design.webp";
+import page04Games from "@/assets/page04-games.webp";
+import page04Computing from "@/assets/page04-computing.webp";
+import page04GameHouse from "@/assets/page04-gamehouse.webp";
 
 type Course = {
   key: string;
@@ -32,7 +33,7 @@ const courses: Course[] = [
     num: "01",
     title: "Desenvolvimento de Jogos",
     desc: "Saia do “eu jogo” para o “eu criei esse jogo”: lógica, programação e construção completa do seu primeiro game.",
-    image: courseGames,
+    image: page04Games,
     alt: "Projeto de desenvolvimento de jogos em computador",
     topics: ["Lógica e programação do zero", "Personagens, fases e mecânicas", "Publicação do primeiro jogo"],
     detail: "Uma trilha prática para transformar ideias em jogos jogáveis. Você entende como um jogo funciona por dentro, programa as regras, monta as fases e termina com um projeto seu, pronto para mostrar e continuar evoluindo.",
@@ -44,7 +45,7 @@ const courses: Course[] = [
     num: "02",
     title: "Design Gráfico",
     desc: "Aprenda a criar artes que chamam atenção: do primeiro traço digital à identidade visual completa de uma marca.",
-    image: courseDesign,
+    image: page04Design,
     alt: "Arte digital e design gráfico",
     topics: ["Identidade visual e logotipos", "Artes para redes sociais", "Ilustração e portfólio"],
     detail: "Design é comunicação visual — e aqui você aprende fazendo. Composição, cores, tipografia e ferramentas digitais aplicadas em peças reais, até montar um portfólio com a sua cara.",
@@ -56,7 +57,7 @@ const courses: Course[] = [
     num: "03",
     title: "Informática Básica",
     desc: "Computador sem medo: domine o essencial para estudar, trabalhar e se virar no mundo digital com confiança.",
-    image: heroGraphic,
+    image: page04Computing,
     alt: "Ferramentas e tecnologia em ambiente digital",
     topics: ["Computador e internet sem medo", "Documentos e planilhas", "Apresentações profissionais"],
     detail: "Para quem está começando do zero ou quer parar de travar no básico. Você aprende a usar o computador, navegar com segurança e produzir documentos, planilhas e apresentações com autonomia.",
@@ -68,7 +69,7 @@ const courses: Course[] = [
     num: "04",
     title: "Inglês",
     desc: "Inglês para falar de verdade — inclusive o vocabulário dos games e da tecnologia que você já usa todo dia.",
-    image: mascotDesign,
+    image: page04English,
     alt: "Ilustração criativa Slime Code",
     topics: ["Conversação desde a primeira aula", "Vocabulário de games e tecnologia", "Confiança para falar sem travar"],
     detail: "Um curso pensado para destravar a fala: situações reais, temas que você curte e prática constante. Ideal para quem joga, assiste e quer finalmente entender e participar das conversas em inglês.",
@@ -406,7 +407,7 @@ export default function Landing04() {
                 </div>
               </div>
               <div className="sc04-mascot">
-                <img src={heroCharacter} alt="Mascote Slime Code com notebook" fetchPriority="high" />
+                <img src={page04Mascot} alt="Mascote Slime Code com notebook" fetchPriority="high" />
                 <div className="sc04-chip a"><Code2 size={20} /><span>Aprenda criando<small>Projetos desde a primeira aula</small></span></div>
                 <div className="sc04-chip b"><Sparkles size={20} /><span>Ideias que viram realidade<small>Seu próximo projeto começa aqui</small></span></div>
               </div>
@@ -480,7 +481,7 @@ export default function Landing04() {
               <button className="btn btn-green" onClick={() => setSelectedCourse(courses[0])}>Conhecer a trilha de jogos <ArrowRight size={18} /></button>
             </div>
             <div className="sc04-mock">
-              <div className="sc04-browser"><div className="sc04-browser-bar"><i /><i /><i /><span>meu-primeiro-jogo.slimecode</span></div><img src={heroGraphic} alt="Projeto visual desenvolvido na Slime Code" loading="lazy" /></div>
+              <div className="sc04-browser"><div className="sc04-browser-bar"><i /><i /><i /><span>meu-primeiro-jogo.slimecode</span></div><img src={page04Games} alt="Projeto visual desenvolvido na Slime Code" loading="lazy" /></div>
               <div className="sc04-code"><span className="c">// meu primeiro jogo</span><br /><span className="k">jogador</span>.pular()<br /><span className="k">se</span> (moedas == 10) {'{'}<br />&nbsp;&nbsp;nivel.desbloquear()<br />{'}'}</div>
               <div className="sc04-palette"><small>Paleta do projeto</small><div className="sc04-swatches"><i style={{background:"#39ff14"}} /><i style={{background:"#0a100a"}} /><i style={{background:"#f7fff4"}} /><i style={{background:"#8dff57"}} /></div></div>
             </div>
@@ -491,7 +492,7 @@ export default function Landing04() {
           <div className="wrap">
             <div className="section-head"><div><span className="eyebrow">Espaço · Game House</span><h2>Mais que uma escola:<br /><span className="green">um ponto de encontro gamer</span></h2><p className="lead">Quando não está tendo aula, a Slime Code vira Game House: um espaço para jogar, relaxar e se divertir com a galera.</p></div></div>
             <div className="sc04-gh-hero">
-              <img src={courseGames} alt="Ambiente de jogos e aprendizado da Slime Code" loading="lazy" />
+              <img src={page04GameHouse} alt="Interior original da Game House Slime Code" loading="lazy" />
               <div className="sc04-gh-content"><span className="eyebrow">Game House Slime Code</span><h2>Quando a aula termina,<br />o jogo continua</h2><p>PCs gamer, telão, arcade e um espaço pensado para jogar com os amigos — o mesmo lugar onde você aprende é onde a diversão acontece.</p><a href="#contato" className="btn btn-green">Quero conhecer o espaço <ArrowRight size={18} /></a></div>
               <button className="sc04-gh-play" onClick={() => setVideoOpen(true)}><span className="sc04-play"><Play size={28} fill="currentColor" /></span><span>Vídeo do espaço</span></button>
             </div>
@@ -546,7 +547,7 @@ export default function Landing04() {
           <div className="wrap">
             <div className="sc04-final-box">
               <div><span className="eyebrow" style={{color:"#07320b"}}>Sua próxima fase começa aqui</span><h2>Pronto para entrar no jogo?</h2><p>Escolha um curso, conheça o espaço e comece a criar. A próxima fase da sua história começa na Slime Code.</p><div className="sc04-final-ctas"><a href="#cursos" className="btn sc04-btn-dark">Ver cursos <ArrowRight size={18} /></a><a href="#espaco" className="btn sc04-btn-outline">Conhecer a Game House</a></div></div>
-              <img src={heroCharacter} alt="Mascote Slime Code" loading="lazy" />
+              <img src={page04Mascot} alt="Mascote Slime Code" loading="lazy" />
             </div>
           </div>
         </section>
