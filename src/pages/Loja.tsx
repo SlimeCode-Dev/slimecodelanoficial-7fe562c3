@@ -50,7 +50,7 @@ const styles = `
 .loja04-nav{display:flex;align-items:center;gap:22px;min-height:72px}
 .loja04-brand{display:flex;align-items:center;gap:10px;font-size:1.35rem;font-weight:900;letter-spacing:-.04em;white-space:nowrap}
 .loja04-brand b{color:var(--green)}
-.loja04-logo{width:49px;height:33px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(57,255,20,.35))}
+.loja04-logo{width:auto;height:38px;aspect-ratio:504/356;flex:none;object-fit:contain;overflow:visible;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(57,255,20,.35))}
 .loja04-menu{display:flex;align-items:center;gap:5px;margin-left:auto}
 .loja04-menu a{padding:11px 13px;border-radius:999px;color:#dcebda;font-size:.9rem;font-weight:700;transition:.2s}
 .loja04-menu a:hover{background:rgba(57,255,20,.1);color:var(--soft)}
@@ -153,6 +153,8 @@ const styles = `
 @media(prefers-reduced-motion:reduce){
  .loja04 *, .loja04 *:before,.loja04 *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
  .loja04-marquee-track{animation:none}
+ /* bob do mascote sempre ativo, mesmo com "reduzir movimento" ligado (pedido do Yuri) */
+ .loja04 .loja04-mascot img,.loja04 .loja04-empty img,.loja04 .loja04-final-mascot img{animation-name:loja04-bob!important;animation-duration:2.8s!important;animation-timing-function:ease-in-out!important;animation-iteration-count:infinite!important;animation-delay:0s!important}
 }
 `;
 
