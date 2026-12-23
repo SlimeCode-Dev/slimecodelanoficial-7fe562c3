@@ -136,7 +136,6 @@ const styles = `
 .sc04-nav{display:flex;align-items:center;gap:22px;min-height:72px}
 .sc04-brand{display:flex;align-items:center;gap:10px;font-size:1.35rem;font-weight:900;letter-spacing:-.04em;white-space:nowrap}
 .sc04-brand b{color:var(--green)}
-.sc04-drop{display:grid;place-items:center;width:27px;height:33px;border-radius:62% 62% 62% 62%/82% 82% 40% 40%;background:linear-gradient(160deg,var(--soft),#16a30a);color:#04150a;font:700 .62rem 'JetBrains Mono',monospace;transform:rotate(-4deg);box-shadow:0 0 18px rgba(57,255,20,.35)}
 .sc04-menu{display:flex;align-items:center;gap:5px;margin-left:auto}
 .sc04-menu a{padding:11px 13px;border-radius:999px;color:#dcebda;font-size:.9rem;font-weight:700;transition:.2s}
 .sc04-menu a:hover{background:rgba(57,255,20,.1);color:var(--soft)}
@@ -552,7 +551,7 @@ const styles = `
 }
 
 /* ===== Nova versão: hero em tela cheia, mascote sem oval, dropdown, vídeos, novo "Por que aprender aqui" e mobile clean ===== */
-.sc04-hero{min-height:calc(100svh - var(--header-h));display:flex;flex-direction:column;padding:clamp(22px,3.6vh,42px) 0 0}
+.sc04 section.sc04-hero{min-height:calc(100svh - var(--header-h));display:flex;flex-direction:column;padding:clamp(22px,3.6vh,42px) 0 0}
 .sc04-hero>.wrap{flex:1;display:flex;flex-direction:column;width:min(calc(var(--max) + (var(--gutter) * 2)),100%)}
 .sc04-hero-grid{flex:1;min-height:0;align-items:center}
 .sc04-hero h1{font-size:clamp(2.9rem,min(5.3vw,9.2vh),5.5rem)}
@@ -565,6 +564,8 @@ const styles = `
 .sc04-shortcut{min-height:112px}
 .sc04-shortcut-in{min-height:112px}
 .sc04-marquee{margin-top:clamp(26px,4vh,48px)}
+/* respiro enxuto entre a faixa marquee e a seção de cursos */
+.sc04 #cursos{padding-top:clamp(38px,4.2vw,58px)}
 @keyframes sc04-rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 @keyframes sc04-hero-in{from{opacity:0;transform:translateY(34px) scale(.97)}to{opacity:1;transform:none}}
 .sc04-hero-copy>*{animation:sc04-rise .85s cubic-bezier(.22,.8,.3,1) both}
@@ -626,6 +627,7 @@ const styles = `
  .sc04-mascot{width:min(470px,54vh,100%)}
  .sc04-shortcut,.sc04-shortcut-in{min-height:96px}
  .sc04-shortcuts{margin-top:22px}.sc04-marquee{margin-top:24px}
+ .sc04 #cursos{padding-top:34px}
 }
 @media(max-width:1020px){
  .sc04-hero{min-height:0}
@@ -672,7 +674,7 @@ const styles = `
 /* Professor */
 .sc04-prof{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:0;overflow:hidden;border:1px solid rgba(57,255,20,.28);border-radius:32px;background:linear-gradient(150deg,#0d170c,#070b07 60%);box-shadow:0 40px 90px rgba(0,0,0,.5)}
 .sc04-prof-photo{position:relative;margin:0;min-height:560px}
-.sc04-prof-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.sc04-prof-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 32%}
 .sc04-prof-photo:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(3,8,3,.88))}
 .sc04-prof-photo figcaption{position:absolute;z-index:1;left:26px;right:26px;bottom:24px;display:grid;gap:4px}
 .sc04-prof-photo figcaption strong{font-size:1.5rem;font-weight:900}
@@ -1116,7 +1118,7 @@ export default function Landing04() {
             <div className="section-head reveal"><div><span className="eyebrow">Conheça seu professor</span><h2>Por que aprender <span className="green">aqui?</span></h2><p className="lead">Aprenda com quem vive isso: tecnologia, design e ensino de verdade, em um só lugar.</p></div></div>
             <div className="sc04-prof reveal">
               <figure className="sc04-prof-photo">
-                {professorSrc ? <img src={professorSrc} alt="Professor Yuri Cardoso na Slime Code" loading="lazy" /> : <div className="sc04-prof-loading" aria-hidden="true">Slime Code</div>}
+                {professorSrc ? <img src={professorSrc} alt="Professor Yuri Cardoso" loading="lazy" /> : <div className="sc04-prof-loading" aria-hidden="true">Slime Code</div>}
                 <figcaption><strong>Professor Yuri Cardoso</strong><span>Desenvolvimento de Jogos · Design Gráfico · Informática Básica</span></figcaption>
               </figure>
               <div className="sc04-prof-body">
