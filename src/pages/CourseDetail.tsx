@@ -370,6 +370,139 @@ const styles = `
  .cd-final-mascot{min-height:340px}
 }
 
+/* ===== Escala compacta (~80%) em monitores menores: 1021–1600px =====
+   Mesma escala da main (Landing04): a 100% de zoom em 1440x900 deve
+   parecer o zoom de 80% (conteúdo ~20% menor, mais respiro lateral).
+   Mobile (≤1020px) e telas grandes (>1600px) intactos. */
+@media(min-width:1021px) and (max-width:1600px){
+ .cd .wrap{width:min(calc(1120px + (clamp(16px,2.2vw,32px) * 2)),100%);padding-inline:clamp(16px,2.2vw,32px)}
+ .cd section{padding:clamp(52px,6.4vw,90px) 0}
+ .cd h2{font-size:clamp(1.9rem,3.4vw,3.1rem)}
+ .cd .eyebrow{font-size:.64rem}
+ .cd .lead{font-size:.92rem;line-height:1.62}
+ .cd .section-head{gap:18px;margin-bottom:34px}
+ .cd .section-head .lead{margin-top:12px}
+ .cd .btn{min-height:44px;padding:12px 24px;border-radius:14px;font-size:.88rem}
+ .cd-play{width:68px;height:68px}
+ .cd-hero:after{font-size:clamp(7.5rem,17.5vw,16rem)}
+ .cd-back{margin-bottom:27px;font-size:.84rem}
+ .cd-hero-grid{gap:clamp(30px,4vw,62px)}
+ .cd-hero h1{font-size:clamp(1.9rem,3.1vw,3.1rem);margin:16px 0 15px}
+ .cd-tagline{font-size:clamp(.92rem,1.25vw,1.04rem);line-height:1.62}
+ .cd-chips{gap:8px;margin-top:21px}
+ .cd-chips span{padding:8px 13px;font-size:.78rem}
+ .cd-hero-ctas{gap:11px;margin-top:26px}
+ .cd-quest-hud{gap:10px;margin-top:27px;max-width:540px}
+ .cd-quest-hud div{padding:13px 15px;border-radius:15px}
+ .cd-quest-hud strong{font-size:1.28rem}
+ .cd-quest-hud span{margin-top:5px;font-size:.74rem}
+ .cd-hero-media{min-height:430px}
+ .cd-hero-frame{margin-left:36px;border-radius:27px}
+ .cd-hero-frame .cd-tag{top:15px;left:15px;padding:6px 12px;font-size:.68rem}
+ .cd-hero-frame .cd-num{top:11px;right:16px;font-size:2.1rem}
+ .cd-academy{left:-5px;bottom:-24px;width:min(150px,33%)}
+ .cd-video-hint{right:15px;bottom:15px;padding:7px 14px;font-size:.74rem}
+ .cd-strip{padding:12px 0}
+ .cd-strip-track{font-size:1.12rem}
+ .cd-strip-track span{gap:34px;padding-right:34px}
+ .cd-intro-grid{gap:clamp(30px,4vw,62px)}
+ .cd-intro-grid .lead{font-size:.98rem!important}
+ .cd-intro-points{gap:11px;margin-top:24px}
+ .cd-intro-points div{gap:11px;padding:14px 16px;border-radius:15px}
+ .cd-intro-points span{font-size:.93rem}
+ .cd-intro-visual{min-height:430px}
+ .cd-intro-photo{inset:0 0 44px 38px;border-radius:26px}
+ .cd-intro-academy{left:-3px;bottom:-13px;width:min(174px,40%)}
+ .cd-speech{right:15px;bottom:15px;max-width:280px;padding:15px 17px;border-radius:18px 18px 18px 5px;font-size:.93rem}
+ .cd-speech small{font-size:.62rem}
+ .cd-cards,.cd-tools,.cd-others{gap:16px}
+ .cd-card{border-radius:20px}
+ .cd-project-media{height:136px}
+ .cd-project-media .ic{left:18px;bottom:15px;margin:0}
+ .cd-card .ic{width:44px;height:44px;border-radius:13px;margin-bottom:15px}
+ .cd-project-body{padding:20px 23px 24px}
+ .cd-card h3{font-size:1.05rem}
+ .cd-card p{font-size:.9rem;line-height:1.6}
+ .cd-levels{gap:15px}
+ .cd-level{gap:clamp(16px,2.8vw,36px);padding:clamp(21px,2.8vw,33px);border-radius:21px}
+ .cd-level-badge{width:78px;height:78px;border-radius:19px}
+ .cd-level-badge small{font-size:.56rem}
+ .cd-level-badge strong{font-size:1.8rem}
+ .cd-level h3{font-size:1.2rem}
+ .cd-level .mission{font-size:.93rem;line-height:1.6}
+ .cd-xp{margin-top:13px}
+ .cd-xp-top{font-size:.64rem;margin-bottom:6px}
+ .cd-xp-bar{height:8px}
+ .cd-level-points{gap:9px}
+ .cd-level-points li{gap:9px;font-size:.93rem}
+ .cd-split{gap:16px}
+ .cd-panel{padding:clamp(23px,2.8vw,34px);border-radius:21px}
+ .cd-panel h3{gap:10px;margin-bottom:18px;font-size:1.18rem}
+ .cd-checks{gap:11px}
+ .cd-checks li{gap:10px;font-size:.94rem}
+ .cd-steps{gap:15px}
+ .cd-step{gap:13px}
+ .cd-step-num{width:38px;height:38px;border-radius:12px;font-size:.92rem}
+ .cd-step strong{font-size:.95rem}
+ .cd-step span{font-size:.92rem}
+ .cd-panel.has-academy{padding-right:108px}
+ .cd-how-academy{right:-14px;bottom:-27px;width:122px}
+ .cd-tool{padding:23px;border-radius:20px}
+ .cd-tool h3{margin-bottom:8px;font-size:1.08rem}
+ .cd-tool p{font-size:.86rem;line-height:1.6}
+ .cd-prof{border-radius:26px}
+ .cd-prof-photo{min-height:430px}
+ .cd-prof-photo figcaption{left:21px;right:21px;bottom:19px}
+ .cd-prof-photo figcaption strong{font-size:1.25rem}
+ .cd-prof-photo figcaption span{font-size:.78rem}
+ .cd-prof-body{padding:clamp(25px,3.2vw,42px)}
+ .cd-prof-body h3{margin-bottom:15px;font-size:clamp(1.3rem,2vw,1.65rem)}
+ .cd-prof-body>p{margin-bottom:20px;font-size:.94rem;line-height:1.62}
+ .cd-prof-roles{gap:8px;margin-bottom:23px}
+ .cd-prof-roles span{padding:8px 13px;font-size:.76rem}
+ .cd-prof-stats{gap:11px}
+ .cd-prof-stats strong{font-size:clamp(1.4rem,2.1vw,1.9rem)}
+ .cd-prof-stats span{margin-top:6px;font-size:.74rem}
+ .cd-faq{gap:10px;max-width:780px}
+ .cd-faq-item{border-radius:15px}
+ .cd-faq-item button{min-height:54px;padding:14px 17px;font-size:.94rem}
+ .cd-faq-plus{width:28px;height:28px}
+ .cd-faq-answer p{padding:0 17px 17px;font-size:.92rem;line-height:1.62}
+ .cd-other{border-radius:20px}
+ .cd-other-visual{height:166px}
+ .cd-other-academy{bottom:-10px;height:158px}
+ .cd-other-visual .num{top:11px;right:15px;font-size:1.5rem}
+ .cd-other-body{padding:20px 23px 24px}
+ .cd-other h3{font-size:1.04rem}
+ .cd-other p{margin-bottom:13px;font-size:.92rem}
+ .cd-other .go{font-size:.92rem}
+ .cd-final-box{gap:32px;padding:clamp(36px,4.8vw,66px);border-radius:29px}
+ .cd-final-box h2{font-size:clamp(2.15rem,4.2vw,3.8rem)}
+ .cd-final-box p{font-size:.94rem;line-height:1.62}
+ .cd-final-ctas{gap:11px;margin-top:24px}
+ .cd-final-mascot{min-height:350px;border-radius:26px}
+ .cd-final-mascot img{width:min(350px,92%)}
+ .cd-footer{padding:52px 0 28px}
+ .cd-foot-grid{gap:32px}
+ .cd-brand{font-size:1.24rem}
+ .cd-logo{height:31px}
+ .cd-footer p{font-size:.92rem;line-height:1.62}
+ .cd-footer h4{margin-bottom:13px;font-size:.85rem}
+ .cd-footer ul{gap:9px}
+ .cd-footer ul a{font-size:.92rem}
+ .cd-socials{gap:8px;margin-top:16px}
+ .cd-socials a{width:34px;height:34px}
+ .cd-foot-bottom{margin-top:38px;padding-top:19px;font-size:.8rem}
+ .cd-modal{width:min(720px,100%);border-radius:23px}
+ .cd-modal-close{top:11px;right:11px;width:36px;height:36px}
+ .cd-video-soon{min-height:280px;padding:36px 23px}
+ .cd-video-soon strong{font-size:1.35rem}
+ .cd-video-soon p{font-size:.94rem}
+ .cd-modal-body{padding:25px clamp(20px,3.2vw,35px) 32px}
+ .cd-modal-body h3{margin:10px 0 8px;font-size:1.42rem}
+ .cd-modal-body p{font-size:.94rem;line-height:1.62}
+ .cd-modal-actions{gap:10px;margin-top:21px}
+}
 `;
 
 const PROJECT_ICONS = [Trophy, Sparkles, Target, Zap, Award, Gamepad2];

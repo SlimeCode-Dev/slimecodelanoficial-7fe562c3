@@ -151,6 +151,73 @@ const styles = `
  /* bob do mascote sempre ativo, mesmo com "reduzir movimento" ligado (pedido do Yuri) */
  .loja04 .loja04-mascot img,.loja04 .loja04-empty img,.loja04 .loja04-final-mascot img{animation-name:loja04-bob!important;animation-duration:2.8s!important;animation-timing-function:ease-in-out!important;animation-iteration-count:infinite!important;animation-delay:0s!important}
 }
+
+/* ===== Escala compacta (~80%) em monitores menores: 1021–1600px =====
+   Mesma escala da main (Landing04): a 100% de zoom em 1440x900 deve
+   parecer o zoom de 80% (conteúdo ~20% menor, mais respiro lateral).
+   Mobile (≤1020px) e telas grandes (>1600px) intactos. */
+@media(min-width:1021px) and (max-width:1600px){
+ .loja04{--max:1120px;--gutter:clamp(16px,2.2vw,32px)}
+ .loja04 section{padding:clamp(46px,4.8vw,74px) 0}
+ .loja04 h2{font-size:clamp(1.9rem,3.4vw,3.1rem)}
+ .loja04 .eyebrow{font-size:.64rem}
+ .loja04 .lead{font-size:.92rem;line-height:1.62}
+ .loja04 .section-head{gap:18px;margin-bottom:31px}
+ .loja04 .section-head .lead{margin-top:12px}
+ .loja04 .btn{min-height:44px;padding:12px 24px;border-radius:14px;font-size:.88rem}
+ .loja04-hero-grid{gap:clamp(20px,3.2vw,52px)}
+ .loja04-hero h1{font-size:clamp(2.5rem,5.2vw,4.9rem);margin:15px 0}
+ .loja04-hero-ctas{gap:12px;margin-top:24px}
+ .loja04-hero-points{gap:8px 21px;margin-top:21px;font-size:.82rem}
+ .loja04-mascot{width:min(420px,100%)}
+ .loja04-marquee{margin-top:clamp(24px,3.6vh,42px);padding:12px 0}
+ .loja04-marquee-track{gap:36px;font-size:1.15rem}
+ .loja04-marquee-track span{gap:36px}
+ .loja04-toolbar{gap:13px;margin-bottom:24px}
+ .loja04-search{flex-basis:230px;max-width:440px}
+ .loja04-search svg{left:13px}
+ .loja04-search input{min-height:45px;padding:11px 40px 11px 42px;border-radius:14px;font-size:.94rem}
+ .loja04-search-clear{width:32px;height:32px}
+ .loja04-pills{gap:8px}
+ .loja04-pill{min-height:39px;padding:9px 17px;font-size:.88rem}
+ .loja04-results{font-size:.74rem}
+ .loja04-demo-note{margin:-6px 0 21px;font-size:.82rem}
+ .loja04-grid{gap:19px}
+ /* cards de produto (ProductCard, classes utilitárias) na mesma escala */
+ .loja04-grid>div{border-radius:21px}
+ .loja04-grid>div>div:first-child>span{padding:3px 9px;font-size:9px}
+ .loja04-grid>div>div:last-child{padding:17px}
+ .loja04-grid h3{font-size:.98rem}
+ .loja04-grid>div>div:last-child>div:nth-of-type(2)>p:first-child{font-size:1.28rem}
+ .loja04-grid>div>div:last-child>button{margin-top:17px;padding:10px 14px;border-radius:13px;font-size:.8rem}
+ .loja04-empty{padding:clamp(36px,5.6vw,66px);border-radius:26px}
+ .loja04-empty img{width:90px;margin-bottom:16px}
+ .loja04-empty h3{font-size:1.35rem}
+ .loja04-empty p{margin-bottom:21px;font-size:.94rem}
+ .loja04-benefits{gap:16px}
+ .loja04-benefit{padding:26px;border-radius:21px}
+ .loja04-benefit .ic{width:45px;height:45px;border-radius:13px}
+ .loja04-benefit h3{margin:15px 0 7px;font-size:1.1rem}
+ .loja04-benefit p{font-size:.92rem;line-height:1.62}
+ .loja04-final-box{gap:32px;padding:clamp(36px,4.8vw,64px);border-radius:29px}
+ .loja04-final-box h2{font-size:clamp(2.15rem,4.2vw,3.8rem)}
+ .loja04-final-box p{font-size:.93rem;line-height:1.62}
+ .loja04-final-ctas{gap:11px;margin-top:23px}
+ .loja04-final-mascot{width:min(310px,100%)}
+ /* modal de detalhes do produto na mesma escala */
+ .loja04>.fixed>div{max-width:730px;border-radius:26px}
+ .loja04>.fixed>div>div>div:first-child{border-radius:26px 0 0 26px}
+ .loja04 .loja04-modal-title{font-size:clamp(1.45rem,2.5vw,2rem)}
+ .loja04-footer{padding:52px 0 28px}
+ .loja04-foot-grid{gap:36px}
+ .loja04-brand{font-size:1.18rem}
+ .loja04-logo{height:31px}
+ .loja04-footer p{font-size:.92rem;line-height:1.62}
+ .loja04-footer h3{margin-bottom:13px;font-size:.88rem}
+ .loja04-footer ul{gap:9px}
+ .loja04-footer ul a{font-size:.92rem}
+ .loja04-foot-bottom{margin-top:38px;padding-top:19px;font-size:.8rem}
+}
 `;
 
 export default function Loja() {
