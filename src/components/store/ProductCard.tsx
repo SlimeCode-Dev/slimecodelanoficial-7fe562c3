@@ -3,9 +3,11 @@ import { Product, formatPrice, PLACEHOLDER_IMAGE } from "@/contexts/StoreContext
 export default function ProductCard({
   product,
   onView,
+  isDemoImage = false,
 }: {
   product: Product;
   onView: (product: Product) => void;
+  isDemoImage?: boolean;
 }) {
   const discount =
     product.oldPrice && product.oldPrice > product.price
@@ -27,6 +29,11 @@ export default function ProductCard({
         <span className="absolute left-3 top-3 rounded-full border border-[rgba(57,255,20,0.4)] bg-black/70 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-[#8dff57] backdrop-blur">
           {product.category}
         </span>
+        {isDemoImage && (
+          <span className="absolute bottom-3 left-3 rounded-full border border-[rgba(141,255,87,0.45)] bg-black/75 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-[#8dff57] backdrop-blur">
+            Imagem de demonstração
+          </span>
+        )}
         {discount > 0 && (
           <span className="absolute right-3 top-3 rounded-full bg-[#39ff14] text-[#04150a] px-2.5 py-1 text-[10px] font-black shadow-[0_0_14px_rgba(57,255,20,0.5)]">
             -{discount}%

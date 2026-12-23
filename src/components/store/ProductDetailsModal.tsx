@@ -5,9 +5,11 @@ import { Product, formatPrice, PLACEHOLDER_IMAGE } from "@/contexts/StoreContext
 export default function ProductDetailsModal({
   product,
   onClose,
+  isDemoImage = false,
 }: {
   product: Product | null;
   onClose: () => void;
+  isDemoImage?: boolean;
 }) {
   const [size, setSize] = useState<string | null>(null);
   const [color, setColor] = useState<string | null>(null);
@@ -68,6 +70,11 @@ export default function ProductDetailsModal({
             {discount > 0 && (
               <span className="absolute left-4 top-4 z-10 rounded-full bg-[#39ff14] px-3 py-1 text-xs font-black text-[#04150a] shadow-[0_0_18px_rgba(57,255,20,0.5)]">
                 -{discount}%
+              </span>
+            )}
+            {isDemoImage && (
+              <span className="absolute bottom-4 left-4 z-10 rounded-full border border-[rgba(141,255,87,0.45)] bg-black/75 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-[#8dff57] backdrop-blur">
+                Imagem de demonstração
               </span>
             )}
             <img

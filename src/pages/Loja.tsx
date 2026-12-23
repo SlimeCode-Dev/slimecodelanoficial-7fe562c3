@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowLeft, ArrowRight, Backpack, Cpu, Gamepad2, GraduationCap, Monitor,
-  Mouse, Search, ShieldCheck, Shirt, Sparkles, Store as StoreIcon, X, Zap,
+  ArrowLeft, ArrowRight, Gamepad2, GraduationCap, Monitor,
+  Search, ShieldCheck, Store as StoreIcon, X, Zap,
 } from "lucide-react";
 import { useLMS } from "@/contexts/LMSContext";
 import { useStore, PRODUCT_CATEGORIES, Product } from "@/contexts/StoreContext";
@@ -14,12 +14,17 @@ import page04Logo from "@/assets/page04-logo";
 
 const PILLS = ["Todos", ...PRODUCT_CATEGORIES] as const;
 
-const CATEGORY_META: Record<string, { icon: typeof Shirt; desc: string }> = {
-  "Camisas Personalizadas": { icon: Shirt, desc: "Vista a identidade Slime Code" },
-  "Mochilas": { icon: Backpack, desc: "Leve seu setup para todo lugar" },
-  "Mouse Pads": { icon: Mouse, desc: "Precisão para jogar e criar" },
-  "PCs Montados": { icon: Cpu, desc: "Performance para games e estudos" },
+// Imagens de demonstração (HQ da página 04) usadas como exemplo visual
+// apenas quando o produto ainda não tem foto real (placeholder).
+const DEMO_IMAGE_LOADERS: Record<string, () => Promise<{ default: string }>> = {
+  "Camisas Personalizadas": () => import("@/assets/page04-design-hq"),
+  "Mochilas": () => import("@/assets/page04-gamehouse-hq"),
+  "Mouse Pads": () => import("@/assets/page04-games-hq"),
+  "PCs Montados": () => import("@/assets/page04-computing-hq"),
 };
+
+const hasRealImage = (product: Product) =>
+  Boolean(product.image) && !product.image.includes("placehold.co");
 
 const styles = `
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
@@ -78,14 +83,6 @@ const styles = `
 .loja04-marquee-track span{display:flex;align-items:center;gap:44px}
 .loja04-marquee-track i{color:var(--green);font-style:normal;-webkit-text-stroke:0}
 @keyframes loja04-scroll{to{transform:translateX(-50%)}}
-.loja04-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-.loja04-cat{position:relative;overflow:hidden;text-align:left;padding:28px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(170deg,var(--panel2),var(--panel));color:white;transition:transform .3s,border-color .3s,box-shadow .3s}
-.loja04-cat:hover{transform:translateY(-6px);border-color:rgba(57,255,20,.55);box-shadow:0 24px 50px rgba(0,0,0,.45)}
-.loja04-cat.active{border-color:var(--green);background:linear-gradient(170deg,rgba(57,255,20,.16),var(--panel));box-shadow:0 0 0 1px var(--green),0 24px 50px rgba(0,0,0,.45)}
-.loja04-cat .ic{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--green);color:#04150a;box-shadow:0 14px 30px rgba(57,255,20,.3)}
-.loja04-cat h3{margin:18px 0 8px;font-size:1.25rem;font-weight:900}
-.loja04-cat p{margin:0;color:var(--muted);line-height:1.55;font-size:.94rem}
-.loja04-cat .count{position:absolute;top:22px;right:22px;color:var(--soft);font:700 .78rem 'JetBrains Mono',monospace}
 .loja04-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:30px}
 .loja04-search{position:relative;flex:1 1 280px;max-width:520px}
 .loja04-search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--soft)}
@@ -98,6 +95,7 @@ const styles = `
 .loja04-pill:hover{border-color:rgba(57,255,20,.55);color:var(--soft);transform:translateY(-2px)}
 .loja04-pill[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#04150a;box-shadow:0 12px 30px rgba(57,255,20,.3)}
 .loja04-results{margin-left:auto;color:var(--muted);font:700 .8rem 'JetBrains Mono',monospace}
+.loja04-demo-note{margin:-8px 0 26px;color:var(--muted);font-size:.9rem;line-height:1.6}
 .loja04-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .loja04-empty{padding:clamp(44px,7vw,80px);border:1px dashed rgba(141,255,87,.4);border-radius:32px;background:radial-gradient(600px 300px at 50% 0%,rgba(57,255,20,.12),transparent 70%),var(--panel);text-align:center}
 .loja04-empty img{width:134px;height:90px;object-fit:contain;image-rendering:pixelated;margin:0 auto 20px;animation:loja04-bob 2.8s ease-in-out infinite;will-change:transform}
@@ -126,7 +124,7 @@ const styles = `
 .loja04-footer ul a{color:#dcebda;font-weight:650}
 .loja04-footer ul a:hover{color:var(--soft)}
 .loja04-foot-bottom{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-top:48px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
-@media(max-width:1180px){.loja04-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.loja04-cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1180px){.loja04-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){
  .loja04-hero-grid{grid-template-columns:1fr}
  .loja04-mascot{width:min(380px,88%)}
@@ -143,11 +141,7 @@ const styles = `
  .loja04-hero h1{font-size:clamp(2.6rem,13vw,3.4rem)}
  .loja04-hero-points{display:none}
  .loja04-hero-ctas .btn{flex:1}
- .loja04-cats{grid-template-columns:1fr 1fr;gap:14px}
- .loja04-cat{padding:20px}
- .loja04-cat h3{font-size:1.05rem}
- .loja04-cat p{display:none}
- .loja04-grid{grid-template-columns:1fr}
+     .loja04-grid{grid-template-columns:1fr}
  .loja04-results{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){
@@ -168,12 +162,19 @@ export default function Loja() {
   const [selected, setSelected] = useState<Product | null>(null);
   const [adminMode, setAdminMode] = useState(false);
   const [mascotSrc, setMascotSrc] = useState<string | null>(null);
+  const [demoImages, setDemoImages] = useState<Record<string, string>>({});
+  const [selectedIsDemo, setSelectedIsDemo] = useState(false);
 
   useEffect(() => {
     let alive = true;
     import("@/assets/page04-mascot-4k")
       .then((mod) => { if (alive) setMascotSrc(mod.default); })
       .catch(() => undefined);
+    Object.entries(DEMO_IMAGE_LOADERS).forEach(([cat, load]) => {
+      load()
+        .then((mod) => { if (alive) setDemoImages((prev) => ({ ...prev, [cat]: mod.default })); })
+        .catch(() => undefined);
+    });
     return () => { alive = false; };
   }, []);
 
@@ -185,11 +186,13 @@ export default function Loja() {
     });
   }, [products, activeCat, query]);
 
-  const countFor = (cat: string) => products.filter((p) => p.category === cat).length;
-
-  const pickCategory = (cat: string) => {
-    setActiveCat(cat);
-    document.getElementById("produtos")?.scrollIntoView({ behavior: "smooth" });
+  // Produto exibido: foto real quando existe; senão, imagem de demonstração rotulada.
+  const displayProduct = (product: Product): { product: Product; isDemo: boolean } => {
+    if (hasRealImage(product)) return { product, isDemo: false };
+    const demo = demoImages[product.category];
+    return demo
+      ? { product: { ...product, image: demo }, isDemo: true }
+      : { product, isDemo: false };
   };
 
   return (
@@ -267,42 +270,8 @@ export default function Loja() {
         </section>
       ) : (
         <>
-          {/* Categorias */}
-          <section aria-label="Categorias da loja">
-            <div className="wrap">
-              <div className="section-head">
-                <div>
-                  <span className="eyebrow">Escolha seu equipamento</span>
-                  <h2>Categorias da <span className="green">loja</span></h2>
-                  <p className="lead">Do visual ao setup completo: toque em uma categoria para filtrar a vitrine.</p>
-                </div>
-              </div>
-              <div className="loja04-cats">
-                {PRODUCT_CATEGORIES.map((cat) => {
-                  const meta = CATEGORY_META[cat];
-                  const Icon = meta?.icon ?? Sparkles;
-                  const active = activeCat === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      className={`loja04-cat ${active ? "active" : ""}`}
-                      aria-pressed={active}
-                      onClick={() => pickCategory(active ? "Todos" : cat)}
-                    >
-                      <span className="count">{countFor(cat)} {countFor(cat) === 1 ? "item" : "itens"}</span>
-                      <span className="ic"><Icon size={27} /></span>
-                      <h3>{cat}</h3>
-                      <p>{meta?.desc}</p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
           {/* Produtos */}
-          <section id="produtos" style={{ paddingTop: 8 }}>
+          <section id="produtos">
             <div className="wrap">
               <div className="section-head">
                 <div>
@@ -347,6 +316,14 @@ export default function Loja() {
                 </span>
               </div>
 
+              {filtered.some((p) => displayProduct(p).isDemo) && (
+                <p className="loja04-demo-note">
+                  As imagens marcadas como “demonstração” são exemplos visuais
+                  do universo Slime Code enquanto as fotos reais dos produtos
+                  não são cadastradas.
+                </p>
+              )}
+
               {filtered.length === 0 ? (
                 <div className="loja04-empty">
                   <img src={page04Logo} alt="" aria-hidden="true" />
@@ -365,9 +342,17 @@ export default function Loja() {
                 </div>
               ) : (
                 <div className="loja04-grid">
-                  {filtered.map((p) => (
-                    <ProductCard key={p.id} product={p} onView={setSelected} />
-                  ))}
+                  {filtered.map((p) => {
+                    const { product: shown, isDemo } = displayProduct(p);
+                    return (
+                      <ProductCard
+                        key={p.id}
+                        product={shown}
+                        isDemoImage={isDemo}
+                        onView={(prod) => { setSelected(prod); setSelectedIsDemo(isDemo); }}
+                      />
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -474,7 +459,7 @@ export default function Loja() {
         </div>
       </footer>
 
-      <ProductDetailsModal product={selected} onClose={() => setSelected(null)} />
+      <ProductDetailsModal product={selected} isDemoImage={selectedIsDemo} onClose={() => setSelected(null)} />
     </div>
   );
 }
