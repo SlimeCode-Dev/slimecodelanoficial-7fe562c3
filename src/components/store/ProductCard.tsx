@@ -13,8 +13,8 @@ export default function ProductCard({
       : 0;
 
   return (
-    <div className="slime-card group flex flex-col overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_28px_rgba(61,220,132,0.18)]">
-      <div className="relative aspect-square overflow-hidden bg-[#1a1a1a]">
+    <div className="group flex flex-col overflow-hidden rounded-[26px] border border-[rgba(141,255,87,0.16)] bg-gradient-to-b from-[#101810] to-[#0b110b] transition-all duration-300 hover:-translate-y-1.5 hover:border-[rgba(57,255,20,0.55)] hover:shadow-[0_24px_50px_rgba(0,0,0,0.45)]">
+      <div className="relative aspect-square overflow-hidden bg-[#0a0f0a]">
         <img
           src={product.image || PLACEHOLDER_IMAGE}
           alt={product.name}
@@ -24,18 +24,18 @@ export default function ProductCard({
           }}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <span className="absolute left-3 top-3 rounded-full border border-[#3ddc84]/40 bg-black/70 px-3 py-1 text-[10px] font-semibold slime-neon backdrop-blur">
+        <span className="absolute left-3 top-3 rounded-full border border-[rgba(57,255,20,0.4)] bg-black/70 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-[#8dff57] backdrop-blur">
           {product.category}
         </span>
         {discount > 0 && (
-          <span className="absolute right-3 top-3 rounded-full bg-[#ff5722] px-2.5 py-1 text-[10px] font-bold text-white shadow-[0_0_14px_rgba(255,87,34,0.5)]">
+          <span className="absolute right-3 top-3 rounded-full bg-[#39ff14] text-[#04150a] px-2.5 py-1 text-[10px] font-black shadow-[0_0_14px_rgba(57,255,20,0.5)]">
             -{discount}%
           </span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="line-clamp-2 text-base font-bold text-white">
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="line-clamp-2 text-lg font-black text-white">
           {product.name}
         </h3>
 
@@ -61,7 +61,7 @@ export default function ProductCard({
         </div>
 
         <div className="mt-3 flex items-end gap-2">
-          <p className="text-xl font-extrabold slime-neon">
+          <p className="text-2xl font-black text-[#39ff14]">
             {formatPrice(product.price)}
           </p>
           {discount > 0 && (
@@ -73,7 +73,7 @@ export default function ProductCard({
 
         <button
           onClick={() => onView(product)}
-          className="mt-4 w-full rounded-xl border border-[#3ddc84] px-4 py-2.5 text-sm font-bold text-[#3ddc84] transition-all hover:bg-[#3ddc84]/10 hover:shadow-[0_0_18px_rgba(61,220,132,0.45)]"
+          className="mt-5 w-full rounded-2xl bg-gradient-to-br from-[#8dff57] via-[#39ff14] to-[#22d80d] px-4 py-3 text-sm font-black text-[#04150a] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(57,255,20,0.38)]"
         >
           Ver Detalhes
         </button>

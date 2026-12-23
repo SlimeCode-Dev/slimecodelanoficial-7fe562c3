@@ -47,26 +47,26 @@ export default function ProductDetailsModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
       onClick={onClose}
     >
       <div
-        className="slime-card relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl"
+        className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[32px] border border-[rgba(57,255,20,0.3)] bg-gradient-to-br from-[#101810] to-[#070b07] text-white shadow-[0_40px_90px_rgba(0,0,0,0.6)]"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
           aria-label="Fechar"
-          className="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full border border-[#3ddc84]/40 bg-black/70 text-white/80 transition-colors hover:text-[#3ddc84]"
+          className="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full border border-[rgba(57,255,20,0.4)] bg-black/70 text-white/80 transition-colors hover:text-[#39ff14]"
         >
           <X className="h-5 w-5" />
         </button>
 
         <div className="grid gap-6 md:grid-cols-2">
           {/* Image */}
-          <div className="relative aspect-square overflow-hidden bg-[#1a1a1a] md:rounded-l-3xl">
+          <div className="relative aspect-square overflow-hidden bg-[#0a0f0a] md:rounded-l-[32px]">
             {discount > 0 && (
-              <span className="absolute left-4 top-4 z-10 rounded-full bg-[#ff5722] px-3 py-1 text-xs font-bold text-white shadow-[0_0_18px_rgba(255,87,34,0.5)]">
+              <span className="absolute left-4 top-4 z-10 rounded-full bg-[#39ff14] px-3 py-1 text-xs font-black text-[#04150a] shadow-[0_0_18px_rgba(57,255,20,0.5)]">
                 -{discount}%
               </span>
             )}
@@ -82,15 +82,15 @@ export default function ProductDetailsModal({
 
           {/* Info */}
           <div className="flex flex-col p-6 md:py-8 md:pr-8">
-            <span className="mb-3 inline-flex w-fit rounded-full border border-[#3ddc84]/40 px-3 py-1 text-[11px] font-semibold slime-neon">
+            <span className="mb-3 inline-flex w-fit rounded-full border border-[rgba(57,255,20,0.4)] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#8dff57]">
               {product.category}
             </span>
-            <h2 className="text-2xl font-extrabold text-white md:text-3xl">
+            <h2 className="loja04-modal-title text-white">
               {product.name}
             </h2>
 
             <div className="mt-3 flex items-end gap-3">
-              <p className="text-3xl font-extrabold slime-neon">
+              <p className="text-4xl font-black text-[#39ff14]">
                 {formatPrice(product.price)}
               </p>
               {product.oldPrice && product.oldPrice > product.price && (
@@ -103,7 +103,7 @@ export default function ProductDetailsModal({
             {typeof product.stock === "number" && (
               <p
                 className={`mt-2 flex items-center gap-1.5 text-xs font-semibold ${
-                  product.stock > 0 ? "slime-neon" : "text-red-400"
+                  product.stock > 0 ? "text-[#8dff57]" : "text-red-400"
                 }`}
               >
                 <Package className="h-4 w-4" />
@@ -125,7 +125,7 @@ export default function ProductDetailsModal({
                     key={h}
                     className="flex items-center gap-1.5 text-xs text-white/80"
                   >
-                    <Check className="h-3.5 w-3.5 flex-shrink-0 slime-neon" />
+                    <Check className="h-3.5 w-3.5 flex-shrink-0 text-[#39ff14]" />
                     {h}
                   </li>
                 ))}
@@ -145,8 +145,8 @@ export default function ProductDetailsModal({
                       onClick={() => setSize(s)}
                       className={`min-w-[44px] rounded-lg border px-3 py-2 text-sm font-bold transition-all ${
                         size === s
-                          ? "border-[#3ddc84] bg-[#3ddc84] text-black shadow-[0_0_14px_rgba(61,220,132,0.4)]"
-                          : "border-white/20 text-white/70 hover:border-[#3ddc84] hover:text-[#3ddc84]"
+                          ? "border-[#39ff14] bg-[#39ff14] text-[#04150a] shadow-[0_0_14px_rgba(57,255,20,0.4)]"
+                          : "border-white/20 text-white/70 hover:border-[#39ff14] hover:text-[#39ff14]"
                       }`}
                     >
                       {s}
@@ -171,7 +171,7 @@ export default function ProductDetailsModal({
                       aria-label={c.name}
                       className={`grid h-9 w-9 place-items-center rounded-full border-2 transition-all ${
                         color === c.name
-                          ? "border-[#3ddc84] shadow-[0_0_14px_rgba(61,220,132,0.5)]"
+                          ? "border-[#39ff14] shadow-[0_0_14px_rgba(57,255,20,0.5)]"
                           : "border-white/20 hover:border-white/50"
                       }`}
                       style={{ backgroundColor: c.hex }}
@@ -200,7 +200,7 @@ export default function ProductDetailsModal({
                 href={product.shopeeLink || "#"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff5722] px-6 py-3.5 font-bold text-white transition-all hover:shadow-[0_0_22px_rgba(255,87,34,0.5)]"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-[#8dff57] via-[#39ff14] to-[#22d80d] px-6 py-3.5 font-black text-[#04150a] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(57,255,20,0.38)]"
               >
                 <ShoppingCart className="h-5 w-5" /> Comprar Online (Shopee)
               </a>
@@ -220,7 +220,7 @@ export default function ProductDetailsModal({
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 py-3.5 font-bold text-black transition-all hover:shadow-[0_0_22px_rgba(37,211,102,0.5)]"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-6 py-3.5 font-bold text-black transition-all hover:shadow-[0_0_22px_rgba(37,211,102,0.5)]"
               >
                 <MessageCircle className="h-5 w-5" /> Comprar e Retirar (WhatsApp)
               </a>
