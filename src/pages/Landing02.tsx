@@ -905,9 +905,9 @@ export default function Landing02() {
         .sc02-quick-course-play { display:grid; width:100%; aspect-ratio:1.55/1; place-items:center; border-radius:10px; background:#36e900; color:white; transition:transform .2s ease,filter .2s ease; }
         .sc02-quick-course-play svg { width:26px; height:26px; padding:5px; border-radius:50%; background:rgba(0,160,0,.33); }
         .sc02-quick-course:hover .sc02-quick-course-play { transform:translateY(-3px); filter:brightness(1.1); }
-        .sc02-character-area { position:relative; z-index:1; display:flex; align-self:center; align-items:center; justify-content:center; min-width:0; min-height:clamp(360px,58vh,570px); }
+        .sc02-character-area { position:relative; z-index:auto; isolation:auto; display:flex; align-self:center; align-items:center; justify-content:center; min-width:0; min-height:clamp(360px,58vh,570px); }
         .sc02-character-glow { position:absolute; width:min(84%,490px); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,rgba(51,255,0,.13),rgba(0,0,0,0) 70%); filter:blur(18px); }
-        .sc02-character { position:relative; display:block; width:min(100%,600px); max-height:min(70vh,620px); object-fit:contain; object-position:center; background:transparent; filter:drop-shadow(0 22px 42px rgba(24,170,0,.22)); mix-blend-mode:screen; will-change:transform; }
+        .sc02-character { position:relative; display:block; width:min(100%,520px); max-height:min(66vh,560px); object-fit:contain; object-position:center; background:transparent; filter:brightness(1.08) contrast(1.06) drop-shadow(0 20px 38px rgba(24,170,0,.20)); mix-blend-mode:screen; will-change:transform; }
         .sc02-marquee { display:flex; min-height:56px; align-items:center; overflow:hidden; border-top:2px solid #36e900; border-bottom:2px solid #36e900; background:#000; }
         .sc02-marquee .slime-outline-text { position:relative; top:-2px; color:transparent !important; -webkit-text-stroke:1px #36e900; line-height:.92; }
         .sc02-section { background:#050705; }
@@ -926,7 +926,7 @@ export default function Landing02() {
           .sc02-hero-title { font-size:clamp(2.5rem,11vw,4.2rem); }
           .sc02-title-line { white-space:normal; }
           .sc02-character-area { min-height:240px; order:2; margin-top:-8px; }
-          .sc02-character { width:min(88%,400px); max-height:380px; }
+          .sc02-character { width:min(88%,390px); max-height:360px; }
           .sc02-quick-courses { grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin-top:30px; }
           .sc02-quick-course-label { font-size:10px; white-space:normal; }
           .sc02-quick-course-play { border-radius:7px; }
