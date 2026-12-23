@@ -3,6 +3,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { TurmaCard } from '@/components/dashboard/TurmaCard';
 import { useLMS } from '@/contexts/LMSContext';
+import { currentMonthKey } from '@/lib/payments';
 
 export default function AdminDashboard() {
   const { users, turmas, payments } = useLMS();
@@ -10,7 +11,7 @@ export default function AdminDashboard() {
   const students = users.filter(u => u.role === 'aluno');
   const professors = users.filter(u => u.role === 'professor');
   
-  const currentMonth = new Date().toISOString().slice(0, 7);
+  const currentMonth = currentMonthKey();
   const monthlyPayments = payments.filter(p => p.month === currentMonth);
   const paidThisMonth = monthlyPayments.filter(p => p.status === 'paid');
   const totalReceived = paidThisMonth.reduce((sum, p) => sum + p.amount, 0);

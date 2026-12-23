@@ -6,10 +6,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { LMSContext, useLMS, LMSContextType } from './LMSContext';
 import { User, UserRole, LMSData, Payment, Turma, Material, StudentSubmission, Announcement, AttendanceRecord, MaterialProgress } from '@/types/lms';
 import { isAcademicRole } from '@/lib/academic';
+import { courseMonths, planPaymentSync, resolveMonthlyFee } from '@/lib/payments';
 import { invokeAcademicFunction as invoke, resolveAcademicUser } from '@/lib/academic-session';
 
 const optional = (value: string | undefined) => value || null;
-const userFromRow = (p: any, role: UserRole): User => ({ id: p.id, name: p.name, email: p.email || '', password: '', role, cpf: p.cpf || undefined, phone: p.phone || undefined, address: p.address || undefined, turmaId: p.turma_id || undefined, turmaIds: p.turma_ids || [], createdAt: p.created_at, enrollmentDate: p.enrollment_date || undefined, courseStartDate: p.course_start_date || undefined, courseEndDate: p.course_end_date || undefined });
+const userFromRow = (p: any, role: UserRole): User => ({ id: p.id, name: p.name, email: p.email || '', password: '', role, cpf: p.cpf || undefined, phone: p.phone || undefined, address: p.address || undefined, turmaId: p.turma_id || undefined, turmaIds: p.turma_ids || [], createdAt: p.created_at, enrollmentDate: p.enrollment_date || undefined, courseStartDate: p.course_start_date || undefined, courseEndDate: p.course_end_date || undefined, monthlyFee: p.monthly_fee != null ? Number(p.monthly_fee) : undefined });
 
 
 async function rows(table: any) {
@@ -174,7 +175,34 @@ export function AcademicProvider({ children }: { children: ReactNode }) {
     addMaterial,deleteMaterial:action((id:string)=>save(supabase.from('materials').delete().eq('id',id))),
     addSubmission,updateSubmission:action((id:string,s:Partial<StudentSubmission>)=>save(supabase.from('submissions').update({status:s.status}).eq('id',id))),
     addPayment,updatePayment,markPaymentAsPaid,markPaymentAsPending,deletePayment:action((id:string)=>save(supabase.from('payments').delete().eq('id',id))),
-    generate2026Payments:action(async (studentId:string)=>{ const missing=Array.from({length:12},(_,i)=>`2026-${String(i+1).padStart(2,'0')}`).filter(m=>!d.payments.some(p=>p.studentId===studentId&&p.month===m)); if(missing.length) await save(supabase.from('payments').insert(missing.map(month=>({student_id:studentId,month,amount:299.90,status:'pending'})))); }),
+    syncStudentPayments: async (studentId: string, config?: { courseStartDate?: string; courseEndDate?: string; monthlyFee?: number }) => {
+      const student = d.users.find(u => u.id === studentId);
+      if (!student) return;
+      const months = courseMonths(config?.courseStartDate ?? student.courseStartDate, config?.courseEndDate ?? student.courseEndDate);
+      if (!months.length) return;
+      const existing = d.payments.filter(p => p.studentId === studentId);
+      const fee = config?.monthlyFee ?? resolveMonthlyFee(student, existing);
+      const plan = planPaymentSync(existing, months, fee);
+      try {
+        if (plan.deleteIds.length) {
+          const { error } = await supabase.from('payments').delete().in('id', plan.deleteIds);
+          if (error) throw error;
+        }
+        if (plan.updateAmountIds.length) {
+          const { error } = await supabase.from('payments').update({ amount: fee }).in('id', plan.updateAmountIds);
+          if (error) throw error;
+        }
+        if (plan.insertMonths.length) {
+          const { error } = await supabase.from('payments').insert(plan.insertMonths.map(month => ({ student_id: studentId, month, amount: fee, status: 'pending' })));
+          if (error) throw error;
+        }
+      } catch (error) {
+        toast.error('Não foi possível organizar as mensalidades: ' + (error instanceof Error ? error.message : 'erro desconhecido'));
+        throw error;
+      } finally {
+        await refresh();
+      }
+    },
     addAnnouncement,deleteAnnouncement:action((id:string)=>save(supabase.from('announcements').delete().eq('id',id))),addAttendanceRecord,toggleMaterialProgress,
     getStudentsByTurma:(id)=>d.users.filter(u=>u.role==='aluno'&&u.turmaId===id),
     getMaterialsByTurma:(id)=>d.materials.filter(m=>m.turmaId===id),getSubmissionsByTurma:(id)=>d.submissions.filter(s=>s.turmaId===id),

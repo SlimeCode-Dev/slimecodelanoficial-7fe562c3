@@ -21,11 +21,11 @@ Deno.serve(async (req) => {
     if (userErr || !userData.user) {
       return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
-    const schema = z.object({ email:z.string().trim().email(), password:z.string(), name:z.string().trim().min(1), role:z.enum(['admin','professor','aluno','vendedor','cliente']), cpf:z.string().optional(), phone:z.string().optional(), address:z.string().optional(), turmaId:z.union([z.string().uuid(),z.literal('')]).optional(), turmaIds:z.array(z.string().uuid()).optional(), enrollmentDate:z.string().optional(), courseStartDate:z.string().optional(), courseEndDate:z.string().optional() }).refine(body => creationPasswordAllowed(body.password, body.role));
+    const schema = z.object({ email:z.string().trim().email(), password:z.string(), name:z.string().trim().min(1), role:z.enum(['admin','professor','aluno','vendedor','cliente']), cpf:z.string().optional(), phone:z.string().optional(), address:z.string().optional(), turmaId:z.union([z.string().uuid(),z.literal('')]).optional(), turmaIds:z.array(z.string().uuid()).optional(), enrollmentDate:z.string().optional(), courseStartDate:z.string().optional(), courseEndDate:z.string().optional(), monthlyFee:z.number().positive().max(100000).optional() }).refine(body => creationPasswordAllowed(body.password, body.role));
     const parsed = schema.safeParse(await req.json());
     if (!parsed.success) return new Response(JSON.stringify({error:'Verifique o e-mail, a senha e os dados do cadastro.'}), {status:400,headers:{...corsHeaders,'Content-Type':'application/json'}});
     const body = parsed.data;
-    const { email, password, name, role, cpf, phone, address, turmaId, turmaIds, enrollmentDate, courseStartDate, courseEndDate } = body;
+    const { email, password, name, role, cpf, phone, address, turmaId, turmaIds, enrollmentDate, courseStartDate, courseEndDate, monthlyFee } = body;
     if (!email || !password || !name || !role || !ROLES.includes(role)) {
       return new Response(JSON.stringify({ error: 'invalid input' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
@@ -56,14 +56,21 @@ Deno.serve(async (req) => {
     }
     const userId = created.user.id;
 
-    const { error: profileErr } = await admin.from('profiles').upsert({
+    const profile = {
       id: userId, name, email,
       cpf: cpf ?? null, phone: phone ?? null, address: address ?? null,
       turma_id: turmaId || null, turma_ids: turmaIds ?? [],
       enrollment_date: enrollmentDate || null,
       course_start_date: courseStartDate || null,
       course_end_date: courseEndDate || null,
-    });
+    };
+    // monthly_fee existe após a migration; sem ela, o valor vive nas mensalidades.
+    let { error: profileErr } = await admin.from('profiles').upsert(
+      monthlyFee != null ? { ...profile, monthly_fee: monthlyFee } : profile,
+    );
+    if (profileErr && monthlyFee != null) {
+      ({ error: profileErr } = await admin.from('profiles').upsert(profile));
+    }
     if (profileErr) {
       await admin.auth.admin.deleteUser(userId);
       return new Response(JSON.stringify({ error: profileErr.message }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -74,12 +81,25 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: roleErr.message }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    // auto-generate 2026 payments for students
+    // Mensalidades do período do curso, no valor configurado para o aluno
     if (role === 'aluno') {
-      const months = ['01','02','03','04','05','06','07','08','09','10','11','12'];
-      const payments = months.map((m) => ({ student_id: userId, month: `2026-${m}`, amount: 299.9, status: 'pending' }));
-      const { error: paymentError } = await admin.from('payments').insert(payments);
-      if (paymentError) { await admin.auth.admin.deleteUser(userId); return new Response(JSON.stringify({error:paymentError.message}),{status:500,headers:{...corsHeaders,'Content-Type':'application/json'}}); }
+      const monthOf = (d?: string) => { const m = /^(\d{4})-(\d{2})/.exec(d || ''); return m && +m[2] >= 1 && +m[2] <= 12 ? `${m[1]}-${m[2]}` : null; };
+      const start = monthOf(courseStartDate), end = monthOf(courseEndDate);
+      const months: string[] = [];
+      if (start && end && end >= start) {
+        let [y, m] = start.split('-').map(Number);
+        const [endY, endM] = end.split('-').map(Number);
+        while ((y < endY || (y === endY && m <= endM)) && months.length <= 240) {
+          months.push(`${y}-${String(m).padStart(2, '0')}`);
+          if (++m > 12) { m = 1; y++; }
+        }
+      }
+      if (months.length) {
+        const amount = monthlyFee ?? 299.9;
+        const payments = months.map((month) => ({ student_id: userId, month, amount, status: 'pending' }));
+        const { error: paymentError } = await admin.from('payments').insert(payments);
+        if (paymentError) { await admin.auth.admin.deleteUser(userId); return new Response(JSON.stringify({error:paymentError.message}),{status:500,headers:{...corsHeaders,'Content-Type':'application/json'}}); }
+      }
     }
 
     return new Response(JSON.stringify({ ok: true, id: userId }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });

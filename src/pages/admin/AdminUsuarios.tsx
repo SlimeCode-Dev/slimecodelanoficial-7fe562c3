@@ -38,6 +38,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { StudentFinancialModal } from '@/components/StudentFinancialModal';
+import { courseMonths, paymentsInPeriod } from '@/lib/payments';
 
 // Form data type
 interface FormData {
@@ -50,6 +51,7 @@ interface FormData {
   turmaIds: string[];
   courseStartDate: string;
   courseEndDate: string;
+  monthlyFee: string;
 }
 
 // Props for UserForm component
@@ -197,6 +199,20 @@ function UserForm({
                 onChange={(e) => setFormData(prev => ({ ...prev, courseEndDate: e.target.value }))}
               />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="monthlyFee">Valor da Mensalidade (R$)</Label>
+            <Input
+              id="monthlyFee"
+              inputMode="decimal"
+              placeholder="Ex.: 250,00"
+              value={formData.monthlyFee}
+              onChange={(e) => setFormData(prev => ({ ...prev, monthlyFee: e.target.value }))}
+            />
+            <p className="text-xs text-muted-foreground">
+              Valor mensal deste aluno. As mensalidades são geradas do início ao término do curso.
+            </p>
           </div>
         </>
       )}
@@ -371,7 +387,7 @@ function UserCard({ user, turmas, pendingPayments, onEdit, onViewFinancial, onDe
 
 // Main component
 export default function AdminUsuarios() {
-  const { users, turmas, addUser, updateUser, deleteUser, getPaymentsByStudent } = useLMS();
+  const { users, turmas, addUser, updateUser, deleteUser, getPaymentsByStudent, syncStudentPayments } = useLMS();
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('all');
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
@@ -391,6 +407,7 @@ export default function AdminUsuarios() {
     turmaIds: [],
     courseStartDate: '',
     courseEndDate: '',
+    monthlyFee: '',
   });
 
   // Filter users
@@ -423,6 +440,7 @@ export default function AdminUsuarios() {
       turmaIds: [],
       courseStartDate: '',
       courseEndDate: '',
+      monthlyFee: '',
     });
     setShowPassword(false);
   };
@@ -444,6 +462,7 @@ export default function AdminUsuarios() {
       turmaIds: user.turmaIds || [],
       courseStartDate: user.courseStartDate || '',
       courseEndDate: user.courseEndDate || '',
+      monthlyFee: user.monthlyFee != null ? String(user.monthlyFee).replace('.', ',') : '',
     });
     setEditDialogOpen(true);
   };
@@ -453,8 +472,28 @@ export default function AdminUsuarios() {
     setFinancialModalOpen(true);
   };
 
+  const parseMonthlyFee = (): number | undefined | null => {
+    if (formData.role !== 'aluno' || !formData.monthlyFee.trim()) return undefined;
+    const value = Number(formData.monthlyFee.replace(/\./g, '').replace(',', '.'));
+    return Number.isFinite(value) && value > 0 ? Math.round(value * 100) / 100 : null;
+  };
+
+  const validateStudentDates = (): boolean => {
+    if (formData.role !== 'aluno') return true;
+    if (formData.courseStartDate && formData.courseEndDate && formData.courseEndDate < formData.courseStartDate) {
+      toast.error('A previsão de término não pode ser antes do início do curso.');
+      return false;
+    }
+    if (parseMonthlyFee() === null) {
+      toast.error('Informe um valor de mensalidade válido, maior que zero.');
+      return false;
+    }
+    return true;
+  };
+
   const handleSubmitCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validateStudentDates()) return;
     
     try {
     await addUser({
@@ -467,6 +506,7 @@ export default function AdminUsuarios() {
       turmaIds: formData.role === 'professor' ? formData.turmaIds : undefined,
       courseStartDate: formData.role === 'aluno' ? formData.courseStartDate : undefined,
       courseEndDate: formData.role === 'aluno' ? formData.courseEndDate : undefined,
+      monthlyFee: parseMonthlyFee() ?? undefined,
       enrollmentDate: formData.role === 'aluno' ? new Date().toISOString() : undefined,
     });
     
@@ -479,6 +519,7 @@ export default function AdminUsuarios() {
   const handleSubmitEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedUser) return;
+    if (!validateStudentDates()) return;
     
     try {
     await updateUser(selectedUser.id, {
@@ -491,8 +532,16 @@ export default function AdminUsuarios() {
       turmaIds: formData.role === 'professor' ? formData.turmaIds : undefined,
       courseStartDate: formData.role === 'aluno' ? formData.courseStartDate : undefined,
       courseEndDate: formData.role === 'aluno' ? formData.courseEndDate : undefined,
+      monthlyFee: parseMonthlyFee() ?? undefined,
     });
-    
+    if (formData.role === 'aluno') {
+      await syncStudentPayments(selectedUser.id, {
+        courseStartDate: formData.courseStartDate,
+        courseEndDate: formData.courseEndDate,
+        monthlyFee: parseMonthlyFee() ?? undefined,
+      });
+    }
+
     setEditDialogOpen(false);
     setSelectedUser(null);
     resetForm();
@@ -500,9 +549,11 @@ export default function AdminUsuarios() {
     } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível atualizar."); }
   };
 
-  const getPendingPayments = (userId: string) => {
-    const payments = getPaymentsByStudent(userId);
-    return payments.filter(p => p.status === 'pending').length;
+  const getPendingPayments = (user: User) => {
+    const payments = getPaymentsByStudent(user.id);
+    const months = courseMonths(user.courseStartDate, user.courseEndDate);
+    const relevant = months.length ? paymentsInPeriod(payments, months) : payments;
+    return relevant.filter(p => p.status === 'pending').length;
   };
 
   return (
@@ -569,7 +620,7 @@ export default function AdminUsuarios() {
                   key={user.id} 
                   user={user} 
                   turmas={turmas}
-                  pendingPayments={getPendingPayments(user.id)}
+                  pendingPayments={getPendingPayments(user)}
                   onEdit={handleEdit}
                   onViewFinancial={handleViewFinancial}
                   onDelete={deleteUser}
@@ -611,7 +662,7 @@ export default function AdminUsuarios() {
                   key={user.id} 
                   user={user} 
                   turmas={turmas}
-                  pendingPayments={getPendingPayments(user.id)}
+                  pendingPayments={getPendingPayments(user)}
                   onEdit={handleEdit}
                   onViewFinancial={handleViewFinancial}
                   onDelete={deleteUser}

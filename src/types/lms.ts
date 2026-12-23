@@ -18,6 +18,7 @@ export interface User {
   enrollmentDate?: string; // Data de matrícula para alunos
   courseStartDate?: string; // Data de início do curso
   courseEndDate?: string; // Data de previsão de término
+  monthlyFee?: number; // Valor da mensalidade configurado para o aluno
 }
 
 export interface Turma {

@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
-import { Check, Clock, DollarSign, TrendingUp, Search, ChevronRight } from 'lucide-react';
+import { Check, Clock, DollarSign, TrendingUp, Search, ChevronRight, AlertCircle } from 'lucide-react';
+import { currentMonthKey, isOverdue, monthLabel } from '@/lib/payments';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { useLMS } from '@/contexts/LMSContext';
@@ -15,28 +16,9 @@ import {
 import { PaymentHistoryModal } from '@/components/PaymentHistoryModal';
 import { User } from '@/types/lms';
 
-// Generate months from 2024 to 2026
-function generateMonths() {
-  const months = [];
-  const monthNames = [
-    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-  ];
-  
-  for (let year = 2024; year <= 2026; year++) {
-    for (let month = 0; month < 12; month++) {
-      const value = `${year}-${String(month + 1).padStart(2, '0')}`;
-      const label = `${monthNames[month]} ${year}`;
-      months.push({ value, label });
-    }
-  }
-  
-  return months;
-}
-
 export default function AdminFinanceiro() {
   const { users, payments, markPaymentAsPaid, getTurmaById } = useLMS();
-  const [selectedMonth, setSelectedMonth] = useState('2026-01');
+  const [selectedMonth, setSelectedMonth] = useState(currentMonthKey());
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStudent, setSelectedStudent] = useState<User | null>(null);
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
@@ -48,7 +30,12 @@ export default function AdminFinanceiro() {
   const totalReceived = monthPayments.filter(p => p.status === 'paid').reduce((sum, p) => sum + p.amount, 0);
   const pendingCount = monthPayments.filter(p => p.status === 'pending').length;
 
-  const months = useMemo(() => generateMonths(), []);
+  // Meses com mensalidades + mês atual, do mais recente ao mais antigo
+  const months = useMemo(() => {
+    const keys = new Set(payments.map(p => p.month));
+    keys.add(currentMonthKey());
+    return [...keys].sort().reverse().map(value => ({ value, label: monthLabel(value) }));
+  }, [payments]);
 
   // Filter students by search query
   const filteredStudents = useMemo(() => {
@@ -173,22 +160,30 @@ export default function AdminFinanceiro() {
                       </td>
                       <td className="px-6 py-4">
                         <span className="font-medium text-foreground">
-                          R$ {(payment?.amount || 299.90).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                          {payment ? `R$ ${payment.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '—'}
                         </span>
                       </td>
                       <td className="px-6 py-4">
+                        {!payment ? (
+                          <span className="text-sm text-muted-foreground">Sem mensalidade</span>
+                        ) : (
                         <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
-                          payment?.status === 'paid'
+                          payment.status === 'paid'
                             ? 'bg-success/10 text-success'
-                            : 'bg-warning/10 text-warning'
+                            : isOverdue(payment)
+                              ? 'bg-destructive/10 text-destructive'
+                              : 'bg-warning/10 text-warning'
                         }`}>
-                          {payment?.status === 'paid' ? (
+                          {payment.status === 'paid' ? (
                             <Check className="h-3 w-3" />
+                          ) : isOverdue(payment) ? (
+                            <AlertCircle className="h-3 w-3" />
                           ) : (
                             <Clock className="h-3 w-3" />
                           )}
-                          {payment?.status === 'paid' ? 'Pago' : 'Pendente'}
+                          {payment.status === 'paid' ? 'Pago' : isOverdue(payment) ? 'Atrasado' : 'Pendente'}
                         </span>
+                        )}
                       </td>
                       <td className="px-6 py-4 text-right">
                         {payment?.status === 'pending' ? (
@@ -265,15 +260,21 @@ export default function AdminFinanceiro() {
                 <div className="flex items-center justify-between pt-3 border-t border-border">
                   <div>
                     <p className="text-lg font-semibold text-foreground">
-                      R$ {(payment?.amount || 299.90).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      {payment ? `R$ ${payment.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : 'Sem mensalidade'}
                     </p>
+                    {payment && (
                     <span className={`inline-flex items-center gap-1 text-xs font-medium ${
-                      payment?.status === 'paid' ? 'text-success' : 'text-warning'
+                      payment.status === 'paid' ? 'text-success' : isOverdue(payment) ? 'text-destructive' : 'text-warning'
                     }`}>
-                      {payment?.status === 'paid' ? (
+                      {payment.status === 'paid' ? (
                         <>
                           <Check className="h-3 w-3" />
                           Pago {payment.paidAt && `em ${new Date(payment.paidAt).toLocaleDateString('pt-BR')}`}
+                        </>
+                      ) : isOverdue(payment) ? (
+                        <>
+                          <AlertCircle className="h-3 w-3" />
+                          Atrasado
                         </>
                       ) : (
                         <>
@@ -282,6 +283,7 @@ export default function AdminFinanceiro() {
                         </>
                       )}
                     </span>
+                    )}
                   </div>
 
                   {payment?.status === 'pending' && (

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, Turma, Material, StudentSubmission, Payment, LMSData, UserRole, Announcement, AttendanceRecord, MaterialProgress, GameTimeTransaction, GameSession, Expense, Computer, getSessionRemainingSeconds } from '@/types/lms';
 import { supabase } from '@/integrations/supabase/client';
+import { courseMonths, planPaymentSync, resolveMonthlyFee } from '@/lib/payments';
 
 export interface LMSContextType {
   currentUser: User | null;
@@ -38,7 +39,7 @@ export interface LMSContextType {
   getTurmaById: (id: string) => Turma | undefined;
   getUserById: (id: string) => User | undefined;
   getTurmasByProfessor: (professorId: string) => Turma[];
-  generate2026Payments: (studentId: string) => void;
+  syncStudentPayments: (studentId: string, config?: { courseStartDate?: string; courseEndDate?: string; monthlyFee?: number }) => void | Promise<void>;
   // Announcements
   addAnnouncement: (announcement: Omit<Announcement, 'id' | 'createdAt'>) => void;
   deleteAnnouncement: (id: string) => void;
@@ -677,17 +678,19 @@ export function LMSProvider({ children }: { children: ReactNode }) {
     };
     setData(prev => ({ ...prev, users: [...prev.users, newUser] }));
 
-    // Auto-create 2026 payments for new student
+    // Mensalidades do período do curso, no valor configurado para o aluno
     if (userData.role === 'aluno') {
-      const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
-      const newPayments = months.map(month => ({
+      const fee = resolveMonthlyFee(userData, []);
+      const newPayments = courseMonths(userData.courseStartDate, userData.courseEndDate).map(month => ({
         id: generateId(),
         studentId: newUser.id,
-        month: `2026-${month}`,
-        amount: 299.90,
+        month,
+        amount: fee,
         status: 'pending' as const,
       }));
-      setData(prev => ({ ...prev, payments: [...prev.payments, ...newPayments] }));
+      if (newPayments.length) {
+        setData(prev => ({ ...prev, payments: [...prev.payments, ...newPayments] }));
+      }
     }
 
     // Fire-and-forget cloud sync for lan house clients
@@ -924,30 +927,28 @@ export function LMSProvider({ children }: { children: ReactNode }) {
 
 
 
-  const generate2026Payments = (studentId: string) => {
-    const existingMonths = data.payments
-      .filter(p => p.studentId === studentId && p.month.startsWith('2026'))
-      .map(p => p.month);
-    
-    const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
-    const newPayments: Payment[] = [];
-    
-    months.forEach(month => {
-      const monthKey = `2026-${month}`;
-      if (!existingMonths.includes(monthKey)) {
-        newPayments.push({
-          id: generateId(),
-          studentId,
-          month: monthKey,
-          amount: 299.90,
-          status: 'pending',
-        });
+  const syncStudentPayments = (studentId: string, config?: { courseStartDate?: string; courseEndDate?: string; monthlyFee?: number }) => {
+    setData(prev => {
+      const student = prev.users.find(u => u.id === studentId);
+      if (!student) return prev;
+      const months = courseMonths(
+        config?.courseStartDate ?? student.courseStartDate,
+        config?.courseEndDate ?? student.courseEndDate,
+      );
+      if (!months.length) return prev;
+      const existing = prev.payments.filter(p => p.studentId === studentId);
+      const fee = config?.monthlyFee ?? resolveMonthlyFee(student, existing);
+      const plan = planPaymentSync(existing, months, fee);
+      const deleteIds = new Set(plan.deleteIds);
+      const updateIds = new Set(plan.updateAmountIds);
+      const payments = prev.payments
+        .filter(p => !deleteIds.has(p.id))
+        .map(p => (updateIds.has(p.id) ? { ...p, amount: fee } : p));
+      for (const month of plan.insertMonths) {
+        payments.push({ id: generateId(), studentId, month, amount: fee, status: 'pending' as const });
       }
+      return { ...prev, payments };
     });
-    
-    if (newPayments.length > 0) {
-      setData(prev => ({ ...prev, payments: [...prev.payments, ...newPayments] }));
-    }
   };
 
   // Announcements
@@ -1467,7 +1468,7 @@ export function LMSProvider({ children }: { children: ReactNode }) {
       getTurmaById,
       getUserById,
       getTurmasByProfessor,
-      generate2026Payments,
+      syncStudentPayments,
       addAnnouncement,
       deleteAnnouncement,
       addAttendanceRecord,

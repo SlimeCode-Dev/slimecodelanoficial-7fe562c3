@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
-import { Check, Clock, Calendar, RotateCcw } from 'lucide-react';
+import { Check, Clock, Calendar, RotateCcw, AlertCircle } from 'lucide-react';
+import { courseMonths, monthLabel, paymentsInPeriod, resolveMonthlyFee, isOverdue } from '@/lib/payments';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useLMS } from '@/contexts/LMSContext';
@@ -11,10 +12,7 @@ interface PaymentHistoryModalProps {
   student: User;
 }
 
-const monthNames = [
-  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-];
+
 
 export function PaymentHistoryModal({
   open,
@@ -27,25 +25,23 @@ export function PaymentHistoryModal({
   const turma = student.turmaId ? getTurmaById(student.turmaId) : null;
   const enrollmentDate = student.enrollmentDate || student.createdAt;
   
-  // Generate 2026 months
-  const paymentHistory = useMemo(() => {
-    const months: { month: string; label: string; payment?: Payment }[] = [];
-    
-    for (let m = 0; m < 12; m++) {
-      const monthKey = `2026-${String(m + 1).padStart(2, '0')}`;
-      const existingPayment = studentPayments.find(p => p.month === monthKey);
-      
-      months.push({
-        month: monthKey,
-        label: `${monthNames[m]} 2026`,
-        payment: existingPayment,
-      });
-    }
-    
-    return months;
-  }, [studentPayments]);
-  
-  const totalPaid = studentPayments.filter(p => p.status === 'paid' && p.month.startsWith('2026')).reduce((sum, p) => sum + p.amount, 0);
+  // Mensalidades do período do curso (ou as existentes, sem datas definidas)
+  const months = useMemo(() => {
+    const period = courseMonths(student.courseStartDate, student.courseEndDate);
+    return period.length ? period : [...new Set(studentPayments.map(p => p.month))].sort();
+  }, [student.courseStartDate, student.courseEndDate, studentPayments]);
+  const periodPayments = useMemo(
+    () => paymentsInPeriod(studentPayments, months),
+    [studentPayments, months],
+  );
+  const monthlyFee = resolveMonthlyFee(student, studentPayments);
+  const paymentHistory = months.map(month => ({
+    month,
+    label: monthLabel(month),
+    payment: periodPayments.find(p => p.month === month),
+  }));
+
+  const totalPaid = periodPayments.filter(p => p.status === 'paid').reduce((sum, p) => sum + p.amount, 0);
   const totalPending = paymentHistory.filter(h => !h.payment || h.payment.status === 'pending').length;
 
   const handleMarkAsPaid = (monthKey: string, existingPayment?: Payment) => {
@@ -55,7 +51,7 @@ export function PaymentHistoryModal({
       addPayment({
         studentId: student.id,
         month: monthKey,
-        amount: 299.90,
+        amount: monthlyFee,
         status: 'paid',
         paidAt: new Date().toISOString(),
       });
@@ -89,7 +85,7 @@ export function PaymentHistoryModal({
             <p className="text-2xl font-bold text-foreground">
               R$ {totalPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
             </p>
-            <p className="text-xs text-muted-foreground">Total Pago (2026)</p>
+            <p className="text-xs text-muted-foreground">Total Pago</p>
           </div>
           <div className="text-center">
             <p className="text-2xl font-bold text-warning">{totalPending}</p>
@@ -119,10 +115,12 @@ export function PaymentHistoryModal({
               >
                 <div className="flex items-center gap-3">
                   <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${
-                    payment?.status === 'paid' ? 'bg-success/10' : 'bg-warning/10'
+                    payment?.status === 'paid' ? 'bg-success/10' : payment && isOverdue(payment) ? 'bg-destructive/10' : 'bg-warning/10'
                   }`}>
                     {payment?.status === 'paid' ? (
                       <Check className="h-5 w-5 text-success" />
+                    ) : payment && isOverdue(payment) ? (
+                      <AlertCircle className="h-5 w-5 text-destructive" />
                     ) : (
                       <Clock className="h-5 w-5 text-warning" />
                     )}
@@ -130,7 +128,7 @@ export function PaymentHistoryModal({
                   <div>
                     <p className="font-medium text-foreground">{label}</p>
                     <p className="text-sm text-muted-foreground">
-                      R$ {(payment?.amount || 299.90).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      R$ {(payment?.amount ?? monthlyFee).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                     </p>
                   </div>
                 </div>
@@ -161,9 +159,11 @@ export function PaymentHistoryModal({
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-3 py-1 text-xs font-medium text-warning">
-                        <Clock className="h-3 w-3" />
-                        Pendente
+                      <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
+                        payment && isOverdue(payment) ? 'bg-destructive/10 text-destructive' : 'bg-warning/10 text-warning'
+                      }`}>
+                        {payment && isOverdue(payment) ? <AlertCircle className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
+                        {payment && isOverdue(payment) ? 'Atrasado' : 'Pendente'}
                       </span>
                       <Button
                         size="sm"

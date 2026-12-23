@@ -107,6 +107,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          monthly_fee?: number | null
           name?: string
         }
         Relationships: []
@@ -529,6 +530,7 @@ export type Database = {
           email: string | null
           enrollment_date: string | null
           id: string
+          monthly_fee: number | null
           name: string
           phone: string | null
           turma_id: string | null
@@ -545,6 +547,7 @@ export type Database = {
           email?: string | null
           enrollment_date?: string | null
           id: string
+          monthly_fee?: number | null
           name?: string
           phone?: string | null
           turma_id?: string | null
