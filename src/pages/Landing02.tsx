@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useState, ReactNode } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Search,
   ShoppingBag,
@@ -64,7 +64,7 @@ function Reveal({
 const navLinks = [
   { label: "INÍCIO", href: "#home" },
   { label: "CURSOS", href: "#apresentacao", dropdown: true },
-  { label: "ESPAÇO", href: "#gamehouse" },
+  { label: "ESPAÇO", href: "#blog" },
   { label: "LOJA", href: "/loja", isRoute: true },
   { label: "CONTATOS", href: "#contato" },
 ];
@@ -150,6 +150,7 @@ function Hero() {
   const { currentUser } = useLMS();
   const { content, updateContent } = useSiteContent();
   const canEdit = currentUser?.role === "admin";
+  const reduceMotion = useReducedMotion();
   const titleParts = content.heroTitle.trim().split(/\\s+/);
   const firstLine = titleParts.shift() || "DESENVOLVIMENTO";
   const secondLine = titleParts.join(" ") || "DE JOGOS E DESIGN";
@@ -221,8 +222,8 @@ function Hero() {
           src={mascotAvatar}
           alt="Personagem Slime Code com notebook"
           className="sc02-character"
-          animate={{ y: [0, -13, 0] }}
-          transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
+          animate={reduceMotion ? { y: 0 } : { y: [0, -13, 0] }}
+          transition={reduceMotion ? { duration: 0 } : { duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
         />
       </div>
     </section>
@@ -862,7 +863,7 @@ function Footer() {
 
 /* ------------------------------ Page ------------------------------ */
 
-export default function Landing() {
+export default function Landing02() {
   return (
     <div className="sc02 slime-font min-h-screen text-white">
 <style>{`
@@ -903,6 +904,7 @@ export default function Landing() {
         .sc02-section { background:#050705; }
         @media(max-width:900px) {
           .sc02-hero { grid-template-columns:minmax(0,1fr) minmax(260px,.8fr); gap:18px; padding-left:5vw; padding-right:5vw; }
+          .sc02-title-line { white-space:normal; }
           .sc02-hero-title { font-size:clamp(2.55rem,6.4vw,4.1rem); }
           .sc02-character-area { min-height:340px; }
           .sc02-quick-courses { grid-template-columns:repeat(4,minmax(64px,1fr)); }
