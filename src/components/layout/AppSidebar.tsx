@@ -19,7 +19,8 @@ import {
   Gamepad2,
   Timer,
   Wallet,
-  CalendarPlus
+  CalendarPlus,
+  BarChart3
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useLMS } from '@/contexts/LMSContext';
@@ -43,6 +44,7 @@ const adminNav: NavItem[] = [
   { title: 'Vídeo-aulas', url: '/admin/videos', icon: Video },
   { title: 'Entregas', url: '/admin/entregas', icon: Upload },
   { title: 'Financeiro', url: '/admin/financeiro', icon: CreditCard },
+  { title: 'Relatório Financeiro', url: '/admin/relatorio-financeiro', icon: BarChart3 },
   { title: 'Lan House (Tempo)', url: '/vendedor', icon: Gamepad2 },
   { title: 'Tempos em andamento', url: '/vendedor/ativos', icon: Timer },
   { title: 'Histórico financeiro', url: '/vendedor/financeiro', icon: Wallet },

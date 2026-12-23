@@ -29,6 +29,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsuarios from "./pages/admin/AdminUsuarios";
 import AdminTurmas from "./pages/admin/AdminTurmas";
 import AdminFinanceiro from "./pages/admin/AdminFinanceiro";
+import AdminRelatorioFinanceiro from "./pages/admin/AdminRelatorioFinanceiro";
 import AdminMateriais from "./pages/admin/AdminMateriais";
 import AdminVideos from "./pages/admin/AdminVideos";
 import AdminEntregas from "./pages/admin/AdminEntregas";
@@ -120,6 +121,7 @@ function AppRoutes() {
       <Route path="/admin/videos" element={<ProtectedRoute allowedRoles={['admin']}><AdminVideos /></ProtectedRoute>} />
       <Route path="/admin/entregas" element={<ProtectedRoute allowedRoles={['admin']}><AdminEntregas /></ProtectedRoute>} />
       <Route path="/admin/financeiro" element={<ProtectedRoute allowedRoles={['admin']}><AdminFinanceiro /></ProtectedRoute>} />
+      <Route path="/admin/relatorio-financeiro" element={<ProtectedRoute allowedRoles={['admin']}><AdminRelatorioFinanceiro /></ProtectedRoute>} />
 
       {/* Professor Routes */}
       <Route path="/professor" element={<ProtectedRoute allowedRoles={['professor']}><ProfessorDashboard /></ProtectedRoute>} />
