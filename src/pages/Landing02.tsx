@@ -35,7 +35,7 @@ import {
 import { useLMS } from "@/contexts/LMSContext";
 import { useSiteContent, getYoutubeId, type BlogCategory } from "@/contexts/SiteContentContext";
 import { EditableText, EditableImage, EditableVideo, T } from "@/components/landing/Editable";
-import heroCharacter from "@/assets/hero-character-fixed.webp";
+import heroCharacter from "@/assets/mascot-design.jpg";
 
 /* ------------------------------ Helpers ------------------------------ */
 
@@ -907,7 +907,7 @@ export default function Landing02() {
         .sc02-quick-course:hover .sc02-quick-course-play { transform:translateY(-3px); filter:brightness(1.1); }
         .sc02-character-area { position:relative; z-index:1; display:flex; align-self:center; align-items:center; justify-content:center; min-width:0; min-height:clamp(340px,54vh,540px); }
         .sc02-character-glow { position:absolute; width:min(80%,440px); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,rgba(51,255,0,.16),rgba(0,0,0,0) 69%); filter:blur(14px); }
-        .sc02-character { position:relative; display:block; width:min(100%,560px); max-height:min(68vh,600px); object-fit:contain; filter:drop-shadow(0 18px 34px rgba(24,170,0,.28)); will-change:transform; }
+        .sc02-character { position:relative; display:block; width:min(100%,560px); max-height:min(68vh,600px); object-fit:contain; filter:drop-shadow(0 18px 34px rgba(24,170,0,.28)); mix-blend-mode:screen; will-change:transform; }
         .sc02-marquee { display:flex; min-height:56px; align-items:center; overflow:hidden; border-top:2px solid #36e900; border-bottom:2px solid #36e900; background:#000; }
         .sc02-marquee .slime-outline-text { color:transparent !important; -webkit-text-stroke:1px #36e900; }
         .sc02-section { background:#050705; }
