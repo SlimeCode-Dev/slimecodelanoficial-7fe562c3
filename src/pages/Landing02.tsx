@@ -35,7 +35,7 @@ import {
 import { useLMS } from "@/contexts/LMSContext";
 import { useSiteContent, getYoutubeId, type BlogCategory } from "@/contexts/SiteContentContext";
 import { EditableText, EditableImage, EditableVideo, T } from "@/components/landing/Editable";
-import mascotAvatar from "@/assets/slimecode-avatar-gamer.webp";
+import heroCharacter from "@/assets/hero-character.webp";
 
 /* ------------------------------ Helpers ------------------------------ */
 
@@ -151,9 +151,11 @@ function Hero() {
   const { content, updateContent } = useSiteContent();
   const canEdit = currentUser?.role === "admin";
   const reduceMotion = useReducedMotion();
-  const titleParts = content.heroTitle.trim().split(/\\s+/);
-  const firstLine = titleParts.shift() || "DESENVOLVIMENTO";
-  const secondLine = titleParts.join(" ") || "DE JOGOS E DESIGN";
+  const normalizedTitle = content.heroTitle.trim().replace(/\s+/g, " ");
+  const titleParts = normalizedTitle.split(/\s+/);
+  const isDevelopmentTitle = normalizedTitle.toUpperCase().startsWith("DESENVOLVIMENTO");
+  const firstLine = isDevelopmentTitle ? "DESENVOLVIMENTO" : (titleParts.shift() || "DESENVOLVIMENTO");
+  const secondLine = isDevelopmentTitle ? "DE JOGOS E DESIGN" : (titleParts.join(" ") || "DE JOGOS E DESIGN");
   const highlightWords = (line: string) =>
     line.split(/(JOGOS|DESIGN)/gi).map((part, index) =>
       /^(JOGOS|DESIGN)$/i.test(part)
@@ -176,19 +178,26 @@ function Hero() {
         </span>
 
         <h1 className="sc02-hero-title">
-          {canEdit ? (
-            <EditableText
-              as="span"
-              canEdit={canEdit}
-              value={content.heroTitle}
-              onChange={(value) => updateContent({ heroTitle: value })}
-            />
-          ) : (
-            <>
-              <span className="sc02-title-line">{highlightWords(firstLine)}</span>
-              <span className="sc02-title-line">{highlightWords(secondLine)}</span>
-            </>
-          )}
+          <span className="sc02-title-line">
+            {canEdit ? (
+              <EditableText
+                as="span"
+                canEdit={canEdit}
+                value={firstLine}
+                onChange={(value) => updateContent({ heroTitle: `${value} ${secondLine}` })}
+              />
+            ) : highlightWords(firstLine)}
+          </span>
+          <span className="sc02-title-line">
+            {canEdit ? (
+              <EditableText
+                as="span"
+                canEdit={canEdit}
+                value={secondLine}
+                onChange={(value) => updateContent({ heroTitle: `${firstLine} ${value}` })}
+              />
+            ) : highlightWords(secondLine)}
+          </span>
         </h1>
 
         <p className="sc02-hero-description">
@@ -219,7 +228,7 @@ function Hero() {
       <div className="sc02-character-area">
         <div className="sc02-character-glow" />
         <motion.img
-          src={mascotAvatar}
+          src={heroCharacter}
           alt="Personagem Slime Code com notebook"
           className="sc02-character"
           animate={reduceMotion ? { y: 0 } : { y: [0, -13, 0] }}
@@ -875,13 +884,13 @@ export default function Landing02() {
         .sc02-nav-link:hover { color:#36e900; }
         .sc02-student-link { display:inline-flex; align-items:center; justify-content:center; min-width:136px; padding:10px 20px; border-radius:999px; background:#36e900; color:#050505; font-size:12px; font-weight:700; transition:transform .2s ease,background .2s ease; }
         .sc02-student-link:hover { transform:translateY(-2px); background:#56ff20; }
-        .sc02-hero { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); align-items:center; gap:clamp(20px,4vw,58px); width:100%; min-height:calc(100svh - 122px); padding:clamp(36px,5.2vw,76px) max(7vw,calc((100vw - 1200px)/2)) 34px; overflow:hidden; background:#000; }
+        .sc02-hero { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr); align-items:stretch; gap:clamp(20px,3.2vw,54px); width:100%; min-height:calc(100svh - 122px); padding:clamp(62px,8vh,100px) clamp(32px,8.2vw,140px) 34px; overflow:hidden; background:#000; }
         .sc02-hero:before { content:""; position:absolute; z-index:-2; inset:auto -7% -8% -7%; height:36%; background:linear-gradient(180deg,rgba(0,0,0,0),rgba(9,39,9,.72)); clip-path:polygon(0 45%,18% 62%,38% 76%,59% 39%,78% 18%,100% 34%,100% 100%,0 100%); }
         .sc02-hero:after { content:""; position:absolute; z-index:-2; right:-11%; bottom:-26%; width:62%; height:62%; border-radius:50%; background:radial-gradient(ellipse,rgba(40,190,0,.16),rgba(0,0,0,0) 68%); pointer-events:none; }
-        .sc02-hero-copy { position:relative; z-index:2; width:100%; max-width:650px; }
+        .sc02-hero-copy { position:relative; z-index:2; align-self:start; width:100%; max-width:720px; margin-top:clamp(0px,1.2vh,12px); }
         .sc02-hero-kicker { display:block; margin-bottom:9px; color:#36e900; font-size:clamp(10px,.95vw,13px); font-weight:600; line-height:1.35; }
-        .sc02-hero-title { margin:0; color:#fff; font-family:Inter,Arial,sans-serif; font-size:clamp(2.7rem,5.25vw,5.05rem); font-weight:850; letter-spacing:-.055em; line-height:.99; text-transform:uppercase; }
-        .sc02-title-line { display:block; white-space:nowrap; }
+        .sc02-hero-title { display:flex; flex-direction:column; align-items:flex-start; margin:0; color:#fff; font-family:Inter,Arial,sans-serif; font-size:clamp(2.75rem,4.65vw,4.55rem); font-weight:900; letter-spacing:-.06em; line-height:.98; text-transform:uppercase; }
+        .sc02-title-line { display:block; width:max-content; max-width:100%; white-space:nowrap; }
         .sc02-title-accent { color:#36e900; }
         .sc02-hero-description { max-width:440px; margin-top:18px; color:#e3e3e3; font-size:clamp(12px,1vw,14px); font-weight:600; line-height:1.45; }
         .sc02-hero-actions { display:flex; flex-wrap:wrap; gap:14px; margin-top:22px; }
@@ -896,16 +905,16 @@ export default function Landing02() {
         .sc02-quick-course-play { display:grid; width:100%; aspect-ratio:1.55/1; place-items:center; border-radius:10px; background:#36e900; color:white; transition:transform .2s ease,filter .2s ease; }
         .sc02-quick-course-play svg { width:26px; height:26px; padding:5px; border-radius:50%; background:rgba(0,160,0,.33); }
         .sc02-quick-course:hover .sc02-quick-course-play { transform:translateY(-3px); filter:brightness(1.1); }
-        .sc02-character-area { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; min-width:0; min-height:430px; }
+        .sc02-character-area { position:relative; z-index:1; display:flex; align-self:center; align-items:center; justify-content:center; min-width:0; min-height:clamp(340px,54vh,540px); }
         .sc02-character-glow { position:absolute; width:min(80%,440px); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,rgba(51,255,0,.16),rgba(0,0,0,0) 69%); filter:blur(14px); }
-        .sc02-character { position:relative; display:block; width:min(100%,510px); max-height:clamp(330px,48vw,555px); object-fit:contain; filter:drop-shadow(0 18px 34px rgba(24,170,0,.22)); will-change:transform; }
+        .sc02-character { position:relative; display:block; width:min(100%,560px); max-height:min(68vh,600px); object-fit:contain; filter:drop-shadow(0 18px 34px rgba(24,170,0,.28)); will-change:transform; }
         .sc02-marquee { display:flex; min-height:56px; align-items:center; overflow:hidden; border-top:2px solid #36e900; border-bottom:2px solid #36e900; background:#000; }
         .sc02-marquee .slime-outline-text { color:transparent !important; -webkit-text-stroke:1px #36e900; }
         .sc02-section { background:#050705; }
         @media(max-width:900px) {
           .sc02-hero { grid-template-columns:minmax(0,1fr) minmax(260px,.8fr); gap:18px; padding-left:5vw; padding-right:5vw; }
           .sc02-title-line { white-space:normal; }
-          .sc02-hero-title { font-size:clamp(2.55rem,6.4vw,4.1rem); }
+          .sc02-hero-title { font-size:clamp(2.45rem,5.4vw,3.8rem); }
           .sc02-character-area { min-height:340px; }
           .sc02-quick-courses { grid-template-columns:repeat(4,minmax(64px,1fr)); }
         }
@@ -917,7 +926,7 @@ export default function Landing02() {
           .sc02-hero-title { font-size:clamp(2.5rem,11vw,4.2rem); }
           .sc02-title-line { white-space:normal; }
           .sc02-character-area { min-height:240px; order:2; margin-top:-8px; }
-          .sc02-character { width:min(88%,330px); max-height:330px; }
+          .sc02-character { width:min(88%,380px); max-height:360px; }
           .sc02-quick-courses { grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin-top:30px; }
           .sc02-quick-course-label { font-size:10px; white-space:normal; }
           .sc02-quick-course-play { border-radius:7px; }
