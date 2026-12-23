@@ -50,7 +50,7 @@ const styles = `
 .loja04-nav{display:flex;align-items:center;gap:22px;min-height:72px}
 .loja04-brand{display:flex;align-items:center;gap:10px;font-size:1.35rem;font-weight:900;letter-spacing:-.04em;white-space:nowrap}
 .loja04-brand b{color:var(--green)}
-.loja04-logo{width:31px;height:33px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(57,255,20,.35))}
+.loja04-logo{width:49px;height:33px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(57,255,20,.35))}
 .loja04-menu{display:flex;align-items:center;gap:5px;margin-left:auto}
 .loja04-menu a{padding:11px 13px;border-radius:999px;color:#dcebda;font-size:.9rem;font-weight:700;transition:.2s}
 .loja04-menu a:hover{background:rgba(57,255,20,.1);color:var(--soft)}
@@ -100,7 +100,7 @@ const styles = `
 .loja04-results{margin-left:auto;color:var(--muted);font:700 .8rem 'JetBrains Mono',monospace}
 .loja04-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .loja04-empty{padding:clamp(44px,7vw,80px);border:1px dashed rgba(141,255,87,.4);border-radius:32px;background:radial-gradient(600px 300px at 50% 0%,rgba(57,255,20,.12),transparent 70%),var(--panel);text-align:center}
-.loja04-empty img{width:84px;height:90px;object-fit:contain;image-rendering:pixelated;margin:0 auto 20px;animation:loja04-bob 2.8s ease-in-out infinite;will-change:transform}
+.loja04-empty img{width:134px;height:90px;object-fit:contain;image-rendering:pixelated;margin:0 auto 20px;animation:loja04-bob 2.8s ease-in-out infinite;will-change:transform}
 .loja04-empty h3{margin:0 0 10px;font-size:1.6rem;font-weight:900}
 .loja04-empty p{margin:0 auto 26px;max-width:46ch;color:var(--muted);line-height:1.65}
 .loja04-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
