@@ -202,14 +202,14 @@ export default function Loja() {
       {/* Header no estilo da página 04 */}
       <header className="loja04-header">
         <div className="wrap loja04-nav">
-          <Link to="/04" className="loja04-brand" aria-label="Slime Code — página inicial">
+          <Link to="/" className="loja04-brand" aria-label="Slime Code — página inicial">
             <img className="loja04-logo" src={page04Logo} alt="Logomarca Slime Code" />
             <span>Slime<b>Code</b></span>
           </Link>
           <nav className="loja04-menu" aria-label="Navegação da loja">
-            <Link to="/04">Início</Link>
-            <Link to="/04#cursos">Cursos</Link>
-            <Link to="/04#espaco">Game House</Link>
+            <Link to="/">Início</Link>
+            <Link to="/#cursos">Cursos</Link>
+            <Link to="/#espaco">Game House</Link>
             <Link to="/loja" className="active" aria-current="page">Loja</Link>
             <Link to="/login">Área do aluno</Link>
           </nav>
@@ -278,7 +278,7 @@ export default function Loja() {
                   <span className="eyebrow">Vitrine Slime Code</span>
                   <h2><T id="loja.produtos.heading">Nossos Produtos</T></h2>
                 </div>
-                <Link to="/04" className="btn btn-ghost">
+                <Link to="/" className="btn btn-ghost">
                   <ArrowLeft size={18} /> Voltar ao site
                 </Link>
               </div>
@@ -404,7 +404,7 @@ export default function Loja() {
                   </p>
                   <div className="loja04-final-ctas">
                     <a href="#produtos" className="btn loja04-btn-dark">Ver produtos <ArrowRight size={18} /></a>
-                    <Link to="/04#cursos" className="btn loja04-btn-outline">Conhecer os cursos</Link>
+                    <Link to="/#cursos" className="btn loja04-btn-outline">Conhecer os cursos</Link>
                   </div>
                 </div>
                 <div className="loja04-final-mascot">
@@ -444,9 +444,9 @@ export default function Loja() {
             <div>
               <h3>Slime Code</h3>
               <ul>
-                <li><Link to="/04">Página inicial</Link></li>
-                <li><Link to="/04#cursos">Cursos</Link></li>
-                <li><Link to="/04#espaco">Game House</Link></li>
+                <li><Link to="/">Página inicial</Link></li>
+                <li><Link to="/#cursos">Cursos</Link></li>
+                <li><Link to="/#espaco">Game House</Link></li>
                 <li><Link to="/login">Área do aluno</Link></li>
                 <li><Link to="/">Site principal</Link></li>
               </ul>

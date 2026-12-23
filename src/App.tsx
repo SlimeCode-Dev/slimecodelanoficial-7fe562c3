@@ -19,6 +19,8 @@ import Landing01 from "./pages/Landing01";
 import Loja from "./pages/Loja";
 import CursoDesenvolvimentoJogos from "./pages/CursoDesenvolvimentoJogos";
 import CursoDesignGrafico from "./pages/CursoDesignGrafico";
+import CursoInformaticaBasica from "./pages/CursoInformaticaBasica";
+import CursoIngles from "./pages/CursoIngles";
 import GaleriaJogos from "./pages/GaleriaJogos";
 import NotFound from "./pages/NotFound";
 
@@ -83,7 +85,8 @@ function AppRoutes() {
   return (
     <Routes>
       {/* Landing Page */}
-      <Route path="/" element={<Landing />} />
+      <Route path="/" element={<Landing04 />} />
+      <Route path="/antiga" element={<Landing />} />
       <Route path="/02" element={<Landing02 />} />
       <Route path="/04" element={<Landing04 />} />
       <Route path="/pagina-teste" element={<PaginaTeste />} />
@@ -95,6 +98,8 @@ function AppRoutes() {
       {/* Course Detail Pages */}
       <Route path="/cursos/desenvolvimento-de-jogos" element={<CursoDesenvolvimentoJogos />} />
       <Route path="/cursos/design-grafico" element={<CursoDesignGrafico />} />
+      <Route path="/cursos/informatica-basica" element={<CursoInformaticaBasica />} />
+      <Route path="/cursos/ingles" element={<CursoIngles />} />
       <Route path="/galeria-jogos" element={<GaleriaJogos />} />
 
 

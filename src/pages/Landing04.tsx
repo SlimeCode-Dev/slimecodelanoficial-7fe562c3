@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ArrowRight, ArrowUp, ArrowUpRight, Check, Code2, Gamepad2, Image as ImageIcon,
   Laptop, Mail, Menu, Monitor, Palette, Play, Plus, Search,
@@ -13,31 +13,13 @@ import page04Games from "@/assets/page04-games.webp";
 import page04Computing from "@/assets/page04-computing.webp";
 import page04GameHouse from "@/assets/page04-gamehouse.webp";
 import page04Logo from "@/assets/page04-logo";
+import { COURSE_YOUTUBE_IDS, youtubeEmbedUrl } from "@/data/courseVideos";
 
-/* =====================================================================
-   VÍDEOS DOS CURSOS (YouTube) — edite aqui quando gravar os vídeos.
-   Cole o ID do vídeo (ex.: "dQw4w9WgXcQ") ou o link completo do YouTube
-   entre as aspas de cada curso. Enquanto estiver vazio (""), o botão de
-   play mostra "Vídeo em breve". Não precisa mexer em nenhum outro lugar.
-   ===================================================================== */
-const COURSE_YOUTUBE_IDS: Record<string, string> = {
-  jogos: "",        // Desenvolvimento de Jogos
-  design: "",       // Design Gráfico
-  informatica: "",  // Informática Básica
-  ingles: "",       // Inglês
-  trilha: "",       // Trilha Jogos + Design (vídeo da seção "crie o jogo inteiro")
-};
-
-function youtubeEmbedUrl(value: string): string | null {
-  const v = value.trim();
-  if (!v) return null;
-  const match = v.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);
-  const id = match ? match[1] : (/^[\w-]{6,}$/.test(v) ? v : null);
-  return id ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : null;
-}
+/* Vídeos dos cursos (YouTube): edite em src/data/courseVideos.ts */
 
 type Course = {
   key: string;
+  route: string;
   tag: string;
   num: string;
   title: string;
@@ -52,6 +34,7 @@ type Course = {
 const courses: Course[] = [
   {
     key: "jogos",
+    route: "/cursos/desenvolvimento-de-jogos",
     tag: "Mais procurado",
     num: "01",
     title: "Desenvolvimento de Jogos",
@@ -64,6 +47,7 @@ const courses: Course[] = [
   },
   {
     key: "design",
+    route: "/cursos/design-grafico",
     tag: "Criatividade",
     num: "02",
     title: "Design Gráfico",
@@ -76,6 +60,7 @@ const courses: Course[] = [
   },
   {
     key: "informatica",
+    route: "/cursos/informatica-basica",
     tag: "Para começar",
     num: "03",
     title: "Informática Básica",
@@ -88,6 +73,7 @@ const courses: Course[] = [
   },
   {
     key: "ingles",
+    route: "/cursos/ingles",
     tag: "Conversação",
     num: "04",
     title: "Inglês",
@@ -775,7 +761,6 @@ export default function Landing04() {
   const [progress, setProgress] = useState(0);
   const [showTop, setShowTop] = useState(false);
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
-  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [videoOpen, setVideoOpen] = useState(false);
   const [videoTarget, setVideoTarget] = useState<{ key: string; title: string; desc: string; course: Course | null } | null>(null);
   const [coursesOpen, setCoursesOpen] = useState(false);
@@ -790,6 +775,17 @@ export default function Landing04() {
   const coursesButtonRef = useRef<HTMLButtonElement>(null);
   const coursesWrapRef = useRef<HTMLDivElement>(null);
   const coursesCloseTimer = useRef<number | null>(null);
+  const location = useLocation();
+
+  // Ao chegar de outra página com #cursos/#espaco/#contato, rola até a seção.
+  useEffect(() => {
+    if (!location.hash) return;
+    const id = location.hash.slice(1);
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [location.hash]);
 
   const filteredCourses = useMemo(() => {
     const q = search.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -802,35 +798,25 @@ export default function Landing04() {
   }, [activeFilter, search]);
 
   const closeModal = () => {
-    setSelectedCourse(null);
     setVideoOpen(false);
     setVideoTarget(null);
     window.setTimeout(() => lastFocusedRef.current?.focus(), 0);
   };
 
-  const openCourse = (course: Course) => {
-    lastFocusedRef.current = document.activeElement as HTMLElement | null;
-    setVideoOpen(false);
-    setSelectedCourse(course);
-  };
-
   const openVideo = () => {
     lastFocusedRef.current = document.activeElement as HTMLElement | null;
-    setSelectedCourse(null);
     setVideoTarget(null);
     setVideoOpen(true);
   };
 
   const openCourseVideo = (course: Course) => {
     lastFocusedRef.current = document.activeElement as HTMLElement | null;
-    setSelectedCourse(null);
     setVideoOpen(false);
     setVideoTarget({ key: course.key, title: course.title, desc: course.desc, course });
   };
 
   const openTrackVideo = () => {
     lastFocusedRef.current = document.activeElement as HTMLElement | null;
-    setSelectedCourse(null);
     setVideoOpen(false);
     setVideoTarget({
       key: "trilha",
@@ -841,24 +827,24 @@ export default function Landing04() {
   };
 
   useEffect(() => {
-    if (!selectedCourse && !videoOpen && !videoTarget) return;
+    if (!videoOpen && !videoTarget) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     modalCloseRef.current?.focus();
     return () => { document.body.style.overflow = previousOverflow; };
-  }, [selectedCourse, videoOpen, videoTarget]);
+  }, [videoOpen, videoTarget]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (selectedCourse || videoOpen || videoTarget) { closeModal(); return; }
+      if (videoOpen || videoTarget) { closeModal(); return; }
       if (coursesOpen) { setCoursesOpen(false); coursesButtonRef.current?.focus(); return; }
       if (searchOpen) { setSearchOpen(false); searchButtonRef.current?.focus(); return; }
       if (menuOpen) { setMenuOpen(false); burgerRef.current?.focus(); }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen, searchOpen, selectedCourse, videoOpen, videoTarget, coursesOpen]);
+  }, [menuOpen, searchOpen, videoOpen, videoTarget, coursesOpen]);
 
   useEffect(() => {
     let ticking = false;
@@ -982,12 +968,12 @@ export default function Landing04() {
                 <Link to="/cursos/design-grafico" role="menuitem" onClick={() => { setCoursesOpen(false); setMenuOpen(false); }}>
                   <img src={hqImage(courses[1])} alt="" loading="lazy" /><span><strong>Design Gráfico</strong><small>Arte e identidade visual</small></span><ArrowRight className="go" size={18} />
                 </Link>
-                <button type="button" role="menuitem" onClick={() => { setCoursesOpen(false); setMenuOpen(false); openCourse(courses[2]); }}>
+                <Link to="/cursos/informatica-basica" role="menuitem" onClick={() => { setCoursesOpen(false); setMenuOpen(false); }}>
                   <img src={hqImage(courses[2])} alt="" loading="lazy" /><span><strong>Informática Básica</strong><small>Computador sem medo</small></span><ArrowRight className="go" size={18} />
-                </button>
-                <button type="button" role="menuitem" onClick={() => { setCoursesOpen(false); setMenuOpen(false); openCourse(courses[3]); }}>
+                </Link>
+                <Link to="/cursos/ingles" role="menuitem" onClick={() => { setCoursesOpen(false); setMenuOpen(false); }}>
                   <img src={hqImage(courses[3])} alt="" loading="lazy" /><span><strong>Inglês</strong><small>Conversação e games</small></span><ArrowRight className="go" size={18} />
-                </button>
+                </Link>
               </div>
             </div>
             <a href="#espaco" className={activeSection === "espaco" ? "active" : ""} aria-current={activeSection === "espaco" ? "true" : undefined} onClick={() => setMenuOpen(false)}>Espaço</a>
@@ -1049,7 +1035,7 @@ export default function Landing04() {
               {shortcutItems.map((item) => (
                 <div key={item.course.key} className="sc04-shortcut">
                   <img src={hqImage(item.course)} alt="" loading="lazy" decoding="async" />
-                  <button type="button" className="sc04-shortcut-main" onClick={() => openCourse(item.course)} aria-label={`Ver detalhes do curso de ${item.course.title}`} />
+                  <Link className="sc04-shortcut-main" to={item.course.route} aria-label={`Conhecer o curso de ${item.course.title}`} />
                   <span className="sc04-shortcut-arrow" aria-hidden="true"><ArrowUpRight size={16} /></span>
                   <span className="sc04-shortcut-in" aria-hidden="true">
                     <span><strong>{item.title}</strong><small>{item.desc}</small></span>
@@ -1093,7 +1079,7 @@ export default function Landing04() {
                   <div className="sc04-course-body">
                     <h3>{course.title}</h3><p>{course.desc}</p>
                     <ul className="sc04-topics">{course.topics.map((topic) => <li key={topic}><Check size={17} /><span>{topic}</span></li>)}</ul>
-                    <button className="sc04-course-link" onClick={() => openCourse(course)}>Conhecer o curso <span className="arrow"><ArrowRight size={18} /></span></button>
+                    <Link className="sc04-course-link" to={course.route}>Conhecer o curso <span className="arrow"><ArrowRight size={18} /></span></Link>
                   </div>
                 </article>
               ))}
@@ -1127,7 +1113,7 @@ export default function Landing04() {
                 <div className="sc04-track-point"><span className="sc04-track-ic"><Palette size={22} /></span><div><strong>Arte do jogo</strong><span>Personagens, cenários, telas e identidade visual com a sua assinatura criativa.</span></div></div>
                 <div className="sc04-track-point"><span className="sc04-track-ic"><Trophy size={22} /></span><div><strong>Portfólio completo</strong><span>Um projeto jogável e apresentável para mostrar para amigos, família e futuras oportunidades.</span></div></div>
               </div>
-              <button className="btn btn-green" onClick={() => openCourse(courses[0])}>Conhecer a trilha de jogos <ArrowRight size={18} /></button>
+              <Link className="btn btn-green" to="/cursos/desenvolvimento-de-jogos">Conhecer a trilha de jogos <ArrowRight size={18} /></Link>
             </div>
             <div className="sc04-mock">
               <div className="sc04-browser"><div className="sc04-browser-bar"><i /><i /><i /><span>meu-primeiro-jogo.slimecode</span></div><img src={hqImage(courses[0])} alt="Projeto visual desenvolvido na Slime Code" loading="lazy" /><button type="button" className="sc04-media-play sc04-track-play" onClick={openTrackVideo} aria-label="Assistir ao vídeo explicando a trilha Jogos + Design"><span className="sc04-play"><Play size={26} fill="currentColor" /></span></button></div>
@@ -1247,12 +1233,9 @@ export default function Landing04() {
         </div>
       </footer>
 
-      {(selectedCourse || videoOpen || videoTarget) && <div className="sc04-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeModal(); }}>
-        <div className="sc04-modal" role="dialog" aria-modal="true" aria-label={selectedCourse?.title || (videoTarget ? `Vídeo: ${videoTarget.title}` : "Vídeo da Game House")}>
-          {selectedCourse ? <>
-            <div className="sc04-modal-media"><img src={hqImage(selectedCourse)} alt={selectedCourse.alt} /><span className="sc04-tag">{selectedCourse.tag}</span><button ref={modalCloseRef} className="sc04-modal-close" onClick={closeModal} aria-label="Fechar"><X size={20} /></button></div>
-            <div className="sc04-modal-body"><span className="eyebrow">Curso Slime Code</span><h3>{selectedCourse.title}</h3><p>{selectedCourse.detail}</p><ul className="sc04-modal-list">{selectedCourse.learn.map((topic) => <li key={topic}><Check size={17} />{topic}</li>)}</ul><div className="sc04-modal-actions"><a href="#contato" className="btn btn-green" onClick={closeModal}>Quero me inscrever <ArrowRight size={17} /></a><a href="#cursos" className="btn btn-ghost" onClick={closeModal}>Ver outros cursos</a></div></div>
-          </> : videoTarget ? <>
+      {(videoOpen || videoTarget) && <div className="sc04-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeModal(); }}>
+        <div className="sc04-modal" role="dialog" aria-modal="true" aria-label={videoTarget ? `Vídeo: ${videoTarget.title}` : "Vídeo da Game House"}>
+          {videoTarget ? <>
             {(() => {
               const embed = youtubeEmbedUrl(COURSE_YOUTUBE_IDS[videoTarget.key] || "");
               return embed ? (
@@ -1269,7 +1252,7 @@ export default function Landing04() {
                 </div>
               );
             })()}
-            <div className="sc04-modal-body"><span className="eyebrow">{videoTarget.course ? "Curso Slime Code" : "Trilha criativa"}</span><h3>{videoTarget.title}</h3><p>{videoTarget.desc}</p><div className="sc04-modal-actions">{videoTarget.course ? <button type="button" className="btn btn-green" onClick={() => openCourse(videoTarget.course as Course)}>Conhecer o curso <ArrowRight size={17} /></button> : <a href="#cursos" className="btn btn-green" onClick={closeModal}>Ver os cursos <ArrowRight size={17} /></a>}<a href="#contato" className="btn btn-ghost" onClick={closeModal}>Quero me inscrever</a></div></div>
+            <div className="sc04-modal-body"><span className="eyebrow">{videoTarget.course ? "Curso Slime Code" : "Trilha criativa"}</span><h3>{videoTarget.title}</h3><p>{videoTarget.desc}</p><div className="sc04-modal-actions">{videoTarget.course ? <Link className="btn btn-green" to={(videoTarget.course as Course).route}>Conhecer o curso <ArrowRight size={17} /></Link> : <a href="#cursos" className="btn btn-green" onClick={closeModal}>Ver os cursos <ArrowRight size={17} /></a>}<a href="#contato" className="btn btn-ghost" onClick={closeModal}>Quero me inscrever</a></div></div>
           </> : <>
             <div className="sc04-video-slot"><button ref={modalCloseRef} className="sc04-modal-close" onClick={closeModal} aria-label="Fechar"><X size={20} /></button><span className="sc04-play"><Play size={28} fill="currentColor" /></span><div>Espaço para o vídeo da Game House<small>Tour pelo espaço, partidas e eventos entram aqui.</small></div></div>
             <div className="sc04-modal-body"><span className="eyebrow">Game House</span><h3>Quando a aula termina, o jogo continua</h3><p>PCs gamer, telão, arcade e espaço de convivência para jogar com os amigos fora dos horários de aula.</p><a href="#contato" className="btn btn-green" onClick={closeModal}>Quero conhecer o espaço</a></div>
