@@ -754,8 +754,14 @@ const styles = `
 /* ===== Faixa marquee: sempre deslizando e abaixo da primeira tela ===== */
 .sc04 .sc04-marquee-track{animation-name:sc04-scroll!important;animation-duration:28s!important;animation-timing-function:linear!important;animation-iteration-count:infinite!important;animation-delay:0s!important;will-change:transform}
 .sc04 section.sc04-hero{min-height:calc(100svh - var(--header-h) + 76px)}
+/* Atalhos sobem e centralizam no hero, sem encostar no rodapé da primeira tela */
+.sc04-shortcuts{margin-bottom:clamp(42px,6.5vh,72px)}
 @media(max-width:1020px){
  .sc04 section.sc04-hero{min-height:calc(100svh - var(--header-h) + 76px)}
+}
+@media(max-width:640px){
+ .sc04-mascot{width:min(246px,68vw)}
+ .sc04-shortcuts{margin-top:18px;margin-bottom:34px}
 }
 `;
 
