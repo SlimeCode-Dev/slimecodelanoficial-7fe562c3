@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowRight, Check, ChevronDown, Code2, Gamepad2, Globe, Image as ImageIcon,
-  Laptop, Mail, MapPin, Menu, Monitor, Palette, PenTool, Play, Plus, Search,
-  Sparkles, Trophy, Users, X, Zap, BookOpen, FileText, Instagram, Phone,
+  ArrowRight, Check, Code2, Gamepad2, Globe, Image as ImageIcon,
+  Laptop, Mail, Menu, Monitor, Palette, Play, Plus, Search,
+  Sparkles, Trophy, Users, X, Zap, Instagram, Phone,
 } from "lucide-react";
 
 import heroCharacter from "@/assets/hero-character-reference.webp";
 import courseGames from "@/assets/course-games.jpg";
 import courseDesign from "@/assets/course-design.jpg";
 import heroGraphic from "@/assets/hero-graphic.jpg";
-import mascotGames from "@/assets/mascot-games.jpg";
 import mascotDesign from "@/assets/mascot-design.jpg";
 
 type Course = {
@@ -534,7 +533,7 @@ export default function Landing04() {
           </div>
         </section>
 
-        <section>
+        <section id="faq">
           <div className="wrap sc04-faq-grid">
             <div><span className="eyebrow">Perguntas frequentes</span><h2>Antes de <span className="green">começar</span></h2><p className="lead">As dúvidas mais comuns de quem está conhecendo a Slime Code. Não achou a sua? Fale com a gente.</p><a href="#contato" className="btn btn-ghost btn-sm">Falar com a Slime Code <ArrowRight size={16} /></a></div>
             <div>
