@@ -3,15 +3,35 @@ import { Link } from "react-router-dom";
 import {
   ArrowRight, ArrowUp, ArrowUpRight, Check, Code2, Gamepad2, Image as ImageIcon,
   Laptop, Mail, Menu, Monitor, Palette, Play, Plus, Search,
-  Sparkles, Trophy, Users, Video, X, Zap, Instagram, Phone,
+  ChevronDown, Sparkles, Trophy, Users, Video, X, Zap, Instagram, Phone,
 } from "lucide-react";
 
-import page04Mascot from "@/assets/page04-mascot.webp";
 import page04English from "@/assets/page04-english.webp";
 import page04Design from "@/assets/page04-design.webp";
 import page04Games from "@/assets/page04-games.webp";
 import page04Computing from "@/assets/page04-computing.webp";
 import page04GameHouse from "@/assets/page04-gamehouse.webp";
+
+/* =====================================================================
+   VÍDEOS DOS CURSOS (YouTube) — edite aqui quando gravar os vídeos.
+   Cole o ID do vídeo (ex.: "dQw4w9WgXcQ") ou o link completo do YouTube
+   entre as aspas de cada curso. Enquanto estiver vazio (""), o botão de
+   play mostra "Vídeo em breve". Não precisa mexer em nenhum outro lugar.
+   ===================================================================== */
+const COURSE_YOUTUBE_IDS: Record<string, string> = {
+  jogos: "",        // Desenvolvimento de Jogos
+  design: "",       // Design Gráfico
+  informatica: "",  // Informática Básica
+  ingles: "",       // Inglês
+};
+
+function youtubeEmbedUrl(value: string): string | null {
+  const v = value.trim();
+  if (!v) return null;
+  const match = v.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);
+  const id = match ? match[1] : (/^[\w-]{6,}$/.test(v) ? v : null);
+  return id ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : null;
+}
 
 type Course = {
   key: string;
@@ -410,7 +430,7 @@ const styles = `
 .sc04-palette{right:-14px;top:-26px;padding:17px 19px;border-radius:18px}
 .sc04-swatches i{width:32px;height:32px;border-radius:10px}
 .sc04-gh-hero{min-height:0;border-radius:34px;box-shadow:0 50px 110px rgba(0,0,0,.65)}
-.sc04-gh-hero>img{position:relative;height:clamp(520px,74vh,700px)}
+.sc04-gh-hero>img{position:relative;height:clamp(520px,74vh,700px);opacity:.5}
 .sc04-gh-hero:after{background:linear-gradient(90deg,rgba(2,6,2,.92),rgba(2,6,2,.55) 46%,transparent 78%),linear-gradient(0deg,rgba(2,6,2,.85),transparent 45%)}
 .sc04-gh-content{left:clamp(28px,4.5vw,72px);bottom:clamp(32px,4.5vw,64px);max-width:650px}
 .sc04-gh-content h2{margin:18px 0 16px;font-size:clamp(2.4rem,4.8vw,4.4rem)}
@@ -529,6 +549,117 @@ const styles = `
  .sc04 .reveal{opacity:1;transform:none}.sc04-marquee-track{animation:none}
 }
 
+/* ===== Nova versão: hero em tela cheia, mascote sem oval, dropdown, vídeos, novo "Por que aprender aqui" e mobile clean ===== */
+.sc04-hero{min-height:calc(100svh - var(--header-h));display:flex;flex-direction:column;padding:clamp(22px,3.6vh,42px) 0 0}
+.sc04-hero>.wrap{flex:1;display:flex;flex-direction:column;width:min(calc(var(--max) + (var(--gutter) * 2)),100%)}
+.sc04-hero-grid{flex:1;min-height:0;align-items:center}
+.sc04-hero h1{font-size:clamp(2.9rem,min(5.3vw,9.2vh),5.5rem)}
+.sc04-mascot{width:min(560px,60vh,100%)}
+.sc04-mascot:before{inset:10% 2% 4%;background:radial-gradient(closest-side,rgba(57,255,20,.30),transparent 72%)}
+.sc04-mascot img{border-radius:0;box-shadow:none;filter:drop-shadow(0 30px 45px rgba(0,0,0,.55))}
+.sc04-mascot-loading{aspect-ratio:1;display:grid;place-items:center;color:var(--soft);font:700 .75rem 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase}
+.sc04-final-box img{border-radius:0;box-shadow:none}
+.sc04-shortcuts{margin-top:clamp(24px,3.6vh,44px)}
+.sc04-shortcut{min-height:112px}
+.sc04-shortcut-in{min-height:112px}
+.sc04-marquee{margin-top:clamp(26px,4vh,48px)}
+@keyframes sc04-rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes sc04-hero-in{from{opacity:0;transform:translateY(34px) scale(.97)}to{opacity:1;transform:none}}
+.sc04-hero-copy>*{animation:sc04-rise .85s cubic-bezier(.22,.8,.3,1) both}
+.sc04-hero-copy>*:nth-child(2){animation-delay:.1s}
+.sc04-hero-copy>*:nth-child(3){animation-delay:.2s}
+.sc04-hero-copy>*:nth-child(4){animation-delay:.3s}
+.sc04-hero-copy>*:nth-child(5){animation-delay:.4s}
+.sc04-mascot{animation:sc04-hero-in 1s cubic-bezier(.22,.8,.3,1) .15s both}
+.sc04-shortcuts{animation:sc04-rise .9s cubic-bezier(.22,.8,.3,1) .45s both}
+.sc04-chip{animation:sc04-float 7s ease-in-out infinite}
+.sc04-chip.b{animation-duration:8.5s;animation-direction:reverse}
+/* Dropdown Cursos */
+.sc04-dropdown-wrap{position:relative}
+.sc04-menu .sc04-dropdown-btn{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:12px 18px;border:0;border-radius:999px;background:none;color:#dcebda;font-size:.97rem;font-weight:600;transition:.2s}
+.sc04-menu .sc04-dropdown-btn:hover,.sc04-menu .sc04-dropdown-btn.active{background:rgba(57,255,20,.14);color:var(--soft)}
+.sc04-dropdown-btn svg{transition:transform .25s}
+.sc04-dropdown-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.sc04-dropdown{position:absolute;top:calc(100% + 12px);left:50%;z-index:60;display:grid;gap:4px;width:340px;padding:10px;border:1px solid rgba(57,255,20,.35);border-radius:20px;background:rgba(5,11,5,.98);box-shadow:0 40px 80px rgba(0,0,0,.65);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,10px);transition:opacity .25s,transform .25s,visibility .25s}
+.sc04-dropdown.open{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
+.sc04-dropdown a,.sc04-dropdown button{display:flex;align-items:center;gap:13px;width:100%;padding:12px 14px;border:0;border-radius:14px;background:none;color:white;text-align:left;transition:background .2s}
+.sc04-dropdown a:hover,.sc04-dropdown button:hover{background:rgba(57,255,20,.1)}
+.sc04-dropdown img{width:52px;height:52px;flex:none;border-radius:12px;object-fit:cover}
+.sc04-dropdown strong{display:block;font-size:.98rem}
+.sc04-dropdown small{display:block;margin-top:2px;color:var(--muted);font-size:.8rem;font-weight:600}
+.sc04-dropdown .go{margin-left:auto;color:var(--green);flex:none}
+/* Atalhos com play de vídeo separado */
+.sc04-shortcut{display:block;padding:0;text-align:left}
+.sc04-shortcut-main{position:absolute;inset:0;z-index:1;border:0;background:none;color:white;text-align:left}
+.sc04-shortcut-in{pointer-events:none;padding-left:92px}
+.sc04-shortcut-play{position:absolute;z-index:3;left:22px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:54px;height:54px;border:0;border-radius:50%;background:var(--green);color:#04150a;box-shadow:0 0 0 8px rgba(57,255,20,.18),0 12px 28px rgba(57,255,20,.35);transition:transform .3s}
+.sc04-shortcut-play:hover{transform:translateY(-50%) scale(1.12)}
+.sc04-shortcut-play:before{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(57,255,20,.55);animation:sc04-pulse 2.4s ease-out infinite}
+@keyframes sc04-pulse{0%{transform:scale(.82);opacity:.9}70%{transform:scale(1.22);opacity:0}100%{opacity:0}}
+.sc04-shortcut:hover .sc04-shortcut-play{transform:translateY(-50%) scale(1.08)}
+/* Modal de vídeo */
+.sc04-video-frame{position:relative;aspect-ratio:16/9;background:#000}
+.sc04-video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sc04-video-soon{display:grid;place-items:center;gap:14px;aspect-ratio:16/9;padding:28px;background:radial-gradient(600px 300px at 50% 38%,rgba(57,255,20,.18),transparent),#050905;text-align:center}
+.sc04-video-soon .sc04-play{width:78px;height:78px}
+.sc04-video-soon strong{font-size:1.35rem}
+.sc04-video-soon p{margin:0;color:var(--muted);max-width:44ch;line-height:1.6}
+/* Por que aprender aqui — novo layout */
+.sc04-why{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr);gap:clamp(40px,5vw,88px);align-items:start}
+.sc04-why-intro{position:sticky;top:calc(var(--header-h) + 36px)}
+.sc04-why-intro .lead{margin:18px 0 28px}
+.sc04-why-word{color:transparent;font:clamp(2.4rem,4vw,3.8rem)/1.02 Anton,sans-serif;text-transform:uppercase;-webkit-text-stroke:1.5px rgba(57,255,20,.8)}
+.sc04-why-list{display:grid}
+.sc04-why-item{display:grid;grid-template-columns:64px 56px minmax(0,1fr);gap:20px;align-items:start;padding:30px 18px;border-top:1px solid var(--line);border-radius:18px;transition:background .3s,transform .3s}
+.sc04-why-item:last-child{border-bottom:1px solid var(--line)}
+.sc04-why-item:hover{background:linear-gradient(90deg,rgba(57,255,20,.08),transparent 70%);transform:translateX(6px)}
+.sc04-why-num{color:transparent;font:2.5rem/1 Anton,sans-serif;-webkit-text-stroke:1.4px var(--green)}
+.sc04-why-ic{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--green);color:#04150a;box-shadow:0 14px 30px rgba(57,255,20,.28)}
+.sc04-why-item h3{margin:4px 0 8px;font-size:1.35rem;font-weight:900}
+.sc04-why-item p{margin:0;color:var(--muted);line-height:1.66;font-size:1rem;max-width:58ch}
+@media(max-height:840px) and (min-width:1021px){
+ .sc04-hero{padding-top:18px}
+ .sc04-hero h1{font-size:clamp(2.6rem,min(4.8vw,8.6vh),4.6rem);margin:16px 0 14px}
+ .sc04-hero-ctas{margin-top:22px}.sc04-badges{margin-top:20px}
+ .sc04-mascot{width:min(470px,54vh,100%)}
+ .sc04-shortcut,.sc04-shortcut-in{min-height:96px}
+ .sc04-shortcuts{margin-top:22px}.sc04-marquee{margin-top:24px}
+}
+@media(max-width:1020px){
+ .sc04-hero{min-height:0}
+ .sc04-dropdown-wrap{width:100%}
+ .sc04-menu .sc04-dropdown-btn{width:100%;justify-content:space-between;padding:16px;min-height:54px;font-size:1.02rem}
+ .sc04-dropdown{position:static;width:100%;margin:2px 0 8px;box-shadow:none;opacity:1;visibility:visible;pointer-events:auto;transform:none;display:none}
+ .sc04-dropdown.open{display:grid}
+ .sc04-why{grid-template-columns:1fr}
+ .sc04-why-intro{position:static}
+}
+@media(max-width:640px){
+ .sc04-hero{padding-top:26px}
+ .sc04-hero .eyebrow{font-size:.57rem;letter-spacing:.1em;white-space:nowrap}
+ .sc04-hero h1{font-size:clamp(2.5rem,12vw,3.3rem);margin:16px 0 14px}
+ .sc04-hero .sub{font-size:.99rem;line-height:1.58}
+ .sc04-hero .sub-extra{display:none}
+ .sc04-badges,.sc04-chip{display:none}
+ .sc04-hero-ctas{flex-wrap:nowrap;gap:10px;margin-top:24px}
+ .sc04-hero-ctas .btn{min-height:52px}
+ .sc04-hero-ctas .btn-green{flex:1.25}
+ .sc04-hero-ctas .btn-ghost{flex:1;padding-inline:10px;font-size:.9rem}
+ .sc04-mascot{width:min(282px,76vw);margin-top:2px}
+ .sc04-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:26px}
+ .sc04-shortcut{min-height:104px;border-radius:18px}
+ .sc04-shortcut-in{min-height:104px;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px;padding:14px 14px 14px 70px}
+ .sc04-shortcut-play{left:14px;width:44px;height:44px}
+ .sc04-shortcut strong{font-size:.92rem}
+ .sc04-shortcut small{font-size:.72rem}
+ .sc04-why-item{grid-template-columns:44px 48px minmax(0,1fr);gap:14px;padding:24px 6px}
+ .sc04-why-num{font-size:1.8rem}
+ .sc04-why-ic{width:48px;height:48px;border-radius:14px}
+ .sc04-why-item h3{font-size:1.16rem}
+ .sc04-why-item p{font-size:.94rem}
+ .sc04-dropdown img{width:46px;height:46px}
+}
+
 `;
 
 export default function Landing04() {
@@ -543,11 +674,17 @@ export default function Landing04() {
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [videoOpen, setVideoOpen] = useState(false);
+  const [videoCourse, setVideoCourse] = useState<Course | null>(null);
+  const [coursesOpen, setCoursesOpen] = useState(false);
+  const [mascotSrc, setMascotSrc] = useState<string | null>(null);
+  const [hqImages, setHqImages] = useState<Record<string, string>>({});
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
+  const coursesButtonRef = useRef<HTMLButtonElement>(null);
+  const coursesWrapRef = useRef<HTMLDivElement>(null);
 
   const filteredCourses = useMemo(() => {
     const q = search.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -562,6 +699,7 @@ export default function Landing04() {
   const closeModal = () => {
     setSelectedCourse(null);
     setVideoOpen(false);
+    setVideoCourse(null);
     window.setTimeout(() => lastFocusedRef.current?.focus(), 0);
   };
 
@@ -574,27 +712,36 @@ export default function Landing04() {
   const openVideo = () => {
     lastFocusedRef.current = document.activeElement as HTMLElement | null;
     setSelectedCourse(null);
+    setVideoCourse(null);
     setVideoOpen(true);
   };
 
+  const openCourseVideo = (course: Course) => {
+    lastFocusedRef.current = document.activeElement as HTMLElement | null;
+    setSelectedCourse(null);
+    setVideoOpen(false);
+    setVideoCourse(course);
+  };
+
   useEffect(() => {
-    if (!selectedCourse && !videoOpen) return;
+    if (!selectedCourse && !videoOpen && !videoCourse) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     modalCloseRef.current?.focus();
     return () => { document.body.style.overflow = previousOverflow; };
-  }, [selectedCourse, videoOpen]);
+  }, [selectedCourse, videoOpen, videoCourse]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (selectedCourse || videoOpen) { closeModal(); return; }
+      if (selectedCourse || videoOpen || videoCourse) { closeModal(); return; }
+      if (coursesOpen) { setCoursesOpen(false); coursesButtonRef.current?.focus(); return; }
       if (searchOpen) { setSearchOpen(false); searchButtonRef.current?.focus(); return; }
       if (menuOpen) { setMenuOpen(false); burgerRef.current?.focus(); }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen, searchOpen, selectedCourse, videoOpen]);
+  }, [menuOpen, searchOpen, selectedCourse, videoOpen, videoCourse, coursesOpen]);
 
   useEffect(() => {
     let ticking = false;
@@ -642,6 +789,30 @@ export default function Landing04() {
     if (searchOpen) searchInputRef.current?.focus();
   }, [searchOpen]);
 
+  useEffect(() => {
+    let alive = true;
+    import("@/assets/page04-mascot-4k").then((mod) => { if (alive) setMascotSrc(mod.default); }).catch(() => undefined);
+    Promise.all([
+      import("@/assets/page04-games-hq"),
+      import("@/assets/page04-design-hq"),
+      import("@/assets/page04-computing-hq"),
+      import("@/assets/page04-english-hq"),
+      import("@/assets/page04-gamehouse-hq"),
+    ]).then(([games, design, computing, english, gamehouse]) => {
+      if (alive) setHqImages({ jogos: games.default, design: design.default, informatica: computing.default, ingles: english.default, gamehouse: gamehouse.default });
+    }).catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!coursesOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (coursesWrapRef.current && !coursesWrapRef.current.contains(event.target as Node)) setCoursesOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [coursesOpen]);
+
   const scrollBehavior = (): ScrollBehavior =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
@@ -658,13 +829,12 @@ export default function Landing04() {
     { course: courses[2], title: "Informática", desc: "Computador sem medo" },
   ];
 
+  const hqImage = (course: Course) => hqImages[course.key] || course.image;
+  const gamehouseSrc = hqImages.gamehouse || page04GameHouse;
+
   const filters = [
     ["all", "Todos"], ["jogos", "Jogos"], ["design", "Design"],
     ["informatica", "Informática"], ["ingles", "Inglês"],
-  ] as const;
-
-  const navItems = [
-    ["inicio", "Início"], ["cursos", "Cursos"], ["espaco", "Espaço"], ["experiencia", "Experiência"],
   ] as const;
 
   return (
@@ -678,9 +848,32 @@ export default function Landing04() {
             <span className="sc04-drop">SC</span><span>Slime<b>Code</b></span>
           </a>
           <nav className={`sc04-menu ${menuOpen ? "open" : ""}`} aria-label="Navegação principal">
-            {navItems.map(([id, label]) => (
-              <a key={id} href={`#${id}`} className={activeSection === id ? "active" : ""} aria-current={activeSection === id ? "true" : undefined} onClick={() => setMenuOpen(false)}>{label}</a>
-            ))}
+            <a href="#inicio" className={activeSection === "inicio" ? "active" : ""} aria-current={activeSection === "inicio" ? "true" : undefined} onClick={() => setMenuOpen(false)}>Início</a>
+            <div className="sc04-dropdown-wrap" ref={coursesWrapRef}
+              onMouseEnter={() => { if (window.innerWidth > 1020) setCoursesOpen(true); }}
+              onMouseLeave={() => { if (window.innerWidth > 1020) setCoursesOpen(false); }}>
+              <button ref={coursesButtonRef} type="button" className={`sc04-dropdown-btn ${activeSection === "cursos" ? "active" : ""}`}
+                aria-haspopup="true" aria-expanded={coursesOpen} aria-controls="sc04-courses-dropdown"
+                onClick={() => setCoursesOpen((v) => !v)}>
+                Cursos <ChevronDown size={16} />
+              </button>
+              <div id="sc04-courses-dropdown" className={`sc04-dropdown ${coursesOpen ? "open" : ""}`} role="menu" aria-label="Cursos disponíveis">
+                <Link to="/cursos/desenvolvimento-de-jogos" role="menuitem" onClick={() => { setCoursesOpen(false); setMenuOpen(false); }}>
+                  <img src={hqImage(courses[0])} alt="" loading="lazy" /><span><strong>Desenvolvimento de Jogos</strong><small>Programação e criação de games</small></span><ArrowRight className="go" size={18} />
+                </Link>
+                <Link to="/cursos/design-grafico" role="menuitem" onClick={() => { setCoursesOpen(false); setMenuOpen(false); }}>
+                  <img src={hqImage(courses[1])} alt="" loading="lazy" /><span><strong>Design Gráfico</strong><small>Arte e identidade visual</small></span><ArrowRight className="go" size={18} />
+                </Link>
+                <button type="button" role="menuitem" onClick={() => { setCoursesOpen(false); setMenuOpen(false); openCourse(courses[2]); }}>
+                  <img src={hqImage(courses[2])} alt="" loading="lazy" /><span><strong>Informática Básica</strong><small>Computador sem medo</small></span><ArrowRight className="go" size={18} />
+                </button>
+                <button type="button" role="menuitem" onClick={() => { setCoursesOpen(false); setMenuOpen(false); openCourse(courses[3]); }}>
+                  <img src={hqImage(courses[3])} alt="" loading="lazy" /><span><strong>Inglês</strong><small>Conversação e games</small></span><ArrowRight className="go" size={18} />
+                </button>
+              </div>
+            </div>
+            <a href="#espaco" className={activeSection === "espaco" ? "active" : ""} aria-current={activeSection === "espaco" ? "true" : undefined} onClick={() => setMenuOpen(false)}>Espaço</a>
+            <a href="#experiencia" className={activeSection === "experiencia" ? "active" : ""} aria-current={activeSection === "experiencia" ? "true" : undefined} onClick={() => setMenuOpen(false)}>Experiência</a>
             <Link to="/loja" onClick={() => setMenuOpen(false)}>Loja</Link>
             <a href="#contato" className={activeSection === "contato" ? "active" : ""} aria-current={activeSection === "contato" ? "true" : undefined} onClick={() => setMenuOpen(false)}>Contatos</a>
             <Link to="/login" className="sc04-menu-cta" onClick={() => setMenuOpen(false)}>Área do aluno</Link>
@@ -717,7 +910,7 @@ export default function Landing04() {
               <div className="sc04-hero-copy">
                 <span className="eyebrow">Curso de programação de jogos e design gráfico</span>
                 <h1><span className="line">Desenvolvimento</span><span className="line">de <span className="highlight">jogos</span> e <span className="highlight">design</span></span></h1>
-                <p className="sub">Aprenda a criar jogos e artes digitais do zero ao avançado, com projetos reais e mentores experientes — em um espaço feito para quem ama tecnologia, arte e games.</p>
+                <p className="sub">Aprenda a criar jogos e artes digitais do zero ao avançado, com projetos reais e mentores experientes<span className="sub-extra"> — em um espaço feito para quem ama tecnologia, arte e games</span>.</p>
                 <div className="sc04-hero-ctas">
                   <a href="#cursos" className="btn btn-green">Nossos cursos <ArrowRight size={18} /></a>
                   <a href="#contato" className="btn btn-ghost">Entre em contato</a>
@@ -729,21 +922,24 @@ export default function Landing04() {
                 </div>
               </div>
               <div className="sc04-mascot">
-                <img src={page04Mascot} alt="Mascote Slime Code com notebook" fetchPriority="high" />
+                {mascotSrc ? <img src={mascotSrc} alt="Mascote Slime Code com notebook" fetchPriority="high" /> : <div className="sc04-mascot-loading" aria-hidden="true">Slime Code</div>}
                 <div className="sc04-chip a"><Code2 size={20} /><span>Aprenda criando<small>Projetos desde a primeira aula</small></span></div>
                 <div className="sc04-chip b"><Sparkles size={20} /><span>Ideias que viram realidade<small>Seu próximo projeto começa aqui</small></span></div>
               </div>
             </div>
             <div className="sc04-shortcuts" aria-label="Atalhos dos cursos">
               {shortcutItems.map((item) => (
-                <button key={item.course.key} className="sc04-shortcut" onClick={() => openCourse(item.course)} aria-label={`Ver detalhes do curso de ${item.course.title}`}>
-                  <img src={item.course.image} alt="" loading="lazy" decoding="async" />
+                <div key={item.course.key} className="sc04-shortcut">
+                  <img src={hqImage(item.course)} alt="" loading="lazy" decoding="async" />
+                  <button type="button" className="sc04-shortcut-main" onClick={() => openCourse(item.course)} aria-label={`Ver detalhes do curso de ${item.course.title}`} />
                   <span className="sc04-shortcut-arrow" aria-hidden="true"><ArrowUpRight size={16} /></span>
-                  <span className="sc04-shortcut-in">
-                    <span className="sc04-shortcut-icon"><Play size={20} fill="currentColor" /></span>
+                  <span className="sc04-shortcut-in" aria-hidden="true">
                     <span><strong>{item.title}</strong><small>{item.desc}</small></span>
                   </span>
-                </button>
+                  <button type="button" className="sc04-shortcut-play" onClick={() => openCourseVideo(item.course)} aria-label={`Assistir ao vídeo do curso de ${item.course.title}`}>
+                    <Play size={21} fill="currentColor" />
+                  </button>
+                </div>
               ))}
             </div>
           </div>
@@ -770,7 +966,7 @@ export default function Landing04() {
               {filteredCourses.map((course) => (
                 <article className="sc04-course reveal" key={course.key}>
                   <div className="sc04-course-media">
-                    <img src={course.image} alt={course.alt} loading="lazy" />
+                    <img src={hqImage(course)} alt={course.alt} loading="lazy" />
                     <span className="sc04-tag">{course.tag}</span><span className="sc04-course-num">{course.num}</span>
                   </div>
                   <div className="sc04-course-body">
@@ -813,7 +1009,7 @@ export default function Landing04() {
               <button className="btn btn-green" onClick={() => openCourse(courses[0])}>Conhecer a trilha de jogos <ArrowRight size={18} /></button>
             </div>
             <div className="sc04-mock">
-              <div className="sc04-browser"><div className="sc04-browser-bar"><i /><i /><i /><span>meu-primeiro-jogo.slimecode</span></div><img src={page04Games} alt="Projeto visual desenvolvido na Slime Code" loading="lazy" /></div>
+              <div className="sc04-browser"><div className="sc04-browser-bar"><i /><i /><i /><span>meu-primeiro-jogo.slimecode</span></div><img src={hqImage(courses[0])} alt="Projeto visual desenvolvido na Slime Code" loading="lazy" /></div>
               <div className="sc04-code"><span className="c">// meu primeiro jogo</span><br /><span className="k">jogador</span>.pular()<br /><span className="k">se</span> (moedas == 10) {'{'}<br />&nbsp;&nbsp;nivel.desbloquear()<br />{'}'}</div>
               <div className="sc04-palette"><small>Paleta do projeto</small><div className="sc04-swatches"><i style={{background:"#39ff14"}} /><i style={{background:"#0a100a"}} /><i style={{background:"#f7fff4"}} /><i style={{background:"#8dff57"}} /></div></div>
             </div>
@@ -824,7 +1020,7 @@ export default function Landing04() {
           <div className="wrap">
             <div className="section-head reveal"><div><span className="eyebrow">Espaço · Game House</span><h2>Mais que uma escola:<br /><span className="green">um ponto de encontro gamer</span></h2><p className="lead">Quando não está tendo aula, a Slime Code vira Game House: um espaço para jogar, relaxar e se divertir com a galera.</p></div></div>
             <div className="sc04-gh-hero">
-              <img src={page04GameHouse} alt="Interior original da Game House Slime Code" loading="lazy" />
+              <img src={gamehouseSrc} alt="Interior original da Game House Slime Code" loading="lazy" />
               <div className="sc04-gh-content"><span className="eyebrow">Game House Slime Code</span><h2>Quando a aula termina,<br />o jogo continua</h2><p>PCs gamer, telão, arcade e um espaço pensado para jogar com os amigos — o mesmo lugar onde você aprende é onde a diversão acontece.</p><a href="#contato" className="btn btn-green">Quero conhecer o espaço <ArrowRight size={18} /></a></div>
               <button className="sc04-gh-play" onClick={openVideo}><span className="sc04-play"><Play size={28} fill="currentColor" /></span><span>Vídeo do espaço</span></button>
             </div>
@@ -848,12 +1044,26 @@ export default function Landing04() {
         <section id="experiencia" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="section-head reveal"><div><span className="eyebrow">Experiência Slime Code</span><h2>Por que aprender <span className="green">aqui?</span></h2></div></div>
-            <div className="sc04-bento">
-              <article className="wide reveal"><span className="ic"><RocketIcon /></span><h3>Projetos reais, não só teoria</h3><p>Você aprende construindo: jogos jogáveis, artes publicáveis, documentos prontos para o trabalho e conversas em inglês que acontecem de verdade.</p></article>
-              <article className="tall reveal"><span className="ic"><Users size={24} /></span><h3>Mentores experientes</h3><p>Quem ensina já cria, programa e projeta — e acompanha seu progresso de perto, tirando dúvidas no momento em que elas aparecem.</p><div className="big-word">Aprenda criando</div></article>
-              <article className="reveal"><span className="ic"><Gamepad2 size={24} /></span><h3>Comunidade gamer e criativa</h3><p>Turmas que viram time: colegas para jogar, criar e trocar ideias dentro e fora da aula.</p></article>
-              <article className="reveal"><span className="ic"><ImageIcon size={24} /></span><h3>Portfólio para mostrar</h3><p>Termine cada trilha com trabalhos organizados para apresentar suas habilidades.</p></article>
-              <article className="wide reveal"><span className="ic"><Laptop size={24} /></span><h3>Aprender e jogar no mesmo endereço</h3><p>A Game House transforma a escola em ponto de encontro: depois da aula, o aprendizado continua na prática — e na diversão com os amigos.</p></article>
+            <div className="sc04-why">
+              <div className="sc04-why-intro reveal">
+                <p className="lead">Aqui você não só assiste aula: cria, joga, apresenta e faz parte de uma comunidade que vive tecnologia, arte e games todos os dias.</p>
+                <div className="sc04-why-word">Aprenda<br />criando</div>
+              </div>
+              <div className="sc04-why-list">
+                {[
+                  [<RocketIcon />,"Projetos reais, não só teoria","Você aprende construindo: jogos jogáveis, artes publicáveis, documentos prontos para o trabalho e conversas em inglês que acontecem de verdade."],
+                  [<Users size={24} />,"Mentores experientes","Quem ensina já cria, programa e projeta — e acompanha seu progresso de perto, tirando dúvidas no momento em que elas aparecem."],
+                  [<Gamepad2 size={24} />,"Comunidade gamer e criativa","Turmas que viram time: colegas para jogar, criar e trocar ideias dentro e fora da aula."],
+                  [<ImageIcon size={24} />,"Portfólio para mostrar","Termine cada trilha com trabalhos organizados para apresentar suas habilidades para amigos, família e futuras oportunidades."],
+                  [<Laptop size={24} />,"Aprender e jogar no mesmo endereço","A Game House transforma a escola em ponto de encontro: depois da aula, o aprendizado continua na prática — e na diversão com os amigos."],
+                ].map(([icon,title,desc], index) => (
+                  <article key={title as string} className="sc04-why-item reveal">
+                    <span className="sc04-why-num">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="sc04-why-ic">{icon as ReactNode}</span>
+                    <div><h3>{title as string}</h3><p>{desc as string}</p></div>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -884,7 +1094,7 @@ export default function Landing04() {
           <div className="wrap">
             <div className="sc04-final-box">
               <div><span className="eyebrow" style={{color:"#07320b"}}>Sua próxima fase começa aqui</span><h2>Pronto para entrar no jogo?</h2><p>Escolha um curso, conheça o espaço e comece a criar. A próxima fase da sua história começa na Slime Code.</p><div className="sc04-final-ctas"><a href="#cursos" className="btn sc04-btn-dark">Ver cursos <ArrowRight size={18} /></a><a href="#espaco" className="btn sc04-btn-outline">Conhecer a Game House</a></div></div>
-              <img src={page04Mascot} alt="Mascote Slime Code" loading="lazy" />
+              {mascotSrc && <img src={mascotSrc} alt="Mascote Slime Code" loading="lazy" />}
             </div>
           </div>
         </section>
@@ -902,11 +1112,29 @@ export default function Landing04() {
         </div>
       </footer>
 
-      {(selectedCourse || videoOpen) && <div className="sc04-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeModal(); }}>
-        <div className="sc04-modal" role="dialog" aria-modal="true" aria-label={selectedCourse?.title || "Vídeo da Game House"}>
+      {(selectedCourse || videoOpen || videoCourse) && <div className="sc04-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeModal(); }}>
+        <div className="sc04-modal" role="dialog" aria-modal="true" aria-label={selectedCourse?.title || (videoCourse ? `Vídeo do curso de ${videoCourse.title}` : "Vídeo da Game House")}>
           {selectedCourse ? <>
-            <div className="sc04-modal-media"><img src={selectedCourse.image} alt={selectedCourse.alt} /><span className="sc04-tag">{selectedCourse.tag}</span><button ref={modalCloseRef} className="sc04-modal-close" onClick={closeModal} aria-label="Fechar"><X size={20} /></button></div>
+            <div className="sc04-modal-media"><img src={hqImage(selectedCourse)} alt={selectedCourse.alt} /><span className="sc04-tag">{selectedCourse.tag}</span><button ref={modalCloseRef} className="sc04-modal-close" onClick={closeModal} aria-label="Fechar"><X size={20} /></button></div>
             <div className="sc04-modal-body"><span className="eyebrow">Curso Slime Code</span><h3>{selectedCourse.title}</h3><p>{selectedCourse.detail}</p><ul className="sc04-modal-list">{selectedCourse.learn.map((topic) => <li key={topic}><Check size={17} />{topic}</li>)}</ul><div className="sc04-modal-actions"><a href="#contato" className="btn btn-green" onClick={closeModal}>Quero me inscrever <ArrowRight size={17} /></a><a href="#cursos" className="btn btn-ghost" onClick={closeModal}>Ver outros cursos</a></div></div>
+          </> : videoCourse ? <>
+            {(() => {
+              const embed = youtubeEmbedUrl(COURSE_YOUTUBE_IDS[videoCourse.key] || "");
+              return embed ? (
+                <div className="sc04-video-frame">
+                  <button ref={modalCloseRef} className="sc04-modal-close" onClick={closeModal} aria-label="Fechar"><X size={20} /></button>
+                  <iframe src={embed} title={`Vídeo do curso de ${videoCourse.title}`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+                </div>
+              ) : (
+                <div className="sc04-video-soon">
+                  <button ref={modalCloseRef} className="sc04-modal-close" onClick={closeModal} aria-label="Fechar"><X size={20} /></button>
+                  <span className="sc04-play"><Play size={28} fill="currentColor" /></span>
+                  <strong>Vídeo em breve</strong>
+                  <p>Estamos preparando um vídeo explicando o curso de {videoCourse.title}, com motion design e edição personalizada. Volte em breve para assistir!</p>
+                </div>
+              );
+            })()}
+            <div className="sc04-modal-body"><span className="eyebrow">Curso Slime Code</span><h3>{videoCourse.title}</h3><p>{videoCourse.desc}</p><div className="sc04-modal-actions"><button type="button" className="btn btn-green" onClick={() => openCourse(videoCourse)}>Conhecer o curso <ArrowRight size={17} /></button><a href="#contato" className="btn btn-ghost" onClick={closeModal}>Quero me inscrever</a></div></div>
           </> : <>
             <div className="sc04-video-slot"><button ref={modalCloseRef} className="sc04-modal-close" onClick={closeModal} aria-label="Fechar"><X size={20} /></button><span className="sc04-play"><Play size={28} fill="currentColor" /></span><div>Espaço para o vídeo da Game House<small>Tour pelo espaço, partidas e eventos entram aqui.</small></div></div>
             <div className="sc04-modal-body"><span className="eyebrow">Game House</span><h3>Quando a aula termina, o jogo continua</h3><p>PCs gamer, telão, arcade e espaço de convivência para jogar com os amigos fora dos horários de aula.</p><a href="#contato" className="btn btn-green" onClick={closeModal}>Quero conhecer o espaço</a></div>
