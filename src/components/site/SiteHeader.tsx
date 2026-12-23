@@ -119,6 +119,28 @@ const styles = `
 @media(prefers-reduced-motion:reduce){
  .sch *,.sch *:before,.sch *:after{transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+/* Escala compacta (~80%) em monitores menores, igual à main: 1021–1600px */
+@media(min-width:1021px) and (max-width:1600px){
+ .sch{--header-h:62px}
+ .sch-wrap{width:min(1184px,100%);padding-inline:clamp(16px,2.2vw,32px)}
+ .sch-nav{gap:24px}
+ .sch-brand{gap:8px;min-height:40px;font-size:1.22rem}
+ .sch-logo{height:31px}
+ .sch-menu>a,.sch-dropdown-btn{min-height:38px;padding:9px 14px;font-size:.84rem}
+ .sch-actions{gap:10px}
+ .sch-icon-btn{width:38px;height:38px}
+ .sch-student{min-height:40px;padding:9px 19px;font-size:.82rem}
+ .sch-dropdown{width:300px;padding:8px;border-radius:17px}
+ .sch-dropdown a{gap:11px;padding:10px 12px;border-radius:12px}
+ .sch-dropdown img{width:43px;height:43px;border-radius:10px}
+ .sch-dropdown strong{font-size:.88rem}
+ .sch-dropdown small{font-size:.72rem}
+ .sch-search-inner{gap:10px;padding-top:14px}
+ .sch-search-inner input{min-height:44px;padding:0 15px;font-size:.9rem}
+ .sch-search-submit{min-height:40px;padding:9px 19px;font-size:.82rem}
+ .sch-search-hints{gap:7px;padding-bottom:14px;font-size:.78rem}
+ .sch-hint{min-height:32px;padding:6px 13px;font-size:.78rem}
+}
 `;
 
 /**

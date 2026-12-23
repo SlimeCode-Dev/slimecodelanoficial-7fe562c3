@@ -750,6 +750,150 @@ const styles = `
  .sc04-mascot{width:min(246px,68vw)}
  .sc04-shortcuts{margin-top:18px;margin-bottom:34px}
 }
+
+/* ===== Escala compacta (~80%) em monitores menores: 1021–1600px =====
+   Pedido do Yuri: a 100% de zoom em 1440x900 deve parecer o zoom de 80%
+   (conteúdo ~20% menor, mais respiro). Mobile e telas grandes intactos. */
+@media(min-width:1021px) and (max-width:1600px){
+ .sc04{--max:1120px;--gutter:clamp(16px,2.2vw,32px);--header-h:62px}
+ .sc04 section{padding:clamp(60px,6vw,94px) 0}
+ .sc04 #cursos{padding-top:clamp(32px,3.4vw,46px)}
+ .sc04 h2{font-size:clamp(1.9rem,3.4vw,3.1rem)}
+ .sc04 .eyebrow{font-size:.64rem}
+ .sc04 .lead{font-size:.92rem;line-height:1.62}
+ .sc04 .section-head{gap:20px 32px;margin-bottom:38px}
+ .sc04 .section-head .lead{margin-top:13px}
+ .sc04 .btn{min-height:44px;padding:12px 24px;border-radius:14px;font-size:.88rem}
+ .sc04 .btn-sm{min-height:40px;padding:10px 19px;font-size:.82rem}
+ .sc04 section.sc04-hero{padding:clamp(18px,3vh,34px) 0 0}
+ .sc04-hero-grid{gap:clamp(28px,3.6vw,60px)}
+ .sc04-hero h1{font-size:clamp(2.4rem,min(4.3vw,7.6vh),4.4rem);margin:19px 0 17px}
+ .sc04-hero .sub{font-size:clamp(.9rem,1.2vw,1.02rem);line-height:1.62}
+ .sc04-hero-ctas{gap:12px;margin-top:26px}
+ .sc04-badges{gap:10px 21px;margin-top:24px;font-size:.8rem}
+ .sc04-mascot{width:min(450px,50vh,100%)}
+ .sc04-chip{gap:8px;padding:10px 14px;border-radius:14px;font-size:.78rem}
+ .sc04-chip small{font-size:.62rem}
+ .sc04-shortcuts{gap:14px;margin-top:clamp(20px,3vh,36px);margin-bottom:clamp(34px,5.4vh,58px)}
+ .sc04-shortcut,.sc04-shortcut-in{min-height:90px}
+ .sc04-shortcut{border-radius:18px}
+ .sc04-shortcut-in{gap:12px;padding:18px 18px 18px 76px}
+ .sc04-shortcut-play{left:18px;width:44px;height:44px}
+ .sc04-shortcut strong{font-size:.95rem}
+ .sc04-shortcut small{font-size:.74rem}
+ .sc04-shortcut-arrow{top:13px;right:13px;width:28px;height:28px}
+ .sc04-marquee{margin-top:clamp(20px,3.2vh,38px);padding:12px 0}
+ .sc04-marquee-track{gap:36px;font-size:1.15rem}
+ .sc04-marquee-track span{gap:36px}
+ .sc04-filters{gap:8px;margin:-11px 0 24px}
+ .sc04-filter{min-height:38px;padding:9px 18px;font-size:.82rem}
+ .sc04-results{font-size:.82rem}
+ .sc04-courses{gap:21px}
+ .sc04-course{border-radius:23px}
+ .sc04-tag{top:14px;left:14px;padding:6px 11px;font-size:.6rem}
+ .sc04-course-num{font-size:2.2rem}
+ .sc04-course-body{padding:24px 26px 26px}
+ .sc04-course h3{margin-bottom:9px;font-size:1.35rem}
+ .sc04-course p{font-size:.9rem;line-height:1.6}
+ .sc04-topics{gap:9px;margin:18px 0 21px}
+ .sc04-topics li{font-size:.82rem}
+ .sc04-course-link{min-height:42px;gap:10px;font-size:.9rem}
+ .sc04-course-link .arrow{width:33px;height:33px}
+ .sc04-media-play .sc04-play{width:60px;height:60px}
+ .sc04-steps{gap:18px}
+ .sc04-step{padding:27px 22px;border-radius:20px}
+ .sc04-step-num{width:47px;height:55px;margin-bottom:18px;font-size:1.25rem}
+ .sc04-step h3{font-size:1.1rem}
+ .sc04-step p{font-size:.88rem;line-height:1.6}
+ .sc04-track{gap:clamp(36px,4vw,68px)}
+ .sc04-track-points{gap:16px;margin:27px 0 30px}
+ .sc04-track-point{gap:13px}
+ .sc04-track-ic{width:42px;height:42px;border-radius:13px}
+ .sc04-track-point strong{font-size:.94rem}
+ .sc04-track-point span{font-size:.88rem;line-height:1.55}
+ .sc04-code{left:-20px;bottom:-24px;padding:15px 17px;font-size:.72rem}
+ .sc04-palette{right:-11px;top:-20px;padding:14px 15px}
+ .sc04-swatches i{width:26px;height:26px}
+ .sc04-gh-hero{border-radius:28px}
+ .sc04-gh-hero>img{height:clamp(420px,62vh,560px)}
+ .sc04-gh-content{left:clamp(24px,3.6vw,58px);bottom:clamp(26px,3.6vw,52px);max-width:540px}
+ .sc04-gh-content h2{margin:14px 0 13px;font-size:clamp(2rem,3.9vw,3.5rem)}
+ .sc04-gh-content p{margin-bottom:22px;font-size:.94rem;line-height:1.62}
+ .sc04-gh-play{right:clamp(24px,3.6vw,58px);bottom:clamp(26px,3.6vw,52px);min-width:86px;min-height:86px;font-size:.76rem}
+ .sc04-play{width:70px;height:70px}
+ .sc04-gh-cards{gap:14px;margin-top:19px}
+ .sc04-gh-card{padding:22px 19px;border-radius:18px}
+ .sc04-gh-card .ic{width:43px;height:43px;border-radius:13px;margin-bottom:14px}
+ .sc04-gh-card h3{font-size:.96rem}
+ .sc04-gh-card p{font-size:.84rem}
+ .sc04-gallery{gap:14px;margin-top:14px}
+ .sc04-slot{min-height:155px;padding:19px;border-radius:18px}
+ .sc04-bento{gap:16px}
+ .sc04-bento article{padding:27px;border-radius:21px}
+ .sc04-bento .ic{width:46px;height:46px;border-radius:14px}
+ .sc04-bento h3{margin:14px 0 8px;font-size:1.16rem}
+ .sc04-bento p{font-size:.88rem;line-height:1.6}
+ .sc04-bento .big-word{padding-top:22px;font-size:clamp(1.6rem,3vw,3rem)}
+ .sc04-why{gap:clamp(32px,4vw,70px)}
+ .sc04-why-word{font-size:clamp(2rem,3.2vw,3.1rem)}
+ .sc04-why-item{grid-template-columns:52px 46px minmax(0,1fr);gap:16px;padding:24px 14px}
+ .sc04-why-num{font-size:2rem}
+ .sc04-why-ic{width:46px;height:46px;border-radius:14px}
+ .sc04-why-item h3{font-size:1.14rem}
+ .sc04-why-item p{font-size:.9rem;line-height:1.6}
+ .sc04-prof{border-radius:26px}
+ .sc04-prof-photo{min-height:460px}
+ .sc04-prof-photo figcaption{left:21px;right:21px;bottom:19px}
+ .sc04-prof-photo figcaption strong{font-size:1.25rem}
+ .sc04-prof-photo figcaption span{font-size:.78rem}
+ .sc04-prof-body{padding:clamp(26px,3.2vw,42px)}
+ .sc04-prof-body h3{margin-bottom:16px;font-size:clamp(1.3rem,2vw,1.65rem)}
+ .sc04-prof-roles{gap:8px;margin-bottom:22px}
+ .sc04-prof-roles span{padding:8px 12px;font-size:.76rem}
+ .sc04-prof-creds{gap:11px}
+ .sc04-prof-creds article{gap:11px;padding:16px;border-radius:16px}
+ .sc04-prof-creds .ic{width:40px;height:40px;border-radius:12px}
+ .sc04-prof-creds p{font-size:.8rem}
+ .sc04-prof-stats{gap:11px;margin-top:21px;padding-top:21px}
+ .sc04-prof-stats strong{font-size:clamp(1.45rem,2.1vw,1.95rem)}
+ .sc04-prof-stats span{font-size:.74rem}
+ .sc04-voices{gap:18px}
+ .sc04-voice{padding:27px;border-radius:21px}
+ .sc04-who{gap:12px;margin-bottom:15px}
+ .sc04-avatar{width:46px;height:46px}
+ .sc04-stars{margin-bottom:14px}
+ .sc04-voice p{font-size:.9rem;line-height:1.62}
+ .sc04-faq-grid{gap:clamp(32px,4vw,62px)}
+ .sc04-faq-support{gap:10px;padding:24px;border-radius:21px}
+ .sc04-faq-support .ic{width:44px;height:44px;border-radius:13px}
+ .sc04-faq-support strong{font-size:1.14rem}
+ .sc04-faq-support p{font-size:.92rem}
+ .sc04-faq-chips span{padding:6px 11px;font-size:.72rem}
+ .sc04-faq-item{margin-bottom:12px;border-radius:18px}
+ .sc04-faq-item button{min-height:56px;padding:19px 21px;font-size:.94rem}
+ .sc04-faq-num{font-size:1.25rem}
+ .sc04-faq-plus{width:32px;height:32px}
+ .sc04-faq-answer p{padding:0 21px 21px 62px;font-size:.92rem;line-height:1.62}
+ .sc04-final-box{gap:32px;padding:clamp(38px,4.8vw,68px);border-radius:29px}
+ .sc04-final-box h2{font-size:clamp(2.2rem,4.4vw,4rem)}
+ .sc04-final-box p{font-size:.96rem;line-height:1.62}
+ .sc04-final-ctas{gap:11px;margin-top:26px}
+ .sc04-final-mascot{min-height:350px}
+ .sc04-final-box .sc04-final-mascot img{width:min(430px,112%)}
+ .sc04-footer{padding:66px 0 30px}
+ .sc04-foot-grid{gap:clamp(28px,3.2vw,52px)}
+ .sc04-footer p{font-size:.9rem;line-height:1.62}
+ .sc04-footer h4{margin-bottom:15px}
+ .sc04-foot-links a{min-height:36px;padding:7px 0;font-size:.86rem}
+ .sc04-socials{gap:9px;margin-top:18px}
+ .sc04-socials a{width:40px;height:40px}
+ .sc04-foot-bottom{margin-top:44px;padding-top:22px;font-size:.8rem}
+ .sc04-modal{width:min(680px,100%);border-radius:23px}
+ .sc04-modal-close{width:40px;height:40px}
+ .sc04-modal-body{padding:27px clamp(22px,4vw,38px) 34px}
+ .sc04-modal-body h3{font-size:clamp(1.5rem,3.2vw,2rem)}
+ .sc04-to-top{width:46px;height:46px}
+}
 `;
 
 export default function Landing04() {
