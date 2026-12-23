@@ -28,7 +28,7 @@ export default function GaleriaJogos() {
     <div className="min-h-screen bg-[#05070a] text-white">
       <div className="mx-auto max-w-7xl px-4 py-12 md:px-8">
         <Link
-          to="/#blog"
+          to="/main#cursos"
           className="inline-flex items-center gap-2 text-sm font-semibold text-white/70 hover:text-[#3ddc84]"
         >
           <ArrowLeft className="h-4 w-4" /> Voltar

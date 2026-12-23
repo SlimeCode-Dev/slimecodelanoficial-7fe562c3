@@ -14,6 +14,7 @@ import page04Computing from "@/assets/page04-computing.webp";
 import page04GameHouse from "@/assets/page04-gamehouse.webp";
 import page04Logo from "@/assets/page04-logo";
 import { COURSE_YOUTUBE_IDS, youtubeEmbedUrl } from "@/data/courseVideos";
+import SiteHeader, { type SiteHeaderActive } from "@/components/site/SiteHeader";
 
 /* Vídeos dos cursos (YouTube): edite em src/data/courseVideos.ts */
 
@@ -752,40 +753,33 @@ const styles = `
 `;
 
 export default function Landing04() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
-  const [activeSection, setActiveSection] = useState("inicio");
-  const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<SiteHeaderActive>("inicio");
   const [progress, setProgress] = useState(0);
   const [showTop, setShowTop] = useState(false);
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
   const [videoOpen, setVideoOpen] = useState(false);
   const [videoTarget, setVideoTarget] = useState<{ key: string; title: string; desc: string; course: Course | null } | null>(null);
-  const [coursesOpen, setCoursesOpen] = useState(false);
   const [mascotSrc, setMascotSrc] = useState<string | null>(null);
   const [professorSrc, setProfessorSrc] = useState<string | null>(null);
   const [hqImages, setHqImages] = useState<Record<string, string>>({});
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const searchButtonRef = useRef<HTMLButtonElement>(null);
-  const burgerRef = useRef<HTMLButtonElement>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
-  const coursesButtonRef = useRef<HTMLButtonElement>(null);
-  const coursesWrapRef = useRef<HTMLDivElement>(null);
-  const coursesCloseTimer = useRef<number | null>(null);
   const location = useLocation();
 
   // Ao chegar de outra página com #cursos/#espaco/#contato, rola até a seção.
+  // A busca do header compartilhado chega como ?busca=... e já filtra os cursos.
   useEffect(() => {
+    const query = new URLSearchParams(location.search).get("busca");
+    if (query !== null) setSearch(query);
     if (!location.hash) return;
     const id = location.hash.slice(1);
     const timer = window.setTimeout(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     }, 80);
     return () => window.clearTimeout(timer);
-  }, [location.hash]);
+  }, [location.hash, location.search]);
 
   const filteredCourses = useMemo(() => {
     const q = search.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -837,14 +831,11 @@ export default function Landing04() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (videoOpen || videoTarget) { closeModal(); return; }
-      if (coursesOpen) { setCoursesOpen(false); coursesButtonRef.current?.focus(); return; }
-      if (searchOpen) { setSearchOpen(false); searchButtonRef.current?.focus(); return; }
-      if (menuOpen) { setMenuOpen(false); burgerRef.current?.focus(); }
+      if (videoOpen || videoTarget) closeModal();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen, searchOpen, videoOpen, videoTarget, coursesOpen]);
+  }, [videoOpen, videoTarget]);
 
   useEffect(() => {
     let ticking = false;
@@ -854,7 +845,6 @@ export default function Landing04() {
       window.requestAnimationFrame(() => {
         const y = window.scrollY || 0;
         const max = document.documentElement.scrollHeight - window.innerHeight;
-        setScrolled(y > 24);
         setShowTop(y > 700);
         setProgress(max > 0 ? Math.min(y / max, 1) : 0);
         ticking = false;
@@ -870,7 +860,7 @@ export default function Landing04() {
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
     const spy = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => { if (entry.isIntersecting) setActiveSection(entry.target.id); });
+      entries.forEach((entry) => { if (entry.isIntersecting) setActiveSection(entry.target.id as SiteHeaderActive); });
     }, { rootMargin: "-38% 0px -55% 0px" });
     sections.forEach((section) => spy.observe(section));
 
@@ -888,9 +878,6 @@ export default function Landing04() {
     return () => { spy.disconnect(); reveal.disconnect(); };
   }, []);
 
-  useEffect(() => {
-    if (searchOpen) searchInputRef.current?.focus();
-  }, [searchOpen]);
 
   useEffect(() => {
     let alive = true;
@@ -908,21 +895,12 @@ export default function Landing04() {
     return () => { alive = false; };
   }, []);
 
-  useEffect(() => {
-    if (!coursesOpen) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (coursesWrapRef.current && !coursesWrapRef.current.contains(event.target as Node)) setCoursesOpen(false);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
-  }, [coursesOpen]);
 
   const scrollBehavior = (): ScrollBehavior =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
   const jumpToCourses = (query = "") => {
     setSearch(query);
-    setMenuOpen(false);
     window.setTimeout(() => document.getElementById("cursos")?.scrollIntoView({ behavior: scrollBehavior() }), 40);
   };
 
@@ -946,66 +924,7 @@ export default function Landing04() {
       <style>{styles}</style>
       <a className="sc04-skip" href="#conteudo">Pular para o conteúdo</a>
       <div className="sc04-progress" aria-hidden="true"><i style={{ transform: `scaleX(${progress})` }} /></div>
-      <header className={`sc04-header ${scrolled ? "scrolled" : ""}`}>
-        <div className="wrap sc04-nav">
-          <a href="#inicio" className="sc04-brand" aria-label="Slime Code início">
-            <img className="sc04-logo" src={page04Logo} alt="Logomarca Slime Code" /><span>Slime<b>Code</b></span>
-          </a>
-          <nav className={`sc04-menu ${menuOpen ? "open" : ""}`} aria-label="Navegação principal">
-            <a href="#inicio" className={activeSection === "inicio" ? "active" : ""} aria-current={activeSection === "inicio" ? "true" : undefined} onClick={() => setMenuOpen(false)}>Início</a>
-            <div className="sc04-dropdown-wrap" ref={coursesWrapRef}
-              onMouseEnter={() => { if (coursesCloseTimer.current) { window.clearTimeout(coursesCloseTimer.current); coursesCloseTimer.current = null; } if (window.innerWidth > 1020) setCoursesOpen(true); }}
-              onMouseLeave={() => { if (window.innerWidth > 1020) { if (coursesCloseTimer.current) window.clearTimeout(coursesCloseTimer.current); coursesCloseTimer.current = window.setTimeout(() => setCoursesOpen(false), 220); } }}>
-              <button ref={coursesButtonRef} type="button" className={`sc04-dropdown-btn ${activeSection === "cursos" ? "active" : ""}`}
-                aria-haspopup="true" aria-expanded={coursesOpen} aria-controls="sc04-courses-dropdown"
-                onClick={() => setCoursesOpen((v) => !v)}>
-                Cursos <ChevronDown size={16} />
-              </button>
-              <div id="sc04-courses-dropdown" className={`sc04-dropdown ${coursesOpen ? "open" : ""}`} role="menu" aria-label="Cursos disponíveis">
-                <Link to="/cursos/desenvolvimento-de-jogos" role="menuitem" onClick={() => { setCoursesOpen(false); setMenuOpen(false); }}>
-                  <img src={hqImage(courses[0])} alt="" loading="lazy" /><span><strong>Desenvolvimento de Jogos</strong><small>Programação e criação de games</small></span><ArrowRight className="go" size={18} />
-                </Link>
-                <Link to="/cursos/design-grafico" role="menuitem" onClick={() => { setCoursesOpen(false); setMenuOpen(false); }}>
-                  <img src={hqImage(courses[1])} alt="" loading="lazy" /><span><strong>Design Gráfico</strong><small>Arte e identidade visual</small></span><ArrowRight className="go" size={18} />
-                </Link>
-                <Link to="/cursos/informatica-basica" role="menuitem" onClick={() => { setCoursesOpen(false); setMenuOpen(false); }}>
-                  <img src={hqImage(courses[2])} alt="" loading="lazy" /><span><strong>Informática Básica</strong><small>Computador sem medo</small></span><ArrowRight className="go" size={18} />
-                </Link>
-                <Link to="/cursos/ingles" role="menuitem" onClick={() => { setCoursesOpen(false); setMenuOpen(false); }}>
-                  <img src={hqImage(courses[3])} alt="" loading="lazy" /><span><strong>Inglês</strong><small>Conversação e games</small></span><ArrowRight className="go" size={18} />
-                </Link>
-              </div>
-            </div>
-            <a href="#espaco" className={activeSection === "espaco" ? "active" : ""} aria-current={activeSection === "espaco" ? "true" : undefined} onClick={() => setMenuOpen(false)}>Espaço</a>
-            <a href="#experiencia" className={activeSection === "experiencia" ? "active" : ""} aria-current={activeSection === "experiencia" ? "true" : undefined} onClick={() => setMenuOpen(false)}>Experiência</a>
-            <Link to="/loja" onClick={() => setMenuOpen(false)}>Loja</Link>
-            <a href="#contato" className={activeSection === "contato" ? "active" : ""} aria-current={activeSection === "contato" ? "true" : undefined} onClick={() => setMenuOpen(false)}>Contatos</a>
-            <Link to="/login" className="sc04-menu-cta" onClick={() => setMenuOpen(false)}>Área do aluno</Link>
-          </nav>
-          <div className="sc04-nav-actions">
-            <button ref={searchButtonRef} className="sc04-icon-btn" onClick={() => setSearchOpen((v) => !v)} aria-label="Buscar cursos" aria-expanded={searchOpen} aria-controls="sc04-searchbar">
-              <Search size={18} />
-            </button>
-            <Link to="/login" className="sc04-student">Área do aluno</Link>
-            <button ref={burgerRef} className="sc04-icon-btn sc04-burger" onClick={() => setMenuOpen((v) => !v)} aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen}>
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-        </div>
-        <div id="sc04-searchbar" className={`sc04-searchbar ${searchOpen ? "open" : ""}`}>
-          <div className="wrap sc04-search-inner">
-            <Search size={19} />
-            <input ref={searchInputRef} type="search" value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") jumpToCourses(search); }} placeholder="Buscar: jogos, design, informática, inglês…" aria-label="Buscar cursos" autoComplete="off" />
-            <button className="btn btn-green btn-sm" onClick={() => jumpToCourses(search)}>Buscar</button>
-          </div>
-          <div className="wrap sc04-search-hints">
-            <span>Buscas rápidas:</span>
-            {["jogos", "design", "informática", "inglês"].map((query) => (
-              <button key={query} className="sc04-hint" onClick={() => jumpToCourses(query)}>{query[0].toUpperCase() + query.slice(1)}</button>
-            ))}
-          </div>
-        </div>
-      </header>
+      <SiteHeader active={activeSection} onSearch={jumpToCourses} />
 
       <main id="conteudo" tabIndex={-1}>
         <section id="inicio" className="sc04-hero">
@@ -1225,7 +1144,7 @@ export default function Landing04() {
         <div className="wrap">
           <div className="sc04-foot-grid">
             <div><div className="sc04-brand"><img className="sc04-logo" src={page04Logo} alt="Logomarca Slime Code" /><span>Slime<b>Code</b></span></div><p>Escola de tecnologia e criação — e Game House. Aprenda a programar, desenhar, usar o computador e falar inglês em um espaço feito para jogar e criar.</p><div className="sc04-socials"><a href="https://instagram.com/slimecode" aria-label="Instagram Slime Code"><Instagram size={18} /></a><a href="mailto:contato@slimecode.com.br" aria-label="Enviar email"><Mail size={18} /></a></div></div>
-            <div><h4>Cursos</h4><div className="sc04-foot-links"><a href="#cursos">Desenvolvimento de Jogos</a><a href="#cursos">Design Gráfico</a><a href="#cursos">Informática Básica</a><a href="#cursos">Inglês</a></div></div>
+            <div><h4>Cursos</h4><div className="sc04-foot-links"><Link to="/cursos/desenvolvimento-de-jogos">Desenvolvimento de Jogos</Link><Link to="/cursos/design-grafico">Design Gráfico</Link><Link to="/cursos/informatica-basica">Informática Básica</Link><Link to="/cursos/ingles">Inglês</Link></div></div>
             <div><h4>Empresa</h4><div className="sc04-foot-links"><a href="#experiencia">Nosso método</a><a href="#espaco">Game House</a><Link to="/loja">Loja</Link><a href="#faq">Perguntas frequentes</a><Link to="/login">Área do aluno</Link></div></div>
             <div><h4>Contato</h4><div className="sc04-foot-links"><a href="tel:+5571981971680"><Phone size={15} /> &nbsp;71 98197-1680</a><a href="mailto:contato@slimecode.com.br"><Mail size={15} /> &nbsp;contato@slimecode.com.br</a><a href="https://instagram.com/slimecode"><Instagram size={15} /> &nbsp;@slimecode</a></div></div>
           </div>

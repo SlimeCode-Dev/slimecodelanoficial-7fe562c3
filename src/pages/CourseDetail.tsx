@@ -2,11 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft, ArrowRight, Award, BookOpen, Brain, Check, ChevronDown,
-  Gamepad2, GraduationCap, Instagram, Laptop, Mail, Menu, Monitor,
-  Palette, Play, Sparkles, Target, Trophy, Users, X, Zap,
+  Flag, Gamepad2, GraduationCap, Instagram, Laptop, Mail, Map, Monitor,
+  Palette, Play, Rocket, Sparkles, Star, Target, Trophy, Users, X, Zap,
   type LucideIcon,
 } from "lucide-react";
 import page04Logo from "@/assets/page04-logo";
+import page04Games from "@/assets/page04-games.webp";
+import page04Design from "@/assets/page04-design.webp";
+import page04Computing from "@/assets/page04-computing.webp";
+import page04English from "@/assets/page04-english.webp";
+import SiteHeader from "@/components/site/SiteHeader";
 import { COURSE_YOUTUBE_IDS, youtubeEmbedUrl } from "@/data/courseVideos";
 
 export interface CourseLevel {
@@ -50,11 +55,26 @@ export interface CoursePageData {
 }
 
 const ALL_COURSES = [
-  { videoKey: "jogos", route: "/cursos/desenvolvimento-de-jogos", num: "01", title: "Desenvolvimento de Jogos", desc: "Lógica, programação e seu primeiro game jogável.", Icon: Gamepad2 },
-  { videoKey: "design", route: "/cursos/design-grafico", num: "02", title: "Design Gráfico", desc: "Artes, identidade visual e portfólio criativo.", Icon: Palette },
-  { videoKey: "informatica", route: "/cursos/informatica-basica", num: "03", title: "Informática Básica", desc: "Computador sem medo, do zero à confiança.", Icon: Monitor },
-  { videoKey: "ingles", route: "/cursos/ingles", num: "04", title: "Inglês", desc: "Conversação de verdade, com vocabulário de games.", Icon: BookOpen },
+  { videoKey: "jogos", route: "/cursos/desenvolvimento-de-jogos", num: "01", title: "Desenvolvimento de Jogos", desc: "Lógica, programação e seu primeiro game jogável.", Icon: Gamepad2, image: page04Games },
+  { videoKey: "design", route: "/cursos/design-grafico", num: "02", title: "Design Gráfico", desc: "Artes, identidade visual e portfólio criativo.", Icon: Palette, image: page04Design },
+  { videoKey: "informatica", route: "/cursos/informatica-basica", num: "03", title: "Informática Básica", desc: "Computador sem medo, do zero à confiança.", Icon: Monitor, image: page04Computing },
+  { videoKey: "ingles", route: "/cursos/ingles", num: "04", title: "Inglês", desc: "Conversação de verdade, com vocabulário de games.", Icon: BookOpen, image: page04English },
 ] as const;
+
+// Mascote Academy: uma pose/roupa para cada curso, carregada sob demanda.
+const ACADEMY_LOADERS: Record<string, () => Promise<{ default: string }>> = {
+  jogos: () => import("@/assets/academy-jogos"),
+  design: () => import("@/assets/academy-design"),
+  informatica: () => import("@/assets/academy-informatica"),
+  ingles: () => import("@/assets/academy-ingles"),
+};
+
+const ACADEMY_LINES: Record<string, string> = {
+  jogos: "Player 1, sua jornada começa aqui. Bora criar seu primeiro jogo?",
+  design: "Pega a caneta e a paleta: hora de criar artes que chamam atenção.",
+  informatica: "Sem medo do computador: eu te acompanho clique a clique.",
+  ingles: "Let's go! Vamos destravar sua fala em inglês, sem decoreba.",
+};
 
 const styles = `
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
@@ -261,15 +281,106 @@ const styles = `
  .cd-foot-grid{grid-template-columns:1fr}
  .cd-brand{font-size:1.3rem}
 }
+/* ===== Redesign: HUD da main, mascote Academy e mais imagens ===== */
+.cd-hero{padding:clamp(34px,4.5vw,64px) 0 clamp(72px,7vw,104px);background:radial-gradient(980px 560px at 86% 8%,rgba(57,255,20,.2),transparent 62%),radial-gradient(720px 520px at 0% 88%,rgba(57,255,20,.09),transparent 60%),linear-gradient(180deg,#050805,var(--bg2))}
+.cd-hero:after{content:attr(data-num);position:absolute;right:-.08em;top:18px;color:transparent;font:clamp(9rem,22vw,20rem)/.8 Anton,sans-serif;-webkit-text-stroke:1px rgba(141,255,87,.13);pointer-events:none}
+.cd-hero .wrap{position:relative}
+.cd-hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(38px,5vw,78px)}
+.cd-hero h1{font-size:clamp(2rem,3.8vw,3.8rem)}
+.cd-quest-hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:34px;max-width:620px}
+.cd-quest-hud div{padding:16px 18px;border:1px solid rgba(57,255,20,.32);border-radius:18px;background:rgba(5,12,5,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.cd-quest-hud strong{display:flex;align-items:center;gap:8px;color:var(--green);font:1.55rem/1 Anton,sans-serif}
+.cd-quest-hud span{display:block;margin-top:6px;color:var(--muted);font-size:.82rem;font-weight:700;line-height:1.35}
+.cd-hero-media{min-height:560px}
+.cd-hero-frame{margin-left:76px;border-radius:34px}
+.cd-hero-frame img{aspect-ratio:4/3.35;opacity:.82}
+.cd-academy{position:absolute;z-index:4;left:-18px;bottom:-58px;width:min(300px,48%);mix-blend-mode:screen;pointer-events:none}
+.cd-academy-badge{position:absolute;z-index:5;left:18px;top:-22px;display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border:1px solid rgba(57,255,20,.5);border-radius:999px;background:rgba(3,10,3,.9);color:var(--soft);font-size:.82rem;font-weight:900;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.cd-video-hint{left:auto;right:18px;transform:none}
+.cd-strip{overflow:hidden;padding:15px 0;border-block:2px solid var(--green);background:rgba(57,255,20,.05);transform:rotate(-.35deg) scale(1.01)}
+.cd-strip-track{display:flex;width:max-content;animation:cd-scroll 30s linear infinite;font:400 1.35rem Anton,sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:1.1px var(--green)}
+.cd-strip-track span{display:flex;align-items:center;gap:42px;padding-right:42px}
+.cd-strip-track i{color:var(--green);font-style:normal;-webkit-text-stroke:0}
+@keyframes cd-scroll{to{transform:translateX(-50%)}}
+.cd-intro-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(36px,5vw,76px);align-items:center}
+.cd-intro-points{display:grid;gap:13px;margin-top:30px}
+.cd-intro-points div{display:flex;gap:13px;align-items:flex-start;padding:17px 19px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025)}
+.cd-intro-points svg{flex:none;color:var(--green);margin-top:2px}
+.cd-intro-points strong{display:block;margin-bottom:3px}
+.cd-intro-points span{color:var(--muted);line-height:1.55}
+.cd-intro-visual{position:relative;min-height:520px}
+.cd-intro-photo{position:absolute;inset:0 0 54px 74px;overflow:hidden;border:1px solid rgba(57,255,20,.35);border-radius:32px;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.cd-intro-photo img{width:100%;height:100%;object-fit:cover;opacity:.86}
+.cd-intro-photo:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(3,8,3,.72))}
+.cd-intro-academy{position:absolute;z-index:3;left:-8px;bottom:-24px;width:min(300px,52%);mix-blend-mode:screen}
+.cd-speech{position:absolute;z-index:4;right:18px;bottom:18px;max-width:330px;padding:18px 20px;border:1px solid rgba(57,255,20,.45);border-radius:22px 22px 22px 6px;background:rgba(3,10,3,.92);color:#eaffdf;font-weight:750;line-height:1.55;box-shadow:0 24px 54px rgba(0,0,0,.5)}
+.cd-speech small{display:block;margin-bottom:5px;color:var(--green);font:700 .68rem 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
+.cd-levels{position:relative}
+.cd-level{overflow:hidden}
+.cd-level-bg{position:absolute;inset:0 0 0 auto;width:46%;height:100%;object-fit:cover;opacity:.13;mask-image:linear-gradient(90deg,transparent,#000 55%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);pointer-events:none}
+.cd-level>*{position:relative;z-index:1}
+.cd-level>.cd-level-bg{position:absolute;z-index:0}
+.cd-level.boss{border-color:rgba(57,255,20,.62);background:linear-gradient(150deg,rgba(57,255,20,.14),var(--panel) 58%)}
+.cd-level.boss .cd-level-badge{background:var(--green);color:#04150a;box-shadow:0 18px 42px rgba(57,255,20,.34)}
+.cd-level.boss .cd-level-badge small{color:#07320b}
+.cd-project{overflow:hidden;padding:0}
+.cd-project-media{position:relative;height:168px;overflow:hidden}
+.cd-project-media img{width:100%;height:100%;object-fit:cover;opacity:.82;transition:opacity .35s,transform .55s}
+.cd-project:hover .cd-project-media img{opacity:1;transform:scale(1.06)}
+.cd-project-media:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(4,8,4,.88))}
+.cd-project-media .ic{position:absolute;z-index:2;left:22px;bottom:18px;margin:0}
+.cd-project-body{padding:24px 28px 30px}
+.cd-panel{position:relative;overflow:hidden}
+.cd-how-academy{position:absolute;right:-18px;bottom:-34px;width:150px;mix-blend-mode:screen;opacity:.96;pointer-events:none}
+.cd-panel.has-academy{padding-right:132px}
+.cd-other{overflow:hidden;padding:0}
+.cd-other-visual{display:block;position:relative;height:205px;overflow:hidden;background:#030603}
+.cd-other-visual .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;transition:opacity .35s,transform .55s}
+.cd-other:hover .cd-other-visual .bg{opacity:.62;transform:scale(1.05)}
+.cd-other-visual:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,rgba(3,6,3,.94))}
+.cd-other-academy{position:absolute;z-index:2;left:50%;bottom:-12px;height:196px;width:auto;transform:translateX(-50%);mix-blend-mode:screen}
+.cd-other-visual .num{position:absolute;z-index:3;top:14px;right:18px}
+.cd-other-body{display:block;padding:24px 28px 30px}
+.cd-final-mascot{min-height:430px;border-radius:32px;background:radial-gradient(420px 320px at 50% 38%,rgba(57,255,20,.24),transparent 68%),#04150a;box-shadow:inset 0 0 0 1px rgba(4,21,10,.35),0 30px 70px rgba(4,40,8,.32)}
+.cd-final-mascot:before{display:none}
+.cd-final-mascot img{width:min(430px,92%);mix-blend-mode:screen;filter:none}
+.cd .cd-btn-dark{color:var(--soft)}
+.cd .cd-btn-outline{color:#04150a}
+@media(prefers-reduced-motion:reduce){
+ .cd .cd-strip-track{animation-name:cd-scroll!important;animation-duration:30s!important;animation-timing-function:linear!important;animation-iteration-count:infinite!important}
+}
+@media(max-width:1020px){
+ .cd-hero-grid{grid-template-columns:1fr}
+ .cd-hero-media{min-height:500px}
+ .cd-intro-grid{grid-template-columns:1fr}
+ .cd-intro-visual{min-height:480px}
+}
+@media(max-width:680px){
+ .cd-hero-media{min-height:390px;margin-top:8px}
+ .cd-hero-frame{margin-left:34px}
+ .cd-academy{left:-12px;bottom:-42px;width:min(205px,52%)}
+ .cd-academy-badge{left:4px;top:-18px;font-size:.76rem}
+ .cd-video-hint{right:12px;bottom:12px;font-size:.76rem}
+ .cd-quest-hud{gap:8px}.cd-quest-hud div{padding:13px}.cd-quest-hud strong{font-size:1.25rem}
+ .cd-intro-visual{min-height:410px}
+ .cd-intro-photo{left:34px;bottom:66px}
+ .cd-intro-academy{width:min(215px,54%);bottom:-14px}
+ .cd-speech{right:8px;bottom:8px;max-width:255px;padding:15px 16px;font-size:.92rem}
+ .cd-level-bg{width:72%;opacity:.1}
+ .cd-panel.has-academy{padding-right:28px;padding-bottom:118px}
+ .cd-how-academy{width:128px;right:4px;bottom:-26px}
+ .cd-final-mascot{min-height:340px}
+}
+
 `;
 
 const PROJECT_ICONS = [Trophy, Sparkles, Target, Zap, Award, Gamepad2];
 
 export default function CourseDetail({ course }: { course: CoursePageData }) {
   const [hqSrc, setHqSrc] = useState<string | null>(null);
-  const [mascotSrc, setMascotSrc] = useState<string | null>(null);
+  const [academySrc, setAcademySrc] = useState<string | null>(null);
+  const [otherAcademy, setOtherAcademy] = useState<Record<string, string>>({});
   const [professorSrc, setProfessorSrc] = useState<string | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -282,10 +393,27 @@ export default function CourseDetail({ course }: { course: CoursePageData }) {
 
   useEffect(() => {
     let alive = true;
+    setHqSrc(null);
+    setAcademySrc(null);
     course.loadHqImage().then((mod) => { if (alive) setHqSrc(mod.default); }).catch(() => undefined);
-    import("@/assets/page04-mascot-4k").then((mod) => { if (alive) setMascotSrc(mod.default); }).catch(() => undefined);
+    ACADEMY_LOADERS[course.videoKey]?.()
+      .then((mod) => { if (alive) setAcademySrc(mod.default); })
+      .catch(() => undefined);
     import("@/assets/page04-professor-hq").then((mod) => { if (alive) setProfessorSrc(mod.default); }).catch(() => undefined);
-    return () => { alive = false; };
+    // Poses dos outros cursos entram um instante depois, sem travar o hero.
+    const timer = window.setTimeout(() => {
+      ALL_COURSES.filter((item) => item.videoKey !== course.videoKey).forEach((item) => {
+        ACADEMY_LOADERS[item.videoKey]?.()
+          .then((mod) => {
+            if (alive) setOtherAcademy((prev) => ({ ...prev, [item.videoKey]: mod.default }));
+          })
+          .catch(() => undefined);
+      });
+    }, 350);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
   }, [course]);
 
   useEffect(() => {
@@ -317,39 +445,13 @@ export default function CourseDetail({ course }: { course: CoursePageData }) {
   return (
     <div className="cd">
       <style>{styles}</style>
-      <header className="cd-header">
-        <div className="wrap cd-nav">
-          <Link to="/" className="cd-brand" aria-label="Slime Code — página inicial">
-            <img className="cd-logo" src={page04Logo} alt="Logomarca Slime Code" />
-            <span>Slime<b>Code</b></span>
-          </Link>
-          <button
-            type="button"
-            className="cd-burger"
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-          <nav className={`cd-menu ${menuOpen ? "open" : ""}`} aria-label="Navegação principal">
-            <Link to="/" onClick={() => setMenuOpen(false)}>Início</Link>
-            <Link to="/#cursos" className="active" aria-current="page" onClick={() => setMenuOpen(false)}>
-              Cursos <ChevronDown size={16} />
-            </Link>
-            <Link to="/#espaco" onClick={() => setMenuOpen(false)}>Game House</Link>
-            <Link to="/loja" onClick={() => setMenuOpen(false)}>Loja</Link>
-            <Link to="/#contato" onClick={() => setMenuOpen(false)}>Contatos</Link>
-          </nav>
-          <Link to="/login" className="cd-student">Área do aluno</Link>
-        </div>
-      </header>
+      <SiteHeader active="cursos" />
 
       <main>
         {/* HERO DO CURSO */}
-        <section className="cd-hero">
+        <section className="cd-hero" data-num={course.num}>
           <div className="wrap">
-            <Link to="/#cursos" className="cd-back"><ArrowLeft size={17} /> Voltar para os cursos</Link>
+            <Link to="/main#cursos" className="cd-back"><ArrowLeft size={17} /> Voltar para os cursos</Link>
             <div className="cd-hero-grid">
               <div>
                 <span className="eyebrow">Curso {course.num} · Slime Code</span>
@@ -361,10 +463,15 @@ export default function CourseDetail({ course }: { course: CoursePageData }) {
                   ))}
                 </div>
                 <div className="cd-hero-ctas">
-                  <Link to="/#contato" className="btn btn-green">Quero me inscrever <ArrowRight size={18} /></Link>
+                  <Link to="/main#contato" className="btn btn-green">Quero me inscrever <ArrowRight size={18} /></Link>
                   <button type="button" className="btn btn-ghost" onClick={openVideo}>
                     <Play size={18} fill="currentColor" /> Assistir ao vídeo
                   </button>
+                </div>
+                <div className="cd-quest-hud" aria-label="Resumo gamificado do curso">
+                  <div><strong><Map size={21} /> {course.levels.length}</strong><span>níveis na jornada</span></div>
+                  <div><strong><Rocket size={21} /> {course.projects.length}</strong><span>projetos para criar</span></div>
+                  <div><strong><Star size={21} /> XP</strong><span>missões e conquistas</span></div>
                 </div>
               </div>
               <div className="cd-hero-media">
@@ -382,20 +489,58 @@ export default function CourseDetail({ course }: { course: CoursePageData }) {
                   </button>
                   <span className="cd-video-hint">▶ Vídeo: conheça o curso</span>
                 </div>
-                {mascotSrc && (
-                  <img className="cd-hero-mascot cd-bobbing" src={mascotSrc} alt="" aria-hidden="true" loading="lazy" />
+                <span className="cd-academy-badge"><Flag size={15} /> Mascote Academy</span>
+                {academySrc && (
+                  <img
+                    className="cd-academy cd-bobbing"
+                    src={academySrc}
+                    alt={`Mascote Academy do curso de ${course.title}`}
+                    fetchPriority="high"
+                  />
                 )}
               </div>
             </div>
           </div>
         </section>
 
+        <div className="cd-strip" aria-hidden="true">
+          <div className="cd-strip-track">
+            {[0, 1].map((copy) => (
+              <span key={copy}>
+                {course.levels.map((level) => (
+                  <span key={`${copy}-${level.title}`}>{level.title} <i>✦</i></span>
+                ))}
+                Boss final <i>✦</i> Projeto seu <i>✦</i>
+              </span>
+            ))}
+          </div>
+        </div>
+
         {/* INTRO SIMPLES */}
         <section style={{ paddingBottom: 0 }}>
-          <div className="wrap">
-            <span className="eyebrow">Em resumo</span>
-            <h2 style={{ margin: "16px 0 18px" }}>O que é esse <span className="green">curso?</span></h2>
-            <p className="lead" style={{ fontSize: "1.15rem" }}>{course.intro}</p>
+          <div className="wrap cd-intro-grid">
+            <div>
+              <span className="eyebrow">Em resumo</span>
+              <h2 style={{ margin: "16px 0 18px" }}>O que é esse <span className="green">curso?</span></h2>
+              <p className="lead" style={{ fontSize: "1.15rem" }}>{course.intro}</p>
+              <div className="cd-intro-points">
+                <div><Check size={20} /><span><strong>Começa do seu nível</strong><span>Sem pré-requisito escondido: a jornada foi feita para avançar passo a passo.</span></span></div>
+                <div><Target size={20} /><span><strong>Meta clara em cada fase</strong><span>Você sempre sabe qual missão está cumprindo e o que vem depois.</span></span></div>
+                <div><Trophy size={20} /><span><strong>Resultado para mostrar</strong><span>Projetos reais ao longo do caminho, não só teoria acumulada.</span></span></div>
+              </div>
+            </div>
+            <div className="cd-intro-visual">
+              <div className="cd-intro-photo">
+                <img src={hqSrc || course.fallbackImage} alt={course.imageAlt} loading="lazy" />
+              </div>
+              {academySrc && (
+                <img className="cd-intro-academy cd-bobbing" src={academySrc} alt="" aria-hidden="true" loading="lazy" />
+              )}
+              <div className="cd-speech">
+                <small>Academy diz</small>
+                {ACADEMY_LINES[course.videoKey]}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -411,7 +556,15 @@ export default function CourseDetail({ course }: { course: CoursePageData }) {
             </div>
             <div className="cd-levels">
               {course.levels.map((level, i) => (
-                <article className="cd-level" key={level.title}>
+                <article className={`cd-level ${i === course.levels.length - 1 ? "boss" : ""}`} key={level.title}>
+                  <img
+                    className="cd-level-bg"
+                    src={hqSrc || course.fallbackImage}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    style={{ objectPosition: `${20 + i * 20}% 50%` }}
+                  />
                   <div className="cd-level-badge">
                     <span><small>Nível</small><strong>{i + 1}</strong></span>
                   </div>
@@ -448,10 +601,21 @@ export default function CourseDetail({ course }: { course: CoursePageData }) {
               {course.projects.map((project, i) => {
                 const Icon = PROJECT_ICONS[i % PROJECT_ICONS.length];
                 return (
-                  <article className="cd-card" key={project.title}>
-                    <span className="ic"><Icon size={26} /></span>
-                    <h3>{project.title}</h3>
-                    <p>{project.desc}</p>
+                  <article className="cd-card cd-project" key={project.title}>
+                    <div className="cd-project-media">
+                      <img
+                        src={hqSrc || course.fallbackImage}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        style={{ objectPosition: `${15 + (i % 4) * 23}% ${35 + (i % 3) * 18}%` }}
+                      />
+                      <span className="ic"><Icon size={26} /></span>
+                    </div>
+                    <div className="cd-project-body">
+                      <h3>{project.title}</h3>
+                      <p>{project.desc}</p>
+                    </div>
                   </article>
                 );
               })}
@@ -470,7 +634,7 @@ export default function CourseDetail({ course }: { course: CoursePageData }) {
                 ))}
               </ul>
             </article>
-            <article className="cd-panel">
+            <article className="cd-panel has-academy">
               <h3><Zap size={26} /> Como funciona?</h3>
               <div className="cd-steps">
                 {course.how.map((step, i) => (
@@ -480,6 +644,9 @@ export default function CourseDetail({ course }: { course: CoursePageData }) {
                   </div>
                 ))}
               </div>
+              {academySrc && (
+                <img className="cd-how-academy cd-bobbing" src={academySrc} alt="" aria-hidden="true" loading="lazy" />
+              )}
             </article>
           </div>
         </section>
@@ -583,18 +750,29 @@ export default function CourseDetail({ course }: { course: CoursePageData }) {
                 <span className="eyebrow">Continue explorando</span>
                 <h2 style={{ marginTop: 14 }}>Outros <span className="green">cursos</span></h2>
               </div>
-              <Link to="/#cursos" className="btn btn-ghost">Ver todos os cursos <ArrowRight size={17} /></Link>
+              <Link to="/main#cursos" className="btn btn-ghost">Ver todos os cursos <ArrowRight size={17} /></Link>
             </div>
             <div className="cd-others">
               {others.map((other) => (
                 <Link className="cd-other" to={other.route} key={other.videoKey}>
-                  <span className="top">
-                    <span className="ic"><other.Icon size={24} /></span>
+                  <span className="cd-other-visual">
+                    <img className="bg" src={other.image} alt="" aria-hidden="true" loading="lazy" />
+                    {otherAcademy[other.videoKey] && (
+                      <img
+                        className="cd-other-academy"
+                        src={otherAcademy[other.videoKey]}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                      />
+                    )}
                     <span className="num" aria-hidden="true">{other.num}</span>
                   </span>
-                  <h3>{other.title}</h3>
-                  <p>{other.desc}</p>
-                  <span className="go">Conhecer o curso <ArrowRight size={17} /></span>
+                  <span className="cd-other-body">
+                    <h3>{other.title}</h3>
+                    <p>{other.desc}</p>
+                    <span className="go">Conhecer o curso <ArrowRight size={17} /></span>
+                  </span>
                 </Link>
               ))}
             </div>
@@ -613,12 +791,19 @@ export default function CourseDetail({ course }: { course: CoursePageData }) {
                   como começar. Sem compromisso: a gente explica tudo com calma.
                 </p>
                 <div className="cd-final-ctas">
-                  <Link to="/#contato" className="btn cd-btn-dark">Quero me inscrever <ArrowRight size={18} /></Link>
-                  <Link to="/" className="btn cd-btn-outline">Voltar para a página inicial</Link>
+                  <Link to="/main#contato" className="btn cd-btn-dark">Quero me inscrever <ArrowRight size={18} /></Link>
+                  <Link to="/main" className="btn cd-btn-outline">Voltar para a página inicial</Link>
                 </div>
               </div>
               <div className="cd-final-mascot">
-                {mascotSrc && <img className="cd-bobbing" src={mascotSrc} alt="Mascote Slime Code de pele verde" loading="lazy" />}
+                {academySrc && (
+                  <img
+                    className="cd-bobbing"
+                    src={academySrc}
+                    alt={`Mascote Academy do curso de ${course.title}`}
+                    loading="lazy"
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -629,7 +814,7 @@ export default function CourseDetail({ course }: { course: CoursePageData }) {
         <div className="wrap">
           <div className="cd-foot-grid">
             <div>
-              <Link to="/" className="cd-brand" aria-label="Slime Code — página inicial">
+              <Link to="/main" className="cd-brand" aria-label="Slime Code — página inicial">
                 <img className="cd-logo" src={page04Logo} alt="Logomarca Slime Code" />
                 <span>Slime<b>Code</b></span>
               </Link>
@@ -650,9 +835,10 @@ export default function CourseDetail({ course }: { course: CoursePageData }) {
             <div>
               <h4>Navegação</h4>
               <ul>
-                <li><Link to="/">Página inicial</Link></li>
-                <li><Link to="/#cursos">Cursos</Link></li>
-                <li><Link to="/#espaco">Game House</Link></li>
+                <li><Link to="/main">Página inicial</Link></li>
+                <li><Link to="/main#cursos">Cursos</Link></li>
+                <li><Link to="/main#espaco">Espaço</Link></li>
+                <li><Link to="/main#experiencia">Experiência</Link></li>
                 <li><Link to="/loja">Loja</Link></li>
               </ul>
             </div>
@@ -660,7 +846,7 @@ export default function CourseDetail({ course }: { course: CoursePageData }) {
               <h4>Aluno</h4>
               <ul>
                 <li><Link to="/login">Área do aluno</Link></li>
-                <li><Link to="/#contato">Contatos</Link></li>
+                <li><Link to="/main#contato">Contatos</Link></li>
               </ul>
             </div>
           </div>
@@ -703,7 +889,7 @@ export default function CourseDetail({ course }: { course: CoursePageData }) {
               <h3>{course.title}</h3>
               <p>{course.tagline}</p>
               <div className="cd-modal-actions">
-                <Link to="/#contato" className="btn btn-green">Quero me inscrever <ArrowRight size={17} /></Link>
+                <Link to="/main#contato" className="btn btn-green">Quero me inscrever <ArrowRight size={17} /></Link>
                 <button type="button" className="btn btn-ghost" onClick={closeVideo}>Continuar explorando</button>
               </div>
             </div>

@@ -85,10 +85,12 @@ function AppRoutes() {
   return (
     <Routes>
       {/* Landing Page */}
-      <Route path="/" element={<Landing04 />} />
-      <Route path="/antiga" element={<Landing />} />
+      <Route path="/" element={<Navigate to="/main" replace />} />
+      <Route path="/main" element={<Landing04 />} />
+      <Route path="/main01" element={<Landing />} />
+      <Route path="/antiga" element={<Navigate to="/main01" replace />} />
       <Route path="/02" element={<Landing02 />} />
-      <Route path="/04" element={<Landing04 />} />
+      <Route path="/04" element={<Navigate to="/main" replace />} />
       <Route path="/pagina-teste" element={<PaginaTeste />} />
       <Route path="/01" element={<Landing01 />} />
 
