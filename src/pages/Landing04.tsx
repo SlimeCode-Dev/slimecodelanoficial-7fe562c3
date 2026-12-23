@@ -1155,7 +1155,7 @@ export default function Landing04() {
             <div className="sc04-prof reveal">
               <figure className="sc04-prof-photo">
                 {professorSrc ? <img src={professorSrc} alt="Professor Yuri Cardoso" loading="lazy" /> : <div className="sc04-prof-loading" aria-hidden="true">Slime Code</div>}
-                <figcaption><strong>Professor Yuri Cardoso</strong><span>Desenvolvimento de Jogos · Design Gráfico · Informática Básica</span></figcaption>
+                <figcaption><strong>Professor Yuri Cardoso</strong><span>Desenvolvimento de Jogos · Design Gráfico · Informática Básica · História</span></figcaption>
               </figure>
               <div className="sc04-prof-body">
                 <h3>Formação e experiência de quem ensina você</h3>
@@ -1163,6 +1163,7 @@ export default function Landing04() {
                   <span><Gamepad2 size={16} /> Professor de Desenvolvimento de Jogos</span>
                   <span><Palette size={16} /> Professor de Design Gráfico</span>
                   <span><Monitor size={16} /> Professor de Informática Básica</span>
+                  <span><BookOpen size={16} /> Professor de História</span>
                 </div>
                 <div className="sc04-prof-creds">
                   <article><span className="ic"><GraduationCap size={22} /></span><div><strong>Pós-graduação em Desenvolvimento Full Stack</strong><p>Desenvolvimento completo de sistemas e aplicações.</p></div></article>
@@ -1174,7 +1175,7 @@ export default function Landing04() {
                   <div><strong>4 anos</strong><span>ensinando Desenvolvimento de Jogos</span></div>
                   <div><strong>10+ anos</strong><span>de Design Gráfico</span></div>
                   <div><strong>200+</strong><span>alunos formados em Desenvolvimento de Jogos</span></div>
-                  <div><strong>50</strong><span>alunos formados em Design Gráfico</span></div>
+                  <div><strong>50+</strong><span>alunos formados em Design Gráfico</span></div>
                 </div>
               </div>
             </div>
