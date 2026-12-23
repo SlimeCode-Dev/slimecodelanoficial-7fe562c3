@@ -2,7 +2,7 @@
 - [x] Conectar com segurança ao projeto de destino informado pelo responsável.
 - [x] Verificar acesso: descrição da Data API responde 200; `lan_clientes` não está disponível (PGRST205).
 - [ ] Preparar estrutura e cópia inicial no destino; aguarda exportação completa pelo responsável em Mais → Banco de dados → Gerenciar → Configurações → Exportar dados e restauração no Supabase externo. Não substituir nem remover a Lovable Cloud.
-- [ ] Implementar e validar cópia contínua com recuperação de falhas; aguarda estrutura acessível no destino e validação da cópia inicial. Preservar telas e operações do vendedor.
+- [ ] Implementar e validar envio dos dados atualizados a cada cinco minutos com recuperação de falhas; aguarda estrutura acessível no destino e validação da cópia inicial. Preservar telas e operações do vendedor. Nova verificação em 23/12/2026: `lan_clientes` continua indisponível no destino (HTTP 404, PGRST205); nenhum agendamento ativado.
 
 # Pendências da área acadêmica
 - [x] Atualizar o primeiro acesso para admslimecode@proton.me e explicar erros por campo.
