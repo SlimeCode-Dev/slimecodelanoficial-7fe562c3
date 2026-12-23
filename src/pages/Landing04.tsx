@@ -750,6 +750,13 @@ const styles = `
 @media(max-width:640px){
  .sc04-media-play .sc04-play{width:60px;height:60px}
 }
+
+/* ===== Faixa marquee: sempre deslizando e abaixo da primeira tela ===== */
+.sc04 .sc04-marquee-track{animation-name:sc04-scroll!important;animation-duration:28s!important;animation-timing-function:linear!important;animation-iteration-count:infinite!important;animation-delay:0s!important;will-change:transform}
+.sc04 section.sc04-hero{min-height:calc(100svh - var(--header-h) + 76px)}
+@media(max-width:1020px){
+ .sc04 section.sc04-hero{min-height:calc(100svh - var(--header-h) + 76px)}
+}
 `;
 
 export default function Landing04() {
