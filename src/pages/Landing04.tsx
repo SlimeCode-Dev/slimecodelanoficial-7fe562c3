@@ -4,6 +4,7 @@ import {
   ArrowRight, ArrowUp, ArrowUpRight, Check, Code2, Gamepad2, Image as ImageIcon,
   Laptop, Mail, Menu, Monitor, Palette, Play, Plus, Search,
   ChevronDown, Sparkles, Trophy, Users, Video, X, Zap, Instagram, Phone,
+  GraduationCap, Brain, BookOpen, Award, MessageCircle,
 } from "lucide-react";
 
 import page04English from "@/assets/page04-english.webp";
@@ -11,6 +12,7 @@ import page04Design from "@/assets/page04-design.webp";
 import page04Games from "@/assets/page04-games.webp";
 import page04Computing from "@/assets/page04-computing.webp";
 import page04GameHouse from "@/assets/page04-gamehouse.webp";
+import page04Logo from "@/assets/page04-logo";
 
 /* =====================================================================
    VÍDEOS DOS CURSOS (YouTube) — edite aqui quando gravar os vídeos.
@@ -660,6 +662,71 @@ const styles = `
  .sc04-dropdown img{width:46px;height:46px}
 }
 
+
+/* ===== Ajustes: mascote pele verde + bob, Game House 39%, professor, FAQ, CTA final, dropdown ===== */
+@keyframes sc04-bob{0%,100%{transform:translateY(-9px)}50%{transform:translateY(9px)}}
+.sc04-mascot img{animation:sc04-bob 3.5s ease-in-out infinite}
+.sc04-gh-hero>img{opacity:.39}
+/* ponte invisível entre gatilho e painel do dropdown (sem espaço morto) */
+.sc04-dropdown:before{content:'';position:absolute;left:0;right:0;top:-16px;height:16px}
+/* Professor */
+.sc04-prof{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:0;overflow:hidden;border:1px solid rgba(57,255,20,.28);border-radius:32px;background:linear-gradient(150deg,#0d170c,#070b07 60%);box-shadow:0 40px 90px rgba(0,0,0,.5)}
+.sc04-prof-photo{position:relative;margin:0;min-height:560px}
+.sc04-prof-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.sc04-prof-photo:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(3,8,3,.88))}
+.sc04-prof-photo figcaption{position:absolute;z-index:1;left:26px;right:26px;bottom:24px;display:grid;gap:4px}
+.sc04-prof-photo figcaption strong{font-size:1.5rem;font-weight:900}
+.sc04-prof-photo figcaption span{color:var(--soft);font-size:.88rem;font-weight:700}
+.sc04-prof-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font:700 .75rem 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase}
+.sc04-prof-body{padding:clamp(30px,4vw,52px)}
+.sc04-prof-body h3{margin:0 0 20px;font-size:clamp(1.5rem,2.4vw,2rem);font-weight:900;line-height:1.15}
+.sc04-prof-roles{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+.sc04-prof-roles span{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border:1px solid rgba(57,255,20,.4);border-radius:999px;background:rgba(57,255,20,.08);color:var(--soft);font-size:.86rem;font-weight:800}
+.sc04-prof-creds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sc04-prof-creds article{display:flex;gap:14px;padding:20px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.025);transition:border-color .3s,transform .3s}
+.sc04-prof-creds article:hover{border-color:rgba(57,255,20,.5);transform:translateY(-3px)}
+.sc04-prof-creds .ic{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;background:var(--green);color:#04150a;box-shadow:0 12px 26px rgba(57,255,20,.28)}
+.sc04-prof-creds strong{display:block;line-height:1.35}
+.sc04-prof-creds p{margin:6px 0 0;color:var(--muted);font-size:.9rem;line-height:1.55}
+.sc04-prof-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px;padding-top:26px;border-top:1px solid var(--line)}
+.sc04-prof-stats strong{display:block;color:var(--green);font:clamp(1.7rem,2.6vw,2.4rem)/1 Anton,sans-serif}
+.sc04-prof-stats span{display:block;margin-top:7px;color:var(--muted);font-size:.83rem;font-weight:650;line-height:1.45}
+/* FAQ mais preenchido */
+.sc04-faq-section{background:radial-gradient(800px 420px at 8% 0%,rgba(57,255,20,.1),transparent 60%),linear-gradient(180deg,var(--bg),#060a06)}
+.sc04-faq-intro .lead{margin:16px 0 30px}
+.sc04-faq-support{display:grid;gap:12px;padding:30px;border:1px solid rgba(57,255,20,.35);border-radius:26px;background:linear-gradient(160deg,rgba(57,255,20,.13),rgba(57,255,20,.03));box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.sc04-faq-support .ic{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:var(--green);color:#04150a;box-shadow:0 14px 30px rgba(57,255,20,.3)}
+.sc04-faq-support strong{font-size:1.35rem;font-weight:900}
+.sc04-faq-support p{margin:0;color:#cfdfca;line-height:1.62}
+.sc04-faq-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sc04-faq-chips span{padding:7px 13px;border:1px solid rgba(141,255,87,.4);border-radius:999px;color:var(--soft);font-size:.8rem;font-weight:800}
+.sc04-faq-support .btn{justify-self:start;margin-top:6px}
+.sc04-faq-item{background:linear-gradient(165deg,var(--panel2),var(--panel));box-shadow:0 18px 40px rgba(0,0,0,.32)}
+.sc04-faq-item.open{border-color:rgba(57,255,20,.55);background:linear-gradient(165deg,#12220f,var(--panel))}
+.sc04-faq-num{flex:none;color:transparent;font:1.5rem/1 Anton,sans-serif;-webkit-text-stroke:1.2px var(--green)}
+.sc04-faq-q{flex:1}
+.sc04-faq-answer p{padding-left:76px}
+.sc04-logo{width:31px;height:33px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(57,255,20,.35))}
+/* CTA final: mascote grande e bem aproveitado */
+.sc04-final-box{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr)}
+.sc04 .sc04-btn-dark{color:var(--soft)}
+.sc04-final-mascot{position:relative;align-self:stretch;display:grid;place-items:center;min-height:430px}
+.sc04-final-mascot:before{content:'';position:absolute;inset:2% -2%;background:radial-gradient(closest-side,rgba(3,22,6,.94) 58%,rgba(3,22,6,.6) 74%,transparent 82%);border-radius:46% 54% 52% 48%/44% 48% 52% 56%}
+.sc04-final-box .sc04-final-mascot img{position:relative;width:min(540px,112%);max-height:none;object-fit:contain;filter:drop-shadow(0 34px 40px rgba(4,40,8,.5));animation:sc04-bob 3.5s ease-in-out infinite}
+@media(max-width:1020px){
+ .sc04-prof{grid-template-columns:1fr}
+ .sc04-prof-photo{min-height:480px}
+ .sc04-final-box{grid-template-columns:1fr}
+ .sc04-final-mascot{min-height:0;margin-top:8px}
+ .sc04-final-box .sc04-final-mascot img{position:relative;right:auto;bottom:auto;width:min(340px,88vw);opacity:1}
+}
+@media(max-width:640px){
+ .sc04-prof-photo{min-height:420px}
+ .sc04-prof-creds{grid-template-columns:1fr}
+ .sc04-prof-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sc04-faq-answer p{padding-left:26px}
+ .sc04-final-box .sc04-final-mascot img{width:min(300px,86vw)}
+}
 `;
 
 export default function Landing04() {
@@ -677,6 +744,7 @@ export default function Landing04() {
   const [videoCourse, setVideoCourse] = useState<Course | null>(null);
   const [coursesOpen, setCoursesOpen] = useState(false);
   const [mascotSrc, setMascotSrc] = useState<string | null>(null);
+  const [professorSrc, setProfessorSrc] = useState<string | null>(null);
   const [hqImages, setHqImages] = useState<Record<string, string>>({});
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
@@ -685,6 +753,7 @@ export default function Landing04() {
   const lastFocusedRef = useRef<HTMLElement | null>(null);
   const coursesButtonRef = useRef<HTMLButtonElement>(null);
   const coursesWrapRef = useRef<HTMLDivElement>(null);
+  const coursesCloseTimer = useRef<number | null>(null);
 
   const filteredCourses = useMemo(() => {
     const q = search.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -792,6 +861,7 @@ export default function Landing04() {
   useEffect(() => {
     let alive = true;
     import("@/assets/page04-mascot-4k").then((mod) => { if (alive) setMascotSrc(mod.default); }).catch(() => undefined);
+    import("@/assets/page04-professor-hq").then((mod) => { if (alive) setProfessorSrc(mod.default); }).catch(() => undefined);
     Promise.all([
       import("@/assets/page04-games-hq"),
       import("@/assets/page04-design-hq"),
@@ -845,13 +915,13 @@ export default function Landing04() {
       <header className={`sc04-header ${scrolled ? "scrolled" : ""}`}>
         <div className="wrap sc04-nav">
           <a href="#inicio" className="sc04-brand" aria-label="Slime Code início">
-            <span className="sc04-drop">SC</span><span>Slime<b>Code</b></span>
+            <img className="sc04-logo" src={page04Logo} alt="Logomarca Slime Code" /><span>Slime<b>Code</b></span>
           </a>
           <nav className={`sc04-menu ${menuOpen ? "open" : ""}`} aria-label="Navegação principal">
             <a href="#inicio" className={activeSection === "inicio" ? "active" : ""} aria-current={activeSection === "inicio" ? "true" : undefined} onClick={() => setMenuOpen(false)}>Início</a>
             <div className="sc04-dropdown-wrap" ref={coursesWrapRef}
-              onMouseEnter={() => { if (window.innerWidth > 1020) setCoursesOpen(true); }}
-              onMouseLeave={() => { if (window.innerWidth > 1020) setCoursesOpen(false); }}>
+              onMouseEnter={() => { if (coursesCloseTimer.current) { window.clearTimeout(coursesCloseTimer.current); coursesCloseTimer.current = null; } if (window.innerWidth > 1020) setCoursesOpen(true); }}
+              onMouseLeave={() => { if (window.innerWidth > 1020) { if (coursesCloseTimer.current) window.clearTimeout(coursesCloseTimer.current); coursesCloseTimer.current = window.setTimeout(() => setCoursesOpen(false), 220); } }}>
               <button ref={coursesButtonRef} type="button" className={`sc04-dropdown-btn ${activeSection === "cursos" ? "active" : ""}`}
                 aria-haspopup="true" aria-expanded={coursesOpen} aria-controls="sc04-courses-dropdown"
                 onClick={() => setCoursesOpen((v) => !v)}>
@@ -1043,26 +1113,31 @@ export default function Landing04() {
 
         <section id="experiencia" style={{ paddingTop: 0 }}>
           <div className="wrap">
-            <div className="section-head reveal"><div><span className="eyebrow">Experiência Slime Code</span><h2>Por que aprender <span className="green">aqui?</span></h2></div></div>
-            <div className="sc04-why">
-              <div className="sc04-why-intro reveal">
-                <p className="lead">Aqui você não só assiste aula: cria, joga, apresenta e faz parte de uma comunidade que vive tecnologia, arte e games todos os dias.</p>
-                <div className="sc04-why-word">Aprenda<br />criando</div>
-              </div>
-              <div className="sc04-why-list">
-                {[
-                  [<RocketIcon />,"Projetos reais, não só teoria","Você aprende construindo: jogos jogáveis, artes publicáveis, documentos prontos para o trabalho e conversas em inglês que acontecem de verdade."],
-                  [<Users size={24} />,"Mentores experientes","Quem ensina já cria, programa e projeta — e acompanha seu progresso de perto, tirando dúvidas no momento em que elas aparecem."],
-                  [<Gamepad2 size={24} />,"Comunidade gamer e criativa","Turmas que viram time: colegas para jogar, criar e trocar ideias dentro e fora da aula."],
-                  [<ImageIcon size={24} />,"Portfólio para mostrar","Termine cada trilha com trabalhos organizados para apresentar suas habilidades para amigos, família e futuras oportunidades."],
-                  [<Laptop size={24} />,"Aprender e jogar no mesmo endereço","A Game House transforma a escola em ponto de encontro: depois da aula, o aprendizado continua na prática — e na diversão com os amigos."],
-                ].map(([icon,title,desc], index) => (
-                  <article key={title as string} className="sc04-why-item reveal">
-                    <span className="sc04-why-num">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="sc04-why-ic">{icon as ReactNode}</span>
-                    <div><h3>{title as string}</h3><p>{desc as string}</p></div>
-                  </article>
-                ))}
+            <div className="section-head reveal"><div><span className="eyebrow">Conheça seu professor</span><h2>Por que aprender <span className="green">aqui?</span></h2><p className="lead">Aprenda com quem vive isso: tecnologia, design e ensino de verdade, em um só lugar.</p></div></div>
+            <div className="sc04-prof reveal">
+              <figure className="sc04-prof-photo">
+                {professorSrc ? <img src={professorSrc} alt="Professor Yuri Cardoso na Slime Code" loading="lazy" /> : <div className="sc04-prof-loading" aria-hidden="true">Slime Code</div>}
+                <figcaption><strong>Professor Yuri Cardoso</strong><span>Desenvolvimento de Jogos · Design Gráfico · Informática Básica</span></figcaption>
+              </figure>
+              <div className="sc04-prof-body">
+                <h3>Formação e experiência de quem ensina você</h3>
+                <div className="sc04-prof-roles">
+                  <span><Gamepad2 size={16} /> Professor de Desenvolvimento de Jogos</span>
+                  <span><Palette size={16} /> Professor de Design Gráfico</span>
+                  <span><Monitor size={16} /> Professor de Informática Básica</span>
+                </div>
+                <div className="sc04-prof-creds">
+                  <article><span className="ic"><GraduationCap size={22} /></span><div><strong>Pós-graduação em Desenvolvimento Full Stack</strong><p>Desenvolvimento completo de sistemas e aplicações.</p></div></article>
+                  <article><span className="ic"><Award size={22} /></span><div><strong>Pós-graduação em Engenharia de Software</strong><p>Boas práticas para construir software com qualidade.</p></div></article>
+                  <article><span className="ic"><BookOpen size={22} /></span><div><strong>Ciência da Computação e História</strong><p>Formação acadêmica nas duas áreas, com licenciatura em História.</p></div></article>
+                  <article><span className="ic"><Brain size={22} /></span><div><strong>Neuropsicopedagogo</strong><p>Pós-graduação em Neuropsicopedagogia: ensino pensado para como cada aluno aprende.</p></div></article>
+                </div>
+                <div className="sc04-prof-stats">
+                  <div><strong>4 anos</strong><span>ensinando Desenvolvimento de Jogos</span></div>
+                  <div><strong>10+ anos</strong><span>de Design Gráfico</span></div>
+                  <div><strong>200+</strong><span>alunos formados em Desenvolvimento de Jogos</span></div>
+                  <div><strong>50</strong><span>alunos formados em Design Gráfico</span></div>
+                </div>
               </div>
             </div>
           </div>
@@ -1081,11 +1156,19 @@ export default function Landing04() {
           </div>
         </section>
 
-        <section id="faq">
+        <section id="faq" className="sc04-faq-section">
           <div className="wrap sc04-faq-grid">
-            <div><span className="eyebrow">Perguntas frequentes</span><h2>Antes de <span className="green">começar</span></h2><p className="lead">As dúvidas mais comuns de quem está conhecendo a Slime Code. Não achou a sua? Fale com a gente.</p><a href="#contato" className="btn btn-ghost btn-sm">Falar com a Slime Code <ArrowRight size={16} /></a></div>
+            <div className="sc04-faq-intro reveal"><span className="eyebrow">Perguntas frequentes</span><h2>Antes de <span className="green">começar</span></h2><p className="lead">As dúvidas mais comuns de quem está conhecendo a Slime Code — cursos, Game House e como se inscrever.</p>
+              <div className="sc04-faq-support">
+                <span className="ic"><MessageCircle size={24} /></span>
+                <strong>Ainda tem dúvida?</strong>
+                <p>Fale com a gente e tire qualquer pergunta antes de escolher seu curso ou conhecer o espaço.</p>
+                <div className="sc04-faq-chips"><span>Cursos</span><span>Game House</span><span>Inscrição</span></div>
+                <a href="#contato" className="btn btn-green">Falar com a Slime Code <ArrowRight size={16} /></a>
+              </div>
+            </div>
             <div>
-              {faqs.map(([question,answer], index) => <article key={question} className={`sc04-faq-item ${activeFaq === index ? "open" : ""}`}><button onClick={() => setActiveFaq(activeFaq === index ? null : index)} aria-expanded={activeFaq === index}>{question}<span className="sc04-faq-plus"><Plus size={18} /></span></button><div className="sc04-faq-answer"><div><p>{answer}</p></div></div></article>)}
+              {faqs.map(([question,answer], index) => <article key={question} className={`sc04-faq-item reveal ${activeFaq === index ? "open" : ""}`}><button onClick={() => setActiveFaq(activeFaq === index ? null : index)} aria-expanded={activeFaq === index}><span className="sc04-faq-num">{String(index + 1).padStart(2, "0")}</span><span className="sc04-faq-q">{question}</span><span className="sc04-faq-plus"><Plus size={18} /></span></button><div className="sc04-faq-answer"><div><p>{answer}</p></div></div></article>)}
             </div>
           </div>
         </section>
@@ -1094,7 +1177,7 @@ export default function Landing04() {
           <div className="wrap">
             <div className="sc04-final-box">
               <div><span className="eyebrow" style={{color:"#07320b"}}>Sua próxima fase começa aqui</span><h2>Pronto para entrar no jogo?</h2><p>Escolha um curso, conheça o espaço e comece a criar. A próxima fase da sua história começa na Slime Code.</p><div className="sc04-final-ctas"><a href="#cursos" className="btn sc04-btn-dark">Ver cursos <ArrowRight size={18} /></a><a href="#espaco" className="btn sc04-btn-outline">Conhecer a Game House</a></div></div>
-              {mascotSrc && <img src={mascotSrc} alt="Mascote Slime Code" loading="lazy" />}
+              {mascotSrc && <div className="sc04-final-mascot"><img src={mascotSrc} alt="Mascote Slime Code de pele verde" loading="lazy" /></div>}
             </div>
           </div>
         </section>
@@ -1103,7 +1186,7 @@ export default function Landing04() {
       <footer className="sc04-footer">
         <div className="wrap">
           <div className="sc04-foot-grid">
-            <div><div className="sc04-brand"><span className="sc04-drop">SC</span><span>Slime<b>Code</b></span></div><p>Escola de tecnologia e criação — e Game House. Aprenda a programar, desenhar, usar o computador e falar inglês em um espaço feito para jogar e criar.</p><div className="sc04-socials"><a href="https://instagram.com/slimecode" aria-label="Instagram Slime Code"><Instagram size={18} /></a><a href="mailto:contato@slimecode.com.br" aria-label="Enviar email"><Mail size={18} /></a></div></div>
+            <div><div className="sc04-brand"><img className="sc04-logo" src={page04Logo} alt="Logomarca Slime Code" /><span>Slime<b>Code</b></span></div><p>Escola de tecnologia e criação — e Game House. Aprenda a programar, desenhar, usar o computador e falar inglês em um espaço feito para jogar e criar.</p><div className="sc04-socials"><a href="https://instagram.com/slimecode" aria-label="Instagram Slime Code"><Instagram size={18} /></a><a href="mailto:contato@slimecode.com.br" aria-label="Enviar email"><Mail size={18} /></a></div></div>
             <div><h4>Cursos</h4><div className="sc04-foot-links"><a href="#cursos">Desenvolvimento de Jogos</a><a href="#cursos">Design Gráfico</a><a href="#cursos">Informática Básica</a><a href="#cursos">Inglês</a></div></div>
             <div><h4>Empresa</h4><div className="sc04-foot-links"><a href="#experiencia">Nosso método</a><a href="#espaco">Game House</a><Link to="/loja">Loja</Link><a href="#faq">Perguntas frequentes</a><Link to="/login">Área do aluno</Link></div></div>
             <div><h4>Contato</h4><div className="sc04-foot-links"><a href="tel:+5571981971680"><Phone size={15} /> &nbsp;71 98197-1680</a><a href="mailto:contato@slimecode.com.br"><Mail size={15} /> &nbsp;contato@slimecode.com.br</a><a href="https://instagram.com/slimecode"><Instagram size={15} /> &nbsp;@slimecode</a></div></div>
