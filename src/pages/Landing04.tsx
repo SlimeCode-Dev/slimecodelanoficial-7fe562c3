@@ -713,7 +713,7 @@ const styles = `
 .sc04-faq-num{flex:none;color:transparent;font:1.5rem/1 Anton,sans-serif;-webkit-text-stroke:1.2px var(--green)}
 .sc04-faq-q{flex:1}
 .sc04-faq-answer p{padding-left:76px}
-.sc04-logo{width:auto;height:38px;aspect-ratio:504/356;flex:none;object-fit:contain;overflow:visible;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(57,255,20,.35))}
+.sc04-logo{width:auto;height:38px;aspect-ratio:1184/1247;flex:none;object-fit:contain;overflow:visible;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(57,255,20,.35))}
 /* CTA final: mascote grande e bem aproveitado */
 .sc04-final-box{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr)}
 .sc04 .sc04-btn-dark{color:var(--soft)}
