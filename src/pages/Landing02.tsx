@@ -890,7 +890,21 @@ export default function Landing02() {
         .sc02-nav-link:hover { color:#36e900; }
         .sc02-student-link { display:inline-flex; align-items:center; justify-content:center; min-width:136px; padding:10px 20px; border-radius:999px; background:#36e900; color:#050505; font-size:12px; font-weight:700; transition:transform .2s ease,background .2s ease; }
         .sc02-student-link:hover { transform:translateY(-2px); background:#56ff20; }
-        .sc02-hero { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr); align-items:center; gap:clamp(28px,3.5vw,58px); width:100%; max-width:1560px; min-height:calc(100svh - 122px); margin-inline:auto; padding:clamp(28px,4.2vh,46px) clamp(28px,5.4vw,86px) 28px; overflow:hidden; background:#000; }
+        .sc02-hero {
+          position: relative;
+          isolation: isolate;
+          display: grid;
+          grid-template-columns: minmax(0, 1.08fr) minmax(340px, .92fr);
+          align-items: center;
+          gap: clamp(28px, 3.5vw, 58px);
+          width: 100%;
+          max-width: 1430px;
+          min-height: calc(100svh - 122px);
+          margin-inline: auto;
+          padding: clamp(28px, 4.2vh, 46px) clamp(28px, 5.4vw, 86px) 28px;
+          overflow: hidden;
+          background: #000;
+        }
         .sc02-hero:before { content:""; position:absolute; z-index:-2; inset:auto -7% -8% -7%; height:36%; background:linear-gradient(180deg,rgba(0,0,0,0),rgba(9,39,9,.72)); clip-path:polygon(0 45%,18% 62%,38% 76%,59% 39%,78% 18%,100% 34%,100% 100%,0 100%); }
         .sc02-hero:after { content:""; position:absolute; z-index:-2; right:-11%; bottom:-26%; width:62%; height:62%; border-radius:50%; background:radial-gradient(ellipse,rgba(40,190,0,.16),rgba(0,0,0,0) 68%); pointer-events:none; }
         .sc02-hero-copy { position:relative; z-index:2; align-self:center; width:100%; max-width:700px; margin:0; }
