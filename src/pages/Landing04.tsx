@@ -25,6 +25,7 @@ const COURSE_YOUTUBE_IDS: Record<string, string> = {
   design: "",       // Design Gráfico
   informatica: "",  // Informática Básica
   ingles: "",       // Inglês
+  trilha: "",       // Trilha Jogos + Design (vídeo da seção "crie o jogo inteiro")
 };
 
 function youtubeEmbedUrl(value: string): string | null {
@@ -734,6 +735,21 @@ const styles = `
  .sc04-faq-answer p{padding-left:26px}
  .sc04-final-box .sc04-final-mascot img{width:min(300px,86vw)}
 }
+/* Play centralizado sobre imagens de vídeo (cards, trilha, Game House e atalhos no mesmo padrão) */
+.sc04-course-media img{opacity:.72;transition:transform .6s,opacity .35s}
+.sc04-course:hover .sc04-course-media img,.sc04-course:focus-within .sc04-course-media img{opacity:.95}
+.sc04-media-play{position:absolute;inset:0;z-index:3;display:grid;place-items:center;width:100%;height:100%;border:0;background:none;cursor:pointer}
+.sc04-media-play .sc04-play{position:relative;width:72px;height:72px;transition:transform .3s}
+.sc04-media-play .sc04-play:before{content:'';position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(57,255,20,.55);animation:sc04-pulse 2.4s ease-out infinite}
+.sc04-media-play:hover .sc04-play,.sc04-media-play:focus-visible .sc04-play{transform:scale(1.12)}
+.sc04-media-play:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
+.sc04-browser{position:relative}
+.sc04-browser img{opacity:.78;transition:opacity .35s}
+.sc04-mock:hover .sc04-browser img,.sc04-mock:focus-within .sc04-browser img{opacity:.95}
+.sc04-track-play{top:45px;height:calc(100% - 45px)}
+@media(max-width:640px){
+ .sc04-media-play .sc04-play{width:60px;height:60px}
+}
 `;
 
 export default function Landing04() {
@@ -748,7 +764,7 @@ export default function Landing04() {
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [videoOpen, setVideoOpen] = useState(false);
-  const [videoCourse, setVideoCourse] = useState<Course | null>(null);
+  const [videoTarget, setVideoTarget] = useState<{ key: string; title: string; desc: string; course: Course | null } | null>(null);
   const [coursesOpen, setCoursesOpen] = useState(false);
   const [mascotSrc, setMascotSrc] = useState<string | null>(null);
   const [professorSrc, setProfessorSrc] = useState<string | null>(null);
@@ -775,7 +791,7 @@ export default function Landing04() {
   const closeModal = () => {
     setSelectedCourse(null);
     setVideoOpen(false);
-    setVideoCourse(null);
+    setVideoTarget(null);
     window.setTimeout(() => lastFocusedRef.current?.focus(), 0);
   };
 
@@ -788,7 +804,7 @@ export default function Landing04() {
   const openVideo = () => {
     lastFocusedRef.current = document.activeElement as HTMLElement | null;
     setSelectedCourse(null);
-    setVideoCourse(null);
+    setVideoTarget(null);
     setVideoOpen(true);
   };
 
@@ -796,28 +812,40 @@ export default function Landing04() {
     lastFocusedRef.current = document.activeElement as HTMLElement | null;
     setSelectedCourse(null);
     setVideoOpen(false);
-    setVideoCourse(course);
+    setVideoTarget({ key: course.key, title: course.title, desc: course.desc, course });
+  };
+
+  const openTrackVideo = () => {
+    lastFocusedRef.current = document.activeElement as HTMLElement | null;
+    setSelectedCourse(null);
+    setVideoOpen(false);
+    setVideoTarget({
+      key: "trilha",
+      title: "Trilha Jogos + Design",
+      desc: "Quem combina Desenvolvimento de Jogos com Design Gráfico aprende a programar a experiência e a desenhar o mundo dela — personagens, cenários, interfaces e a arte que divulga o jogo.",
+      course: null,
+    });
   };
 
   useEffect(() => {
-    if (!selectedCourse && !videoOpen && !videoCourse) return;
+    if (!selectedCourse && !videoOpen && !videoTarget) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     modalCloseRef.current?.focus();
     return () => { document.body.style.overflow = previousOverflow; };
-  }, [selectedCourse, videoOpen, videoCourse]);
+  }, [selectedCourse, videoOpen, videoTarget]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (selectedCourse || videoOpen || videoCourse) { closeModal(); return; }
+      if (selectedCourse || videoOpen || videoTarget) { closeModal(); return; }
       if (coursesOpen) { setCoursesOpen(false); coursesButtonRef.current?.focus(); return; }
       if (searchOpen) { setSearchOpen(false); searchButtonRef.current?.focus(); return; }
       if (menuOpen) { setMenuOpen(false); burgerRef.current?.focus(); }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen, searchOpen, selectedCourse, videoOpen, videoCourse, coursesOpen]);
+  }, [menuOpen, searchOpen, selectedCourse, videoOpen, videoTarget, coursesOpen]);
 
   useEffect(() => {
     let ticking = false;
@@ -1045,6 +1073,9 @@ export default function Landing04() {
                   <div className="sc04-course-media">
                     <img src={hqImage(course)} alt={course.alt} loading="lazy" />
                     <span className="sc04-tag">{course.tag}</span><span className="sc04-course-num">{course.num}</span>
+                    <button type="button" className="sc04-media-play" onClick={() => openCourseVideo(course)} aria-label={`Assistir ao vídeo explicando o curso de ${course.title}`}>
+                      <span className="sc04-play"><Play size={26} fill="currentColor" /></span>
+                    </button>
                   </div>
                   <div className="sc04-course-body">
                     <h3>{course.title}</h3><p>{course.desc}</p>
@@ -1086,7 +1117,7 @@ export default function Landing04() {
               <button className="btn btn-green" onClick={() => openCourse(courses[0])}>Conhecer a trilha de jogos <ArrowRight size={18} /></button>
             </div>
             <div className="sc04-mock">
-              <div className="sc04-browser"><div className="sc04-browser-bar"><i /><i /><i /><span>meu-primeiro-jogo.slimecode</span></div><img src={hqImage(courses[0])} alt="Projeto visual desenvolvido na Slime Code" loading="lazy" /></div>
+              <div className="sc04-browser"><div className="sc04-browser-bar"><i /><i /><i /><span>meu-primeiro-jogo.slimecode</span></div><img src={hqImage(courses[0])} alt="Projeto visual desenvolvido na Slime Code" loading="lazy" /><button type="button" className="sc04-media-play sc04-track-play" onClick={openTrackVideo} aria-label="Assistir ao vídeo explicando a trilha Jogos + Design"><span className="sc04-play"><Play size={26} fill="currentColor" /></span></button></div>
               <div className="sc04-code"><span className="c">// meu primeiro jogo</span><br /><span className="k">jogador</span>.pular()<br /><span className="k">se</span> (moedas == 10) {'{'}<br />&nbsp;&nbsp;nivel.desbloquear()<br />{'}'}</div>
               <div className="sc04-palette"><small>Paleta do projeto</small><div className="sc04-swatches"><i style={{background:"#39ff14"}} /><i style={{background:"#0a100a"}} /><i style={{background:"#f7fff4"}} /><i style={{background:"#8dff57"}} /></div></div>
             </div>
@@ -1202,29 +1233,29 @@ export default function Landing04() {
         </div>
       </footer>
 
-      {(selectedCourse || videoOpen || videoCourse) && <div className="sc04-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeModal(); }}>
-        <div className="sc04-modal" role="dialog" aria-modal="true" aria-label={selectedCourse?.title || (videoCourse ? `Vídeo do curso de ${videoCourse.title}` : "Vídeo da Game House")}>
+      {(selectedCourse || videoOpen || videoTarget) && <div className="sc04-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeModal(); }}>
+        <div className="sc04-modal" role="dialog" aria-modal="true" aria-label={selectedCourse?.title || (videoTarget ? `Vídeo: ${videoTarget.title}` : "Vídeo da Game House")}>
           {selectedCourse ? <>
             <div className="sc04-modal-media"><img src={hqImage(selectedCourse)} alt={selectedCourse.alt} /><span className="sc04-tag">{selectedCourse.tag}</span><button ref={modalCloseRef} className="sc04-modal-close" onClick={closeModal} aria-label="Fechar"><X size={20} /></button></div>
             <div className="sc04-modal-body"><span className="eyebrow">Curso Slime Code</span><h3>{selectedCourse.title}</h3><p>{selectedCourse.detail}</p><ul className="sc04-modal-list">{selectedCourse.learn.map((topic) => <li key={topic}><Check size={17} />{topic}</li>)}</ul><div className="sc04-modal-actions"><a href="#contato" className="btn btn-green" onClick={closeModal}>Quero me inscrever <ArrowRight size={17} /></a><a href="#cursos" className="btn btn-ghost" onClick={closeModal}>Ver outros cursos</a></div></div>
-          </> : videoCourse ? <>
+          </> : videoTarget ? <>
             {(() => {
-              const embed = youtubeEmbedUrl(COURSE_YOUTUBE_IDS[videoCourse.key] || "");
+              const embed = youtubeEmbedUrl(COURSE_YOUTUBE_IDS[videoTarget.key] || "");
               return embed ? (
                 <div className="sc04-video-frame">
                   <button ref={modalCloseRef} className="sc04-modal-close" onClick={closeModal} aria-label="Fechar"><X size={20} /></button>
-                  <iframe src={embed} title={`Vídeo do curso de ${videoCourse.title}`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+                  <iframe src={embed} title={`Vídeo: ${videoTarget.title}`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
                 </div>
               ) : (
                 <div className="sc04-video-soon">
                   <button ref={modalCloseRef} className="sc04-modal-close" onClick={closeModal} aria-label="Fechar"><X size={20} /></button>
                   <span className="sc04-play"><Play size={28} fill="currentColor" /></span>
                   <strong>Vídeo em breve</strong>
-                  <p>Estamos preparando um vídeo explicando o curso de {videoCourse.title}, com motion design e edição personalizada. Volte em breve para assistir!</p>
+                  <p>Estamos preparando um vídeo explicando {videoTarget.course ? `o curso de ${videoTarget.title}` : "a trilha Jogos + Design"}, com motion design e edição personalizada. Volte em breve para assistir!</p>
                 </div>
               );
             })()}
-            <div className="sc04-modal-body"><span className="eyebrow">Curso Slime Code</span><h3>{videoCourse.title}</h3><p>{videoCourse.desc}</p><div className="sc04-modal-actions"><button type="button" className="btn btn-green" onClick={() => openCourse(videoCourse)}>Conhecer o curso <ArrowRight size={17} /></button><a href="#contato" className="btn btn-ghost" onClick={closeModal}>Quero me inscrever</a></div></div>
+            <div className="sc04-modal-body"><span className="eyebrow">{videoTarget.course ? "Curso Slime Code" : "Trilha criativa"}</span><h3>{videoTarget.title}</h3><p>{videoTarget.desc}</p><div className="sc04-modal-actions">{videoTarget.course ? <button type="button" className="btn btn-green" onClick={() => openCourse(videoTarget.course as Course)}>Conhecer o curso <ArrowRight size={17} /></button> : <a href="#cursos" className="btn btn-green" onClick={closeModal}>Ver os cursos <ArrowRight size={17} /></a>}<a href="#contato" className="btn btn-ghost" onClick={closeModal}>Quero me inscrever</a></div></div>
           </> : <>
             <div className="sc04-video-slot"><button ref={modalCloseRef} className="sc04-modal-close" onClick={closeModal} aria-label="Fechar"><X size={20} /></button><span className="sc04-play"><Play size={28} fill="currentColor" /></span><div>Espaço para o vídeo da Game House<small>Tour pelo espaço, partidas e eventos entram aqui.</small></div></div>
             <div className="sc04-modal-body"><span className="eyebrow">Game House</span><h3>Quando a aula termina, o jogo continua</h3><p>PCs gamer, telão, arcade e espaço de convivência para jogar com os amigos fora dos horários de aula.</p><a href="#contato" className="btn btn-green" onClick={closeModal}>Quero conhecer o espaço</a></div>
