@@ -1,3 +1,9 @@
+# Cópia adicional para o Supabase
+- [x] Conectar com segurança ao projeto de destino informado pelo responsável.
+- [x] Verificar acesso: descrição da Data API responde 200; `lan_clientes` não está disponível (PGRST205).
+- [ ] Preparar estrutura e cópia inicial no destino; aguarda exportação completa pelo responsável em Mais → Banco de dados → Gerenciar → Configurações → Exportar dados e restauração no Supabase externo. Não substituir nem remover a Lovable Cloud.
+- [ ] Implementar e validar cópia contínua com recuperação de falhas; aguarda estrutura acessível no destino e validação da cópia inicial. Preservar telas e operações do vendedor.
+
 # Pendências da área acadêmica
 - [x] Atualizar o primeiro acesso para admslimecode@proton.me e explicar erros por campo.
 - [ ] Concluir o primeiro acesso de admslimecode@proton.me: chave escolhida pelo responsável salva; aguarda nome e senha, sem confirmação por e-mail.
