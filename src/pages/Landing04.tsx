@@ -666,8 +666,9 @@ const styles = `
 
 
 /* ===== Ajustes: mascote pele verde + bob, Game House 39%, professor, FAQ, CTA final, dropdown ===== */
-@keyframes sc04-bob{0%,100%{transform:translateY(-9px)}50%{transform:translateY(9px)}}
-.sc04-mascot img{animation:sc04-bob 3.5s ease-in-out infinite}
+@keyframes sc04-bob{0%,100%{transform:translateY(-14px)}50%{transform:translateY(14px)}}
+/* bob perceptível e inequívoco no mascote (hero e CTA final) */
+.sc04 img.sc04-bobbing{animation-name:sc04-bob;animation-duration:2.8s;animation-timing-function:ease-in-out;animation-iteration-count:infinite;will-change:transform}
 .sc04-gh-hero>img{opacity:.39}
 /* ponte invisível entre gatilho e painel do dropdown (sem espaço morto) */
 .sc04-dropdown:before{content:'';position:absolute;left:0;right:0;top:-16px;height:16px}
@@ -714,7 +715,7 @@ const styles = `
 .sc04 .sc04-btn-dark{color:var(--soft)}
 .sc04-final-mascot{position:relative;align-self:stretch;display:grid;place-items:center;min-height:430px}
 .sc04-final-mascot:before{content:'';position:absolute;inset:2% -2%;background:radial-gradient(closest-side,rgba(3,22,6,.94) 58%,rgba(3,22,6,.6) 74%,transparent 82%);border-radius:46% 54% 52% 48%/44% 48% 52% 56%}
-.sc04-final-box .sc04-final-mascot img{position:relative;width:min(540px,112%);max-height:none;object-fit:contain;filter:drop-shadow(0 34px 40px rgba(4,40,8,.5));animation:sc04-bob 3.5s ease-in-out infinite}
+.sc04-final-box .sc04-final-mascot img{position:relative;width:min(540px,112%);max-height:none;object-fit:contain;filter:drop-shadow(0 34px 40px rgba(4,40,8,.5));}
 @media(max-width:1020px){
  .sc04-prof{grid-template-columns:1fr}
  .sc04-prof-photo{min-height:480px}
@@ -994,7 +995,7 @@ export default function Landing04() {
                 </div>
               </div>
               <div className="sc04-mascot">
-                {mascotSrc ? <img src={mascotSrc} alt="Mascote Slime Code com notebook" fetchPriority="high" /> : <div className="sc04-mascot-loading" aria-hidden="true">Slime Code</div>}
+                {mascotSrc ? <img className="sc04-bobbing" src={mascotSrc} alt="Mascote Slime Code com notebook" fetchPriority="high" /> : <div className="sc04-mascot-loading" aria-hidden="true">Slime Code</div>}
                 <div className="sc04-chip a"><Code2 size={20} /><span>Aprenda criando<small>Projetos desde a primeira aula</small></span></div>
                 <div className="sc04-chip b"><Sparkles size={20} /><span>Ideias que viram realidade<small>Seu próximo projeto começa aqui</small></span></div>
               </div>
@@ -1179,7 +1180,7 @@ export default function Landing04() {
           <div className="wrap">
             <div className="sc04-final-box">
               <div><span className="eyebrow" style={{color:"#07320b"}}>Sua próxima fase começa aqui</span><h2>Pronto para entrar no jogo?</h2><p>Escolha um curso, conheça o espaço e comece a criar. A próxima fase da sua história começa na Slime Code.</p><div className="sc04-final-ctas"><a href="#cursos" className="btn sc04-btn-dark">Ver cursos <ArrowRight size={18} /></a><a href="#espaco" className="btn sc04-btn-outline">Conhecer a Game House</a></div></div>
-              {mascotSrc && <div className="sc04-final-mascot"><img src={mascotSrc} alt="Mascote Slime Code de pele verde" loading="lazy" /></div>}
+              {mascotSrc && <div className="sc04-final-mascot"><img className="sc04-bobbing" src={mascotSrc} alt="Mascote Slime Code de pele verde" loading="lazy" /></div>}
             </div>
           </div>
         </section>
