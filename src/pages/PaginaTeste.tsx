@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { ArrowDown, ArrowUpRight, ArrowRight, Code2, Gamepad2, Cpu, Palette, Boxes, Menu, X, Sparkles, Terminal, GraduationCap, Instagram, Mail, Play, MousePointer2, Layers3, Braces, MonitorPlay, MoveUpRight } from "lucide-react";
 
 const courses = [
@@ -8,7 +8,7 @@ const courses = [
  { id:"02", title:"Design digital", eyebrow:"IDEIAS QUE GANHAM FORMA", desc:"Explore composição, identidade visual, pixel art e experiências que conectam pessoas.", icon:Palette, tags:["UX/UI","PIXEL ART","CRIATIVIDADE"] },
  { id:"03", title:"Informática & tecnologia", eyebrow:"DOMINE O DIGITAL", desc:"Desenvolva autonomia com ferramentas, produtividade e fundamentos da tecnologia.", icon:Cpu, tags:["EXCEL","WORD","FUNDAMENTOS"] }
 ];
-const rise = { hidden:{opacity:0,y:34}, show:{opacity:1,y:0,transition:{duration:.7,ease:[.2,.8,.2,1]}} };
+const rise: Variants = { hidden:{opacity:0,y:34}, show:{opacity:1,y:0,transition:{duration:.7,ease:[.2,.8,.2,1]}} };
 function InView({children,delay=0,className=""}:{children:React.ReactNode;delay?:number;className?:string}) {
  const reduce=useReducedMotion();
  return <motion.div className={className} initial={reduce?false:"hidden"} whileInView="show" viewport={{once:true,amount:.15}} variants={rise} transition={{delay}}>{children}</motion.div>;
