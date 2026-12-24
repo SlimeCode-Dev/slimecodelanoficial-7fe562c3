@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { User, Turma, Material, StudentSubmission, Payment, LMSData, UserRole, Announcement, AttendanceRecord, MaterialProgress, GameTimeTransaction, GameSession, Expense, Computer, getSessionRemainingSeconds } from '@/types/lms';
 import { supabase } from '@/integrations/supabase/client';
 import { courseMonths, planPaymentSync, resolveMonthlyFee } from '@/lib/payments';
+import { startReplicaSync } from '@/lib/replicaSync';
 
 export interface LMSContextType {
   currentUser: User | null;
@@ -537,6 +538,7 @@ export function LMSProvider({ children }: { children: ReactNode }) {
     };
 
     loadLanCloudState();
+    const stopReplicaSync = startReplicaSync();
 
     const computersChannel = supabase
       .channel('lan-computers-realtime')
@@ -620,6 +622,7 @@ export function LMSProvider({ children }: { children: ReactNode }) {
 
     return () => {
       cancelled = true;
+      stopReplicaSync();
       supabase.removeChannel(computersChannel);
       supabase.removeChannel(txChannel);
       supabase.removeChannel(clientesChannel);
