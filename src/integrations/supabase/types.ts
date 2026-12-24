@@ -92,6 +92,40 @@ export type Database = {
         }
         Relationships: []
       }
+      company_expenses: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string
+          expense_date: string
+          id: string
+          note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description: string
+          expense_date?: string
+          id?: string
+          note?: string | null
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          expense_date?: string
+          id?: string
+          note?: string | null
+        }
+        Relationships: []
+      }
       computers: {
         Row: {
           created_at: string
@@ -529,6 +563,7 @@ export type Database = {
           email: string | null
           enrollment_date: string | null
           id: string
+          monthly_fee: number | null
           name: string
           phone: string | null
           turma_id: string | null
@@ -545,6 +580,7 @@ export type Database = {
           email?: string | null
           enrollment_date?: string | null
           id: string
+          monthly_fee?: number | null
           name?: string
           phone?: string | null
           turma_id?: string | null
@@ -560,6 +596,7 @@ export type Database = {
           email?: string | null
           enrollment_date?: string | null
           id?: string
+          monthly_fee?: number | null
           name?: string
           phone?: string | null
           turma_id?: string | null

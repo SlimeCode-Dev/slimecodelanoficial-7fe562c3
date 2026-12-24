@@ -8,6 +8,20 @@
       "when": 1791073799139,
       "tag": "0000_lan_lista_espera",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798071549305,
+      "tag": "0001_apply_student_monthly_fee",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798071563486,
+      "tag": "0002_apply_company_expenses",
+      "breakpoints": true
     }
   ]
 }

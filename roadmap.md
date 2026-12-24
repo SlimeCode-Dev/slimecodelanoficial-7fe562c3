@@ -5,6 +5,7 @@
 - [ ] Implementar e validar envio dos dados atualizados a cada cinco minutos com recuperação de falhas; aguarda estrutura acessível no destino e validação da cópia inicial. Preservar telas e operações do vendedor. Nova verificação em 23/12/2026: `lan_clientes` continua indisponível no destino (HTTP 404, PGRST205); nenhum agendamento ativado.
 
 # Pendências da área acadêmica
+- [x] Aplicar exatamente as migrations `20261223200000_student_monthly_fee.sql` e `20261223210000_company_expenses.sql` na Lovable Cloud; coluna, tabela e política conferidas em 24/12/2026.
 - [x] Atualizar o primeiro acesso para admslimecode@proton.me e explicar erros por campo.
 - [ ] Concluir o primeiro acesso de admslimecode@proton.me: chave escolhida pelo responsável salva; aguarda nome e senha, sem confirmação por e-mail.
 - [ ] Validar cadastro e login de professor/aluno, turmas e persistência das parcelas nas telas com uma conta administrativa autorizada; aguarda o primeiro acesso.
